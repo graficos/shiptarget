@@ -1,125 +1,202 @@
 # ShipTarget
 
-Working title for a browser-target compatibility engine and change-feed service. It answers: for my Browserslist targets and audience, can I ship this feature — and what became safe since the last snapshot?
+ShipTarget tells you when a web feature is safe to ship to your users. You choose browser targets with Browserslist syntax, and ShipTarget answers one question for every feature: does every browser in that target support it? It also publishes a feed that tells you when the answer changes.
 
-This repo holds the domain engine and autonomous feed Worker. The domain-neutral notification parts live in the separate [`graficos/herald`](../herald) repo and are installed from npm as [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald).
+The project name is a working title. The API is live at <https://shiptarget.graficos.net>. The web UI, CLI and Oxlint plugin are not built yet.
 
-## What exists now
+## Try it
 
-- `packages/core` — `@graficos/shiptarget-core`: full Browserslist resolution (Baseline syntax first), feature coverage/readiness evaluation, snapshot compiler, and snapshot-to-feed transition derivation.
-- `apps/worker` — autonomous Cloudflare Worker: R2 snapshot store, `/api/feed` (RSS, Atom, JSON Feed 1.1), `/api/meta`, `/api/health`, ETag/304 and edge caching.
-- `scripts/sync-data.ts` — Node-only data sync; compiles pinned upstream packages into an immutable snapshot.
-- `scripts/make-demo-history.ts` — local demo history (synthetic earlier snapshots) for exercising feed transitions.
-- `docs/research/data-sources.md` — Phase 0 curl/licence record and data policy.
-- `docs/evidence/` — captured output proving the foundation works.
+Make sure that the Worker is up:
 
-Not built yet: web UI, CLI, Oxlint plugin, polyfill catalogue, accounts, billing, delivery webhooks, code scanning.
+```sh
+curl https://shiptarget.graficos.net/api/health
+```
+
+Read the current snapshot and the versions of the data packages it uses:
+
+```sh
+curl https://shiptarget.graficos.net/api/meta | jq '{snapshot, stats, resolver}'
+```
+
+Request a weekly feed for three features, and ask for an item when Safari adds support:
+
+```sh
+curl 'https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&features=subgrid,has,anchor-positioning&browsers=safari&cadence=weekly&format=json'
+```
+
+The response is a valid JSON Feed 1.1 document. Production has one snapshot today, so `items` is empty. A new item appears when a later snapshot creates a change, such as a feature that becomes ready or a browser that adds support.
+
+## What ShipTarget answers
+
+ShipTarget separates two numbers that are easy to mix up:
+
+- Target coverage is the share of users on browsers inside your Browserslist target.
+- Native coverage is the share of users whose current browser supports one feature.
+
+A feature is ready when every browser in the target supports it. If the request sets `minCoverage`, the feature must also reach that native coverage in the selected region and device. Otherwise the feature is blocked. The response lists the blocking browsers, their share of the audience, and the version that would unblock each one.
+
+ShipTarget accepts the full browser Browserslist query language. Baseline is the main preset. Common queries are `baseline widely available`, `baseline newly available`, `baseline 2025`, `baseline widely available on 2026-01-01` and `baseline widely available with downstream`. Standard queries such as `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module` work too.
+
+Node and other non-browser runtimes are rejected. Electron queries resolve to a Chrome version in Browserslist and are checked as that Chrome version.
+
+Some browsers in standard Browserslist queries have no compatibility data. Opera, Opera Mobile, Samsung Internet and Android WebView use Blink engine versions from `baseline-browser-mapping`. Older or niche agents such as IE, Opera Mini, UC Browser, QQ Browser, Baidu and KaiOS fail closed as unknown blockers. This makes `defaults` stricter than the Baseline presets.
 
 ## Feed API
 
-```http
-GET /api/feed
-  ?q=baseline+widely+available
-  &minCoverage=95
-  &region=global
-  &device=all
-  &features=subgrid,has
-  &browsers=safari
-  &cadence=weekly
-  &format=json
+### Request parameters
+
+| Parameter     | What it does                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`           | Browserslist query for the target. Default: `baseline widely available`.                                                                 |
+| `minCoverage` | Optional number from 0 to 100. The feature must reach this native coverage in the selected region and device.                            |
+| `region`      | `global` or a caniuse region code such as `US`, `ES` or `alt-eu`. Default: `global`.                                                     |
+| `device`      | Only `all` is available today. Other values return a 400 error until a licensed device data source exists.                               |
+| `features`    | Optional comma-separated watchlist. Moved and split feature IDs resolve through the alias table.                                         |
+| `browsers`    | Optional unblocker watchlist. Accepted values: `chrome`, `chrome_android`, `edge`, `firefox`, `firefox_android`, `safari`, `safari_ios`. |
+| `cadence`     | `instant` compares the latest snapshot with the one before it. `weekly` covers the trailing 7 days. Default: `instant`.                  |
+| `format`      | `rss`, `atom` or `json`. JSON uses JSON Feed 1.1. Default: `rss`.                                                                        |
+
+Invalid values and unknown parameters return HTTP 400 with a JSON body that names each bad field:
+
+```json
+{
+  "error": "Invalid feed parameters",
+  "errors": [{ "field": "q", "message": "Unknown browser query `banana`." }]
+}
 ```
 
-| Param         | Meaning                                                                                                                                                                                                                                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`           | Any browser-targeting Browserslist query, including `baseline widely available`, `baseline newly available`, `baseline 2025`, date-pinned Baseline and `with downstream`. Default: `baseline widely available`. Non-browser agents such as Node are rejected; Electron queries are evaluated as the Chrome version Browserslist resolves them to. |
-| `minCoverage` | Optional 0–100. Feature must also reach this native coverage in the selected region/device.                                                                                                                                                                                                                                                       |
-| `region`      | `global` or a caniuse region code (`US`, `ES`, `alt-eu`, ...). Default `global`.                                                                                                                                                                                                                                                                  |
-| `device`      | Only `all` today. Other values return 400 until licensed device data exists.                                                                                                                                                                                                                                                                      |
-| `features`    | Optional comma-separated watchlist. Accepts moved/split aliases.                                                                                                                                                                                                                                                                                  |
-| `browsers`    | Optional unblocker watchlist: `chrome`, `chrome_android`, `edge`, `firefox`, `firefox_android`, `safari`, `safari_ios`.                                                                                                                                                                                                                           |
-| `cadence`     | `instant` (latest snapshot vs previous) or `weekly` (trailing 7 days). Default `instant`.                                                                                                                                                                                                                                                         |
-| `format`      | `rss`, `atom` or `json` (JSON Feed 1.1). Default `rss`.                                                                                                                                                                                                                                                                                           |
+### Events and cadence
 
-A feature is **ready** when every runtime resolved from `q` supports it and, if `minCoverage` is set, native coverage is at least that number. Events are emitted when readiness flips false → true, and when a watched browser adds support. IDs and dates are anchored to the first snapshot where the transition is true, so weekly and instant feeds agree on existing events.
+ShipTarget emits two event types:
 
-Other routes: `GET /api/health`, `GET /api/meta` (current snapshot hash, resolver versions, source licences/attribution, available regions/devices), `GET /api/usage` (the adapted usage dataset published under CC-BY-SA 3.0 with its attribution, source package and modifications).
+- `ready`: a feature now meets the target and coverage criteria.
+- `unblocked`: a watched browser adds support for a feature.
 
-Errors are JSON with `{ error, errors: [{ field, message }] }`. Successful feeds carry the correct content type, strong `ETag`, `Cache-Control`, and `304` on matching `If-None-Match`.
+Each event keeps the ID and date of the first snapshot where the change is true. An event in an instant feed keeps the same ID in a weekly feed, so switching cadence does not republish old items. The weekly window is 7 days before the newest snapshot.
 
-## How the pieces fit
+Feeds use the correct content type for each format. They send a strong `ETag`, and a request with a matching `If-None-Match` header receives HTTP 304. Weekly feeds can stay in caches longer than instant feeds.
 
-```text
-upstream npm data packages + caniuse usage
-        |  pnpm data:sync  (Node; local or GitHub Action)
-        v
-immutable R2 snapshots  snapshots/v1/<publishedAt>-<contentHash>.json
-        |
-        +--> apps/worker  -->  GET /api/feed (RSS | Atom | JSON)
-```
+### Other endpoints
 
-- Snapshot compilation is Node-only and never runs in the Worker. The Worker bundle imports only the edge-safe core root (about 64 KiB gzip) and reads snapshots from R2.
-- Snapshot keys encode schema version, publish time and content hash, so listing R2 needs no object reads. Publishing unchanged content is a no-op for the compiler/store; a new snapshot gets a new key and bypasses cache automatically.
-- Core evaluation fails closed: partial/flagged support is unsupported (web-features only lists full support), agents without data are blockers, and unattributed usage is never counted as supported. Downstream `opera`, `op_mob`, `samsung` and `android` use rendering-engine versions from `baseline-browser-mapping`; other non-Baseline agents have no data.
-- Feature identity keeps upstream `web-features` IDs plus an alias table for `moved`/`split` entries. Saved watchlists and feeds resolve old IDs; split IDs list their parts.
+| Endpoint          | Purpose                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health` | Liveness check.                                                                                                               |
+| `GET /api/meta`   | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, available regions and devices. |
+| `GET /api/usage`  | The adapted usage dataset, published under CC-BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com.         |
+| `GET /api/feed`   | RSS, Atom or JSON feed for one watch.                                                                                         |
 
-## Data, licences and freshness
+Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use.
 
-Every snapshot manifest and `/api/meta` records source versions, licences and attribution:
+## How it works
 
-- web-features — Apache-2.0 (catalogue, Baseline, support, redirects)
-- MDN browser-compat-data — CC0-1.0 (release dates, BCD keys)
-- caniuse-lite — CC-BY-4.0 for the compilation, attribution to caniuse.com; usage shares originate from Statcounter Global Stats and are treated conservatively as CC-BY-SA-3.0. The adapted usage dataset is isolated and published with attribution.
-- baseline-browser-mapping — Apache-2.0 (engine versions for downstream browsers)
+1. `pnpm data:sync` runs on a machine with Node.js. It reads pinned versions of four npm data packages and writes one compact snapshot file.
+2. The sync job uploads the snapshot to Cloudflare R2 under a key built from its publish time and content hash. It writes a small marker object with the content hash so later runs can skip unchanged data.
+3. The Cloudflare Worker reads the newest snapshot from R2. For a feed request, it loads only the snapshots in the requested window.
+4. The Worker compares readiness across those snapshots and renders the result as RSS, Atom or JSON Feed 1.1.
 
-See [docs/research/data-sources.md](docs/research/data-sources.md) for the curl evidence and obligations.
+The snapshot compiler never runs in the Worker. The Worker imports only the edge-safe part of the core package. Its bundle is about 64 KiB gzipped, and the build fails if compiler code enters the bundle.
 
-**Keeping data fresh:** data packages are pinned. GitHub's built-in Dependabot checks daily and groups them into one "browser data sources" PR (no app install required); CI proves the real-package compile and tests on that PR. `.github/workflows/sync-data.yml` runs daily on `main`, compiles a snapshot, compares its content hash with a small R2 marker (`state/latest-content-hash`), and uploads only when the hash differs; unchanged data skips the upload and creates no new R2 object or feed revision. The Worker picks the newest snapshot from R2 without a redeploy. Uploading from that workflow needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets; without them it compiles and stops before upload.
+The current snapshot has 1,244 features, 12 aliases for moved or split upstream features, 240 regions and 48,985 usage cells. The global usage total is 97.54%, so 2.46% of users are unattributed and never count as supported.
 
-## Deployed now
+Part of the Worker returns edge-cached responses keyed by the canonical query and the latest snapshot hash. A new snapshot gets a new cache key, so you do not need to purge the cache after a data update.
 
-- Worker: <https://shiptarget.graficos.net> (`/api/health`, `/api/meta`, `/api/feed`)
-- It initially serves the real compiled snapshot. The feed is intentionally empty until a second distinct snapshot is published; local captures in `docs/evidence/` exercise transitions with a synthetic demo history.
+## Packages
 
-## Local development
+| Package                                                              | Role                                                                                                                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core` (`@graficos/shiptarget-core`)                        | Edge-safe engine: Browserslist resolution, coverage and readiness checks, alias lookup, feed transitions. The Node-only `/compile` export builds snapshots.                                                   |
+| `apps/worker`                                                        | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage` and `/api/health`.                                                                                                                              |
+| [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald) | Separate npm package from the [`graficos/herald`](https://github.com/graficos/herald) repo. It provides the snapshot envelope, store contract, feed model, RSS/Atom/JSON Feed 1.1 renderers and ETag helpers. |
 
-Only this repo is needed: `@graficos/herald` is installed from npm like any other dependency.
+The core package is not on npm yet. The Worker uses it as a workspace package.
 
-```sh
-# build first: the Worker consumes core's dist declarations
-vp install
-pnpm build
-vp check
-pnpm test
-node scripts/sync-data.ts --published-at 2026-12-27T12:00:00.000Z
-node scripts/make-demo-history.ts --published-at 2026-12-27T16:00:00.000Z
-```
+## Data and licenses
 
-Run the Worker locally with the demo history:
+The code is Apache-2.0. Data keeps its own license and attribution. Every snapshot records the source name, version, URL, license and attribution in its metadata.
+
+| Data                       | What it provides                                                               | License                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `web-features`             | Feature catalog, Baseline status, support versions and moved or split aliases. | Apache-2.0                                                                   |
+| `@mdn/browser-compat-data` | Browser release dates, engines and compatibility keys.                         | CC0-1.0                                                                      |
+| `caniuse-lite`             | Feature crosswalk and browser usage shares.                                    | CC-BY-4.0 for the compilation. Usage shares credit Statcounter Global Stats. |
+| `baseline-browser-mapping` | Engine versions for downstream browsers.                                       | Apache-2.0                                                                   |
+
+The usage shares in `caniuse-lite` come from Statcounter Global Stats, which publishes its data under CC BY-SA 3.0. ShipTarget takes the conservative route and treats the adapted usage dataset as CC BY-SA 3.0. `/api/usage` publishes that dataset with the source, changes and attribution. This is an engineering record, not legal advice. Confirm the license position before you charge for feeds that use this data.
+
+Read [docs/research/data-sources.md](docs/research/data-sources.md) for the curl checks, source details and license notes.
+
+## Keeping data fresh
+
+Data packages are pinned for reproducible snapshots. GitHub's built-in Dependabot checks daily and groups `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one pull request. CI runs the tests and the real snapshot compile on that pull request.
+
+The `Sync data` workflow runs every day at 03:17 UTC and on demand. It compiles a snapshot and compares its content hash with the R2 marker. If the hash matches, the workflow skips the upload. If the hash differs, it uploads a new snapshot and updates the marker. The Worker picks up the newest snapshot without a redeploy.
+
+The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` with Workers R2 Storage Edit on the account, and `CLOUDFLARE_ACCOUNT_ID`. Without them it compiles the snapshot and stops before upload. GitHub Actions does not deploy the Worker.
+
+## Run locally
+
+You need Node.js 22.18 or newer, pnpm and the Vite+ CLI (`vp`). You do not need a second checkout of the herald repo because `@graficos/herald` comes from npm.
+
+1. Install dependencies and build the workspace. Core must build before the Worker, because the Worker imports core's type declarations.
+
+   ```sh
+   vp install
+   pnpm build
+   vp check
+   pnpm test
+   ```
+
+2. Create a demo history. This compiles the real snapshot, then creates two older snapshots with three features rolled back so the feed has changes to show.
+
+   ```sh
+   node scripts/make-demo-history.ts --published-at 2026-12-27T16:00:00.000Z
+   ```
+
+3. Load the demo snapshots into the local R2 store and start the Worker.
+
+   ```sh
+   cd apps/worker
+   rm -rf .wrangler/state
+   for f in ../../data/demo/snapshots/v1/*.json; do
+     pnpm exec wrangler r2 object put "shiptarget-snapshots/snapshots/v1/$(basename "$f")" --file "$f" --local
+   done
+   pnpm dev
+   ```
+
+4. In another terminal, query the local Worker.
+
+   ```sh
+   curl 'http://127.0.0.1:8787/api/feed?q=baseline+widely+available&features=subgrid,has,anchor-positioning&browsers=safari&format=json' | jq '{count: (.items | length), titles: [.items[].title]}'
+   ```
+
+   The instant feed returns 3 events. Add `cadence=weekly` and it returns 5, including `:has()` from four days earlier. RSS and Atom use the same query with `format=rss` or `format=atom`. A matching `If-None-Match` header returns HTTP 304.
+
+The demo history is synthetic before its newest snapshot. Use it only for local checks. Do not upload it to a production bucket. Stop the local Worker with Ctrl-C.
+
+For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs/self-hosting.md). Captured curl output and headers live in [docs/evidence](docs/evidence/README.md).
+
+## Deploy the Worker
+
+The Worker uses plain Web APIs and runs on Cloudflare Workers. It needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
 
 ```sh
 cd apps/worker
-for f in ../../data/demo/snapshots/v1/*.json; do
-  pnpm exec wrangler r2 object put "shiptarget-snapshots/snapshots/v1/$(basename "$f")" --file "$f" --local
-done
-pnpm dev
+pnpm exec wrangler deploy
 ```
 
-Then, for example:
+The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs/self-hosting.md).
 
-```sh
-curl 'http://127.0.0.1:8787/api/feed?q=baseline+widely+available&features=subgrid,has,anchor-positioning&browsers=safari&cadence=weekly&format=json'
-```
+## What is not built yet
 
-`docs/evidence/demo-history.txt` records that this history is synthetic except for the latest snapshot; do not publish it as real history.
+The foundation covers the engine, the Worker and the data pipeline. These parts come later:
 
-## Self-hosting
-
-See [docs/self-hosting.md](docs/self-hosting.md). You need a Cloudflare account, an R2 bucket, and a snapshot uploaded by `data:sync` (or the demo history for a trial). No D1, auth or billing.
-
-## Publishing `@graficos/shiptarget-core`
-
-`vp pack` builds the edge-safe root (`@graficos/shiptarget-core`) and the Node-only compiler (`@graficos/shiptarget-core/compile`). npm publishing is not wired yet; the Worker depends on the workspace package.
+- Web app with a release timeline, date-range diff, Browserslist debugger, feed builder, feature pages and WebMCP tools.
+- CLI with `check`, `report`, `explain` and a local UI, plus JSON, GitHub and JUnit output.
+- Source scanning and an Oxlint plugin.
+- Open polyfill catalog and the `ship-with-fallback` verdict.
+- Hosted accounts, billing, private feeds, webhooks and custom usage data.
+- Device-level usage data. Only `device=all` exists until a licensed source passes review.
 
 ## License
 
-Code: Apache-2.0. Data keeps its own licences and attribution; see above.
+Code is licensed under Apache-2.0. Data keeps its own license and attribution as described above.
