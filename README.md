@@ -4,6 +4,8 @@ ShipTarget tells you when a web feature is safe to ship to your users. You choos
 
 The project name is a working title. The API is live at <https://shiptarget.graficos.net>. The web UI, CLI and Oxlint plugin are not built yet.
 
+> **Independence.** ShipTarget is an independent open-source project. It is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are trademarks of Google; other names belong to their owners.
+
 ## Try it
 
 Make sure that the Worker is up:
@@ -35,7 +37,7 @@ ShipTarget separates two numbers that are easy to mix up:
 
 A feature is ready when every browser in the target supports it. If the request sets `minCoverage`, the feature must also reach that native coverage in the selected region and device. Otherwise the feature is blocked. The response lists the blocking browsers, their share of the audience, and the version that would unblock each one.
 
-ShipTarget accepts the full browser Browserslist query language. Baseline is the main preset. Common queries are `baseline widely available`, `baseline newly available`, `baseline 2025`, `baseline widely available on 2026-01-01` and `baseline widely available with downstream`. Standard queries such as `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module` work too.
+ShipTarget accepts the full browser Browserslist query language. Baseline is the main preset; ShipTarget is independent and not affiliated with or endorsed by Google or W3C. Common queries are `baseline widely available`, `baseline newly available`, `baseline 2025`, `baseline widely available on 2026-01-01` and `baseline widely available with downstream`. Standard queries such as `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module` work too.
 
 Node and other non-browser runtimes are rejected. Electron queries resolve to a Chrome version in Browserslist and are checked as that Chrome version.
 
@@ -123,7 +125,9 @@ The code is Apache-2.0. Data keeps its own license and attribution. Every snapsh
 
 The usage shares in `caniuse-lite` come from Statcounter Global Stats, which publishes its data under CC BY-SA 3.0. ShipTarget takes the conservative route and treats the adapted usage dataset as CC BY-SA 3.0. `/api/usage` publishes that dataset with the source, changes and attribution. This is an engineering record, not legal advice. Confirm the license position before you charge for feeds that use this data.
 
-The full review is in [docs/research/data-license-review.md](docs/research/data-license-review.md). It covers the checked sources, how each obligation is met, the packages bundled in the Worker and the open questions for counsel. Required copyright and license notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The build checks that every package bundled into the Worker has a notice entry.
+**Data disclaimer.** Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at `/api/usage`; source versions and licences are listed at `/api/meta`. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.
+
+The full review is in [docs/research/data-license-review.md](docs/research/data-license-review.md). It covers the checked sources, how each obligation is met, the packages bundled in the Worker and the open questions for counsel. The plan to add RUM Archive device slices is in [docs/research/hybrid-usage-plan.md](docs/research/hybrid-usage-plan.md). Required copyright and license notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The build checks that every package bundled into the Worker has a notice entry.
 
 Read [docs/research/data-sources.md](docs/research/data-sources.md) for the original curl checks and source details.
 
@@ -199,7 +203,7 @@ The foundation covers the engine, the Worker and the data pipeline. These parts 
 - Source scanning and an Oxlint plugin.
 - Open polyfill catalog and the `ship-with-fallback` verdict.
 - Hosted accounts, billing, private feeds, webhooks and custom usage data.
-- Device-level usage data. Only `device=all` exists until a licensed source passes review.
+- Device-level usage data. Only `device=all` exists today; the RUM Archive hybrid in [docs/research/hybrid-usage-plan.md](docs/research/hybrid-usage-plan.md) is planned but not built.
 
 ## License
 

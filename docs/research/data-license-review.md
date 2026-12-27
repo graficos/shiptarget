@@ -120,7 +120,34 @@ Decision: a waitlist fake-door page can proceed now. Paid usage-based feeds need
 - **RUM Archive:** use RUM Archive data under CC BY-SA 4.0. Keep the obligations: credit RUM Archive and the data provider (Akamai mPulse and/or Cloudflare BEACON), link the licence, state changes, publish the adapted usage dataset under CC BY-SA 4.0. RUM Archive covers database rights and has device type and mobile browser versions. Replacing caniuse usage with RUM Archive removes the mobile-estimate and Statcounter database-right issues from snapshot data; if both sources are kept, credit both and release the combined adapted dataset under CC BY-SA 4.0 (a later version of BY-SA is permitted for 3.0 adaptations). caniuse-lite stays in the Worker bundle through Browserslist, so its notice remains required. Sampling bias and BigQuery access/cost still need evaluation.
 - **Data disclaimer draft:** "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse.com under CC BY 4.0 and, where stated, from RUM Archive under CC BY-SA 4.0. caniuse states that its usage figures are based on Statcounter GlobalStats and that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete."
 
+## Hybrid usage plan (2026-12-27)
+
+Founder direction: use a hybrid of caniuse-lite usage and RUM Archive under CC-BY-SA 4.0 rather than
+replacing caniuse usage. The implementation plan is in [hybrid-usage-plan.md](hybrid-usage-plan.md).
+
+- `all` slices stay caniuse-lite; `mobile`, `desktop` and `tablet` slices come from RUM Archive
+  (Cloudflare BEACON first) for `global` and the top RUM countries. No slice mixes sources and the
+  sources are never added together.
+- The combined adapted usage dataset is published at `/api/usage` under CC-BY-SA-4.0 with credit to
+  Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON.
+- CC's compatible-licenses page allows adaptations of BY-SA 3.0 material under a later BY-SA version
+  (4.0), and CC's ShareAlike compatibility guide notes both licences apply with reusers complying
+  with both to the extent they differ. CC-BY material can be included in a BY-SA 4.0 adaptation with
+  attribution. RUM Archive is already CC-BY-SA-4.0 and explicitly licenses database rights.
+- Residual risk: CC-BY-SA-3.0 does not grant Statcounter's EU/UK sui generis database rights, and
+  combining data does not add that grant. The hybrid removes this from the RUM-only device slices and
+  keeps it on the caniuse-derived `all` slices. Only replacing caniuse usage removes it fully. This
+  remains the accepted residual risk for counsel review before charging.
+- RUM Archive asks users to link back to https://rumarchive.com/. Credit RUM Archive and the provider
+  (Cloudflare RUM / Cloudflare BEACON), link CC-BY-SA-4.0, state changes, and publish the adapted
+  dataset.
+- BigQuery sandbox needs no credit card and includes 1 TiB of queries per month; a single-day query
+  on the `DATE` partition over six columns should be well inside that. No new npm dependency is
+  planned (BigQuery REST with a service-account JWT from `node:crypto`, or a console export).
+
 ## Baseline name and logos: commercial use
+
+ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C or the WebDX Community Group.
 
 - The Baseline name and logos are trademarks owned by Google, published with W3C WebDX guidelines.
 - The word Baseline may be used commercially to describe the Baseline concept and a feature's Baseline status, including in commercial sites, products, docs and presentations. Do not use it as ShipTarget's product or company name, do not combine it with ShipTarget marks, and do not imply Google or W3C sponsorship, affiliation or endorsement. Do not alter, hyphenate or abbreviate the mark.
@@ -152,4 +179,8 @@ Decision: a waitlist fake-door page can proceed now. Paid usage-based feeds need
 - Apache License 2.0 and applying it: https://www.apache.org/licenses/LICENSE-2.0 ; https://apache.org/legal/apply-license.html ; https://www.apache.org/foundation/license-faq
 - W3C WebDX Baseline name and logo usage guidelines: https://web-platform-dx.github.io/name-and-logo-usage-guidelines/
 - Browserslist LICENSE: https://github.com/browserslist/browserslist/blob/main/LICENSE
-- RUM Archive datasets and tables: https://rumarchive.com/datasets ; https://rumarchive.com/docs/tables ; https://github.com/rum-archive/rum-archive
+- RUM Archive datasets, tables, tips and contribute: https://rumarchive.com/datasets ; https://rumarchive.com/docs/tables ; https://rumarchive.com/docs/tips ; https://rumarchive.com/contribute ; https://github.com/rum-archive/rum-archive
+- Creative Commons compatible licenses (BY-SA 3.0 adaptations may use a later BY-SA version): https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses/
+- Creative Commons ShareAlike compatibility wiki: https://wiki.creativecommons.org/wiki/ShareAlike_compatibility
+- BigQuery sandbox and free tier: https://docs.cloud.google.com/bigquery/docs/sandbox ; https://cloud.google.com/bigquery/pricing#free-tier
+- Hybrid usage plan: [hybrid-usage-plan.md](hybrid-usage-plan.md)

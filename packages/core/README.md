@@ -22,4 +22,6 @@ Semantics:
 
 Data licences and attribution are carried on snapshots; see the repository's `docs/research/data-sources.md`.
 
+ShipTarget is an independent project and is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse or Statcounter. Baseline and the Baseline logos are trademarks of Google.
+
 Apache-2.0.

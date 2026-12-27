@@ -17,6 +17,16 @@ Current data sources:
 - caniuse-lite 1.0.30001835: CC-BY-4.0. Its usage values are the subject of this brief.
 - baseline-browser-mapping 2.11.46: Apache-2.0.
 
+**Update 2026-12-27 — planned hybrid.** The founder chose to keep caniuse-lite usage for `all` slices
+and add RUM Archive usage (Cloudflare BEACON, CC-BY-SA-4.0) for `mobile`, `desktop` and `tablet`
+slices, published together under CC-BY-SA-4.0 with all attributions. See
+[hybrid-usage-plan.md](hybrid-usage-plan.md). CC's compatible-licenses page allows BY-SA 3.0
+adaptations under a later BY-SA version (4.0), and both source licences apply to their portions. The
+device slices would not use caniuse's extrapolated mobile figures; `all` keeps them. The Statcounter
+EU/UK database-right question (Question 3) still applies to the caniuse-derived `all` slices; it does
+not apply to the RUM-only device slices. Please review the hybrid attribution, share-alike and
+disclaimer plan.
+
 caniuse's usage table says: "Browser usage table, based on data from StatCounter GlobalStats" and "Information for mobile versions is extrapolated from other sources." caniuse publishes its repository data under CC-BY-4.0 with attribution to caniuse.com. Statcounter's FAQ says its Global Stats work is licensed under Creative Commons Attribution-ShareAlike 3.0 Unported and asks users to credit Statcounter with a link. ShipTarget does not download Statcounter data directly. It receives usage shares through caniuse-lite.
 
 What ShipTarget does today:
