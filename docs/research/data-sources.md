@@ -37,7 +37,7 @@ BCD and caniuse share support data rather than being independent: BCD's README l
 
 Data packages are pinned for reproducible snapshots, so something has to keep them current:
 
-1. `renovate.json` groups `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one daily "browser data sources" PR (at most one open PR), with a short release-age delay.
+1. `.github/dependabot.yml` uses GitHub's built-in Dependabot (Renovate is not installed on the org) to check daily and group `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one "browser data sources" PR. Tooling updates are grouped separately; the linked `@graficos/herald` package is ignored until it is published.
 2. CI runs tests, including the real-package snapshot compile, on that PR.
 3. `.github/workflows/sync-data.yml` runs daily (and on demand) on `main`: it compiles a snapshot and uploads it under its content-addressed R2 key; unchanged data hashes to the same key, so it creates no new feed revision. The Worker lists R2 keys, so it picks up a newer snapshot without a redeploy; cache keys include the snapshot hash.
 4. `data:sync` prints resolver versions and source versions; `/api/meta` exposes them, so drift is explainable.
@@ -48,4 +48,4 @@ Data packages are pinned for reproducible snapshots, so something has to keep th
 - [x] Licences, attribution and paid-use obligations recorded; share-alike isolated to the usage dataset.
 - [x] Field shape and granularity validated against real packages (1,244 features, 240 regions, 48,985 usage cells; snapshot about 2.1 MB).
 - [x] Unsupported dimensions identified (device breakdown) and kept out of the first slice.
-- [x] Freshness owner defined (Renovate + daily sync workflow).
+- [x] Freshness owner defined (Dependabot + daily sync workflow).

@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "04:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    ignore:
+      # Linked from ../herald until it is published; bump the checkout ref by hand.
+      - dependency-name: "@graficos/herald"
+    groups:
+      browser-data-sources:
+        patterns:
+          - web-features
+          - "@mdn/browser-compat-data"
+          - caniuse-lite
+          - browserslist
+          - baseline-browser-mapping
+      dev-tooling:
+        patterns: ["*"]
+        exclude-patterns:
+          - web-features
+          - "@mdn/browser-compat-data"
+          - caniuse-lite
+          - browserslist
+          - baseline-browser-mapping
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore(ci)"
