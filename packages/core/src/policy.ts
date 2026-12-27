@@ -183,7 +183,7 @@ export function resolveTargets(query: string): ResolveTargetsResult {
     if (!BROWSER_AGENTS.has(agent)) {
       errors.push({
         field: "q",
-        message: `Target "${entry}" is not a web browser. Node, Electron and similar runtimes are not supported.`,
+        message: `Target "${entry}" is not a web browser. Node and similar non-browser runtimes are not supported.`,
       });
       continue;
     }
