@@ -1,9 +1,9 @@
 {
   "service": "shiptarget",
   "snapshot": {
-    "key": "snapshots/v1/20261227-120000000Z-98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0.json",
+    "key": "snapshots/v1/20261227-161540179Z-98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0.json",
     "contentHash": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
-    "publishedAt": "2026-12-27T12:00:00.000Z",
+    "publishedAt": "2026-12-27T16:15:40.179Z",
     "schemaVersion": 1
   },
   "stats": {
