@@ -73,7 +73,7 @@ Every snapshot manifest and `/api/meta` records source versions, licences and at
 
 See [docs/research/data-sources.md](docs/research/data-sources.md) for the curl evidence and obligations.
 
-**Keeping data fresh:** data packages are pinned. GitHub's built-in Dependabot checks daily and groups them into one "browser data sources" PR (no app install required); CI proves the real-package compile and tests on that PR. `.github/workflows/sync-data.yml` runs daily on `main`, compiles a snapshot, and uploads it under its content-addressed R2 key; unchanged data maps to the same key and creates no new feed revision. The Worker picks the newest snapshot from R2 without a redeploy. Uploading from that workflow needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets; without them it compiles and stops before upload.
+**Keeping data fresh:** data packages are pinned. GitHub's built-in Dependabot checks daily and groups them into one "browser data sources" PR (no app install required); CI proves the real-package compile and tests on that PR. `.github/workflows/sync-data.yml` runs daily on `main`, compiles a snapshot, and uploads it under its content-addressed R2 key only when the live snapshot's content hash differs; unchanged data skips the upload and creates no new R2 object or feed revision. The Worker picks the newest snapshot from R2 without a redeploy. Uploading from that workflow needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets; without them it compiles and stops before upload.
 
 ## Deployed now
 

@@ -46,8 +46,18 @@ jobs:
         run: pnpm data:sync
       - name: Upload snapshot to R2
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          # Change this for self-hosted copies. If the live snapshot already has
+          # this content hash, no new R2 object is written.
+          LIVE_URL: https://shiptarget.graficos.net
         run: |
           KEY=$(jq -r .key data/out/manifest.json)
+          HASH=$(jq -r .contentHash data/out/manifest.json)
+          LIVE_HASH=$(curl -fsS "$LIVE_URL/api/meta" 2>/dev/null | jq -r '.snapshot.contentHash // empty' || true)
+          if [ "$HASH" = "$LIVE_HASH" ]; then
+            echo "Snapshot content unchanged ($HASH); skipping upload."
+            exit 0
+          fi
           cd apps/worker
           pnpm exec wrangler r2 object put "shiptarget-snapshots/$KEY" --file "$GITHUB_WORKSPACE/shiptarget/data/out/$KEY" --remote
           echo "Published $KEY"
