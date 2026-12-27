@@ -92,6 +92,8 @@ Full texts and copyright lines for these packages are in [THIRD_PARTY_NOTICES.md
 
 ## Open questions for counsel before charging for feeds
 
+A standalone briefing ready to send to counsel is in [counsel-questions.md](counsel-questions.md). The summary is below.
+
 1. **caniuse CC-BY-4.0 versus Statcounter CC-BY-SA-3.0.** caniuse publishes its compiled usage data under CC-BY-4.0, while its usage table credits Statcounter Global Stats under CC-BY-SA-3.0. ShipTarget treats the adapted usage data as CC-BY-SA-3.0 and publishes it at `/api/usage`. Counsel should confirm this is sufficient, whether the stricter share-alike treatment is required, and whether the public `/api/usage` endpoint satisfies the share-alike condition for paid feeds.
 2. **Extrapolated mobile figures.** caniuse states that mobile version usage is extrapolated from other unnamed sources. caniuse's CC-BY-4.0 grant is the only express license ShipTarget can point to for those figures. Counsel should assess that reliance. If the risk is unacceptable, remove mobile version usage from snapshots and document the reduced coverage.
 3. **Database rights.** CC-BY-SA-3.0 predates the sui generis database right clause in CC-BY-SA-4.0. EU and UK database rights may still need review for commercial use. This is outside the engineering check.
