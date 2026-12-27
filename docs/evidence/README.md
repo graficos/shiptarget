@@ -27,3 +27,7 @@ Deployed to the Cloudflare account `Gnet` with the `shiptarget-snapshots` R2 buc
 - `deployed-feed-304.headers.txt` — 304 for the matching ETag.
 
 Note: Cloudflare rewrote the browser `max-age` on the deployed response (`max-age=14400, s-maxage=300`); the Worker's origin value (`max-age=60, s-maxage=300`) is visible in the local captures.
+
+## Workers Builds auto-deploy
+
+On 2026-12-27 a push to `main` (`beb7fa0`) triggered Cloudflare Workers Builds. GitHub reported `Workers Builds: shiptarget` as successful. The build deployed version `146d9b16-10cf-4ff2-9e64-0329ba7ff89d`, and `wrangler deployments list` showed it at 100% of traffic. `/api/health`, `/api/meta` and a validation request against the live Worker passed after the deploy.

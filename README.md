@@ -177,7 +177,9 @@ For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs
 
 ## Deploy the Worker
 
-The Worker uses plain Web APIs and runs on Cloudflare Workers. It needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
+Cloudflare Workers Builds deploys the Worker on every push to `main`. It installs dependencies from the repo root, builds the workspace and deploys `apps/worker` with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
+
+To deploy a local copy, run:
 
 ```sh
 cd apps/worker
