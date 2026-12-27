@@ -53,7 +53,14 @@ jobs:
         run: |
           KEY=$(jq -r .key data/out/manifest.json)
           HASH=$(jq -r .contentHash data/out/manifest.json)
-          LIVE_HASH=$(curl -fsS "$LIVE_URL/api/meta" 2>/dev/null | jq -r '.snapshot.contentHash // empty' || true)
+          META_FILE=$(mktemp)
+          if curl -fsS --max-time 20 "$LIVE_URL/api/meta" -o "$META_FILE"; then
+            LIVE_HASH=$(jq -r '.snapshot.contentHash // empty' "$META_FILE")
+          else
+            echo "::warning::Could not read $LIVE_URL/api/meta; uploading without dedupe."
+            LIVE_HASH=""
+          fi
+          echo "computed=$HASH live=${LIVE_HASH:-unknown}"
           if [ "$HASH" = "$LIVE_HASH" ]; then
             echo "Snapshot content unchanged ($HASH); skipping upload."
             exit 0
