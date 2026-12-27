@@ -33,9 +33,10 @@ jobs:
           pnpm build
       - name: Install
         run: pnpm install --frozen-lockfile
+      # Core's dist declarations are consumed by the Worker, so build packages first.
+      - name: Build
+        run: pnpm build
       - name: Check
         run: pnpm check
       - name: Test
         run: pnpm test
-      - name: Build
-        run: pnpm build

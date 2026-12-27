@@ -1,0 +1,36 @@
+{
+  "license": "CC-BY-SA-3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "attribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com",
+  "source": {
+    "name": "caniuse-lite",
+    "version": "1.0.30001835",
+    "url": "https://github.com/browserslist/caniuse-lite",
+    "packageLicense": "CC-BY-4.0",
+    "packageLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "caniuse.com (Alexis Deveria)",
+    "modifications": "Usage shares were adapted: version keys normalised, zero shares removed, agents kept as published."
+  },
+  "snapshot": {
+    "contentHash": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+    "publishedAt": "2026-12-27T12:00:00.000Z",
+    "schemaVersion": 1
+  },
+  "regionCount": 240,
+  "globalAgents": [
+    "and_chr",
+    "and_ff",
+    "and_qq",
+    "and_uc",
+    "android",
+    "chrome",
+    "edge",
+    "firefox",
+    "ie",
+    "ios_saf",
+    "op_mob",
+    "opera",
+    "safari",
+    "samsung"
+  ]
+}

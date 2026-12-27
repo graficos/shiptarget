@@ -22,6 +22,7 @@ To re-check an ETag: `ETAG` in `feed-instant.headers.txt` equals `"sha256-" + fi
 Deployed to the Cloudflare account `Gnet` with the `shiptarget-snapshots` R2 bucket. Only the real snapshot is in remote R2, so the change feed correctly has zero items until a second distinct snapshot exists. Captures:
 
 - `deployed-health.json`, `deployed-meta.json`
+- `deployed-usage.headers.txt`, `deployed-usage-summary.json` — `/api/usage` returns 200, CC-BY-SA-3.0 licence, attribution, source package/modifications, snapshot and 240 regions. The full 1.5 MB response is not committed; the summary is extracted from it.
 - `deployed-feed.headers.txt`, `deployed-feed.json` — 200, `application/feed+json; charset=utf-8`, ETag, snapshot header, 0 items, full licence attribution.
 - `deployed-feed-304.headers.txt` — 304 for the matching ETag.
 

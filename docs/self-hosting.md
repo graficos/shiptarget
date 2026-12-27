@@ -8,7 +8,7 @@ vp install && vp check && vp test && vp pack
 
 # 2. Build and verify ShipTarget
 cd ../shiptarget
-vp install && vp check && pnpm test && pnpm build
+vp install && pnpm build && vp check && pnpm test
 ```
 
 Edit `apps/worker/wrangler.jsonc`:
@@ -52,4 +52,4 @@ Run `node scripts/sync-data.ts` (and upload the new key) on a schedule, or use t
 
 ## Licence duties when you publish
 
-If your snapshot includes caniuse-lite usage shares, keep the attribution and licence metadata in `/api/meta` and feed output. The adapted usage data is derived from Statcounter Global Stats (CC BY-SA 3.0) and caniuse.com; if you redistribute the snapshot itself, make that adapted dataset available under CC BY-SA 3.0 with attribution. Removing attribution or relicensing that data is not permitted. See `docs/research/data-sources.md`.
+If your snapshot includes caniuse-lite usage shares, keep the attribution and licence metadata in `/api/meta`, `/api/usage` and feed output. `/api/usage` publishes the adapted usage dataset under CC BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com, its source package and the modifications. Removing attribution, closing that dataset, or relicensing it is not permitted. See `docs/research/data-sources.md`.

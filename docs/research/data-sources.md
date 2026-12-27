@@ -20,7 +20,8 @@ BCD and caniuse share support data rather than being independent: BCD's README l
 ## Usage licence position
 
 - caniuse-lite's package licence is CC-BY-4.0, attribution to caniuse.com. That covers the caniuse compilation, but the usage numbers themselves are credited to Statcounter Global Stats under CC BY-SA 3.0.
-- Paid feeds are commercial use. CC BY-SA 3.0 permits commercial use, but requires attribution and share-alike for adapted material. The conservative, compliant position is to treat the adapted usage slices as **CC BY-SA 3.0**, isolate them from the Apache-2.0 code and the CC0 BCD data, and publish them with attribution to both Statcounter Global Stats and caniuse.com. This is what the compiler records in `sources` and what `/api/meta` and feeds expose.
+- Paid feeds are commercial use. CC BY-SA 3.0 permits commercial use, but requires attribution and share-alike for adapted material. The conservative, compliant position is to treat the adapted usage slices as **CC BY-SA 3.0**, isolate them from the Apache-2.0 code and the CC0 BCD data, and publish them with attribution to both Statcounter Global Stats and caniuse.com. The compiler records this in `sources`; `/api/meta` and feeds expose it, and `/api/usage` publishes the adapted usage dataset with source and modification details under CC-BY-SA 3.0.
+- **Mechanics:** every snapshot manifest records source, version, URL, licence and attribution (retrieval date is the snapshot publish time). A snapshot without licence metadata fails the build. Feed metadata, `/api/meta`, `/api/usage`, the website and exported reports show the required attribution and licence links.
 - Custom/self-hosted usage data is tenant data and must not be merged into the public adapted dataset; that path is not built yet.
 - This is an engineering compliance record, not legal advice. Confirm with counsel before charging for feeds that include caniuse usage data.
 

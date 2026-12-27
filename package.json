@@ -9,7 +9,7 @@
     "check": "vp check",
     "test": "vp run -r test",
     "build": "vp run -r build",
-    "ready": "vp check && vp run -r test && vp run -r build",
+    "ready": "vp run -r build && vp check && vp run -r test",
     "data:sync": "node scripts/sync-data.ts",
     "data:demo": "node scripts/make-demo-history.ts",
     "worker:dev": "vp run worker#dev",

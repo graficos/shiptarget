@@ -40,6 +40,8 @@ jobs:
           pnpm build
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Build core
+        run: pnpm --filter @graficos/shiptarget-core build
       - name: Compile snapshot
         run: pnpm data:sync
       - name: Upload snapshot to R2

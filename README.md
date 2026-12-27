@@ -42,7 +42,7 @@ GET /api/feed
 
 A feature is **ready** when every runtime resolved from `q` supports it and, if `minCoverage` is set, native coverage is at least that number. Events are emitted when readiness flips false → true, and when a watched browser adds support. IDs and dates are anchored to the first snapshot where the transition is true, so weekly and instant feeds agree on existing events.
 
-Other routes: `GET /api/health`, `GET /api/meta` (current snapshot hash, resolver versions, source licences/attribution, available regions/devices).
+Other routes: `GET /api/health`, `GET /api/meta` (current snapshot hash, resolver versions, source licences/attribution, available regions/devices), `GET /api/usage` (the adapted usage dataset published under CC-BY-SA 3.0 with its attribution, source package and modifications).
 
 Errors are JSON with `{ error, errors: [{ field, message }] }`. Successful feeds carry the correct content type, strong `ETag`, `Cache-Control`, and `304` on matching `If-None-Match`.
 
@@ -88,11 +88,11 @@ Both repos must sit side by side: `herald/` and `shiptarget/` under the same par
 # once, in ../herald
 vp install && vp check && vp test && vp pack
 
-# in shiptarget
+# in shiptarget (build first: the Worker consumes core's dist declarations)
 vp install
+pnpm build
 vp check
 pnpm test
-pnpm build
 node scripts/sync-data.ts --published-at 2026-12-27T12:00:00.000Z
 node scripts/make-demo-history.ts --published-at 2026-12-27T16:00:00.000Z
 ```

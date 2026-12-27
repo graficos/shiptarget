@@ -285,6 +285,24 @@ test("meta exposes provenance, licences, resolver versions and slices", async ()
   expect(meta.devices).toEqual(["all"]);
 });
 
+test("usage dataset endpoint publishes adapted usage under CC-BY-SA with source metadata", async () => {
+  const { store } = await seedHistory();
+  const response = await request("/api/usage", undefined, store);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+  const body = await readJson<{
+    license: string;
+    licenseUrl: string;
+    attribution: string;
+    snapshot: { contentHash: string };
+    usage: { regions: Record<string, unknown> };
+  }>(response);
+  expect(body.license).toBe("CC-BY-SA-3.0");
+  expect(body.licenseUrl).toContain("creativecommons.org/licenses/by-sa/3.0");
+  expect(body.snapshot.contentHash).toMatch(/^[0-9a-f]{64}$/);
+  expect(body.usage.regions.global).toBeDefined();
+});
+
 test("edge cache uses the canonical key and is bypassed safely on failures", async () => {
   const { store } = await seedHistory();
   let getCalls = 0;

@@ -184,6 +184,45 @@ async function handleFeed(request: Request, url: URL, options: HandlerOptions): 
   return response;
 }
 
+async function handleUsage(options: HandlerOptions): Promise<Response> {
+  const refs = sortRefs(await options.store.list());
+  if (refs.length === 0) return errorResponse(503, "No snapshots published", []);
+  const latestRef = refs[0]!;
+  const latest = await options.store.get(latestRef);
+  if (!latest) return errorResponse(503, "Latest snapshot data is unavailable", []);
+  const usageSource = latest.payload.sources.find((source) => source.usageLicense);
+  const license = usageSource?.usageLicense ?? "CC-BY-SA-3.0";
+  const licenseUrl =
+    usageSource?.usageLicenseUrl ?? "https://creativecommons.org/licenses/by-sa/3.0/";
+  const attribution = usageSource?.usageAttribution ?? attributionLine(latest.payload);
+  return json(
+    200,
+    {
+      license,
+      licenseUrl,
+      attribution,
+      source: usageSource
+        ? {
+            name: usageSource.name,
+            version: usageSource.version,
+            url: usageSource.url,
+            packageLicense: usageSource.license,
+            packageLicenseUrl: usageSource.licenseUrl,
+            attribution: usageSource.attribution,
+            modifications: usageSource.notes,
+          }
+        : null,
+      snapshot: {
+        contentHash: latestRef.contentHash,
+        publishedAt: latestRef.publishedAt,
+        schemaVersion: latestRef.schemaVersion,
+      },
+      usage: latest.payload.usage,
+    },
+    { "cache-control": "public, max-age=3600", "x-shiptarget-snapshot": latestRef.contentHash },
+  );
+}
+
 async function handleMeta(options: HandlerOptions): Promise<Response> {
   const refs = sortRefs(await options.store.list());
   if (refs.length === 0) return errorResponse(503, "No snapshots published", []);
@@ -227,6 +266,7 @@ export async function handleRequest(request: Request, options: HandlerOptions): 
     return json(200, { ok: true, service: "shiptarget" }, { "cache-control": "no-store" });
   }
   if (url.pathname === "/api/meta") return handleMeta(options);
+  if (url.pathname === "/api/usage") return handleUsage(options);
   if (url.pathname === "/api/feed") return handleFeed(request, url, options);
   return errorResponse(404, "Not found", []);
 }
