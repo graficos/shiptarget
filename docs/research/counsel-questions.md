@@ -4,6 +4,8 @@ Status: open. Date: 2026-12-27.
 
 This is a briefing for legal counsel. It is not legal advice. The engineering record is in [data-license-review.md](data-license-review.md) and the notices are in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
+Public web research on 2026-12-27 settled Questions 1, 4 and 5 for engineering purposes, narrowed Question 3, and left Question 2 open. See "Web research findings" in [data-license-review.md](data-license-review.md#web-research-findings-2026-12-27). The remaining blocking items for paid feeds are the unnamed sources behind caniuse's mobile version estimates and the EU database-right question for pre-4.0 CC licenses. RUM Archive (CC BY-SA 4.0) is a clean-license alternative usage source.
+
 ## Context for counsel
 
 ShipTarget is an open-source browser compatibility engine with a planned paid hosted feed service. The code is Apache-2.0. Feeds report when web features become safe to ship for a chosen browser target. Some feed values depend on browser usage shares.
