@@ -1,19 +1,19 @@
 {
   "license": "CC-BY-SA-3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "attribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com",
+  "attribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)",
   "source": {
     "name": "caniuse-lite",
     "version": "1.0.30001835",
     "url": "https://github.com/browserslist/caniuse-lite",
     "packageLicense": "CC-BY-4.0",
     "packageLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "caniuse.com (Alexis Deveria)",
-    "modifications": "Usage shares were adapted: version keys normalised, zero shares removed, agents kept as published."
+    "attribution": "caniuse.com (https://caniuse.com/), Alexis Deveria",
+    "modifications": "Usage shares are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. The adapted usage dataset is published at /api/usage under CC-BY-SA-3.0."
   },
   "snapshot": {
-    "contentHash": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
-    "publishedAt": "2026-12-27T16:15:40.179Z",
+    "contentHash": "b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332",
+    "publishedAt": "2026-12-27T17:32:11.989Z",
     "schemaVersion": 1
   },
   "regionCount": 240,

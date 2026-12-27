@@ -1,15 +1,18 @@
 HTTP/2 200 
-date: Sun, 27 Dec 2026 16:17:14 GMT
+date: Sun, 27 Dec 2026 17:32:57 GMT
 content-type: application/feed+json; charset=utf-8
-content-length: 1181
+content-length: 1338
+cf-ray: a70a114ca80ab6e2-MAD
+cf-cache-status: HIT
+accept-ranges: bytes
 access-control-allow-origin: *
-cache-control: public, max-age=60, s-maxage=300
-etag: "sha256-0fcfcfcf52b76c3cb98e033e96890b87"
-x-shiptarget-events: 0
-x-shiptarget-snapshot: 98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3Ao%2Fpbr3aeW744bBvkbFv74yy2ozFt6MU2xHwoVe7CbHVvzKRzeHOwVCjwEZ1u1omD47GclUCNUXxqmCxAf8Gh4%2FqeH1c5q9n8l%2BYaXNTVeWIE%2BJK39S%2FaaFmR6iO7%2Bj1jNpM8Hw91ZlhGIg%3D%3D"}]}
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+age: 5
+cache-control: public, max-age=14400, s-maxage=300
+etag: "sha256-50263d9a85450f04b06807cadf98400f"
 server: cloudflare
-cf-ray: a709a25e3f7b51c8-MAD
+x-shiptarget-events: 0
+x-shiptarget-snapshot: b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3AhV9Nsb6iD2%2FNC2CMzGZTduUnjBXqrBbrfVezI9k6HiFBKJVVIMKN0Yx08K%2BySHB7S5xXcabi%2FRsacGk2McVOAMN68q%2BEo7hrBL%2FU6MccHYai1BV4Iq0M6LCwY2g907lTOQe%2BYK2WQe8r1g%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 alt-svc: h3=":443"; ma=86400
 

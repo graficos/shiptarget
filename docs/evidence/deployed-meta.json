@@ -1,9 +1,9 @@
 {
   "service": "shiptarget",
   "snapshot": {
-    "key": "snapshots/v1/20261227-161540179Z-98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0.json",
-    "contentHash": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
-    "publishedAt": "2026-12-27T16:15:40.179Z",
+    "key": "snapshots/v1/20261227-173211989Z-b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332.json",
+    "contentHash": "b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332",
+    "publishedAt": "2026-12-27T17:32:11.989Z",
     "schemaVersion": 1
   },
   "stats": {
@@ -28,7 +28,7 @@
       "url": "https://github.com/web-platform-dx/web-features",
       "license": "Apache-2.0",
       "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
-      "attribution": "web-features, W3C WebDX Community Group"
+      "attribution": "web-features, W3C WebDX Community Group (https://github.com/web-platform-dx/web-features)"
     },
     {
       "id": "browser-compat-data",
@@ -47,11 +47,11 @@
       "url": "https://github.com/browserslist/caniuse-lite",
       "license": "CC-BY-4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "attribution": "caniuse.com (Alexis Deveria)",
-      "notes": "Usage shares were adapted: version keys normalised, zero shares removed, agents kept as published.",
+      "attribution": "caniuse.com (https://caniuse.com/), Alexis Deveria",
+      "notes": "Usage shares are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. The adapted usage dataset is published at /api/usage under CC-BY-SA-3.0.",
       "usageLicense": "CC-BY-SA-3.0",
       "usageLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "usageAttribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com"
+      "usageAttribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)"
     },
     {
       "id": "baseline-browser-mapping",
@@ -60,11 +60,11 @@
       "url": "https://github.com/web-platform-dx/baseline-browser-mapping",
       "license": "Apache-2.0",
       "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
-      "attribution": "baseline-browser-mapping, W3C WebDX Community Group",
+      "attribution": "baseline-browser-mapping, W3C WebDX Community Group (https://github.com/web-platform-dx/baseline-browser-mapping)",
       "notes": "Engine versions for downstream browsers."
     }
   ],
-  "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+  "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group (https://github.com/web-platform-dx/web-features) [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (https://caniuse.com/), Alexis Deveria [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/))] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group (https://github.com/web-platform-dx/baseline-browser-mapping) [Apache-2.0]",
   "regions": [
     "AD",
     "AE",

@@ -1,10 +1,10 @@
 HTTP/2 304 
-date: Sun, 27 Dec 2026 16:17:14 GMT
+date: Sun, 27 Dec 2026 17:32:58 GMT
 cache-control: public, max-age=60, s-maxage=300
-etag: "sha256-0fcfcfcf52b76c3cb98e033e96890b87"
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3AdrqgqjGMkzfH6PsdJLbrxeos56Gjc3TfDt4PMY6nT65K%2FlGO2Uy61CBgfQJIy0glrph1zSdO4frthgRy%2Bls%2FO4hFxgzgxO4EWK5DNFB3O%2FnCZTegEXUmHryk98cuACmTwH23mt7nFIvG3w%3D%3D"}]}
+etag: "sha256-50263d9a85450f04b06807cadf98400f"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3ApLXxbfqfC7Ecdq6lgGFzjnamjeoStm25jnwEpW5WQvbvJ4%2BT1XcDiCPdUx3K8POPCtv2a83Kcx7KsVM4%2FujO04igIBrN%2BMU2b7cS0lKCglqR8zA05D2%2FyUv90qxL3kbs0cfuEqmV619WLw%3D%3D"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 server: cloudflare
-cf-ray: a709a2601aa02512-MAD
+cf-ray: a70a114dfdd22189-MAD
 alt-svc: h3=":443"; ma=86400
 
