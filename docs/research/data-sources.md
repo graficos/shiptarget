@@ -1,0 +1,50 @@
+# Phase 0 — data-source discovery and licence record
+
+Date: 2026-12-27. Gate: **passed** for the primary sources below. No device-specific usage source is approved yet; the first slice is global + regional, `device=all`.
+
+## Verified sources
+
+| Source                                                                                                    | How it was checked                                                                                                                           | Version / shape                                                                                                                                               | Licence                                                                                                                                                                                  | Decision                                                                                           |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [web-features](https://github.com/web-platform-dx/web-features)                                           | `GET https://registry.npmjs.org/web-features/latest`, `GET https://unpkg.com/web-features@3.51.0/data.json`                                  | 3.51.0; 1,256 entries: 1,244 features, 10 `moved`, 2 `split`; features carry `status.baseline`, support versions, BCD keys and caniuse IDs                    | Apache-2.0                                                                                                                                                                               | Primary: feature catalogue, Baseline status, canonical support matrix, redirects                   |
+| [MDN browser-compat-data](https://github.com/mdn/browser-compat-data)                                     | `GET https://registry.npmjs.org/@mdn%2fbrowser-compat-data/latest`, `GET https://unpkg.com/@mdn/browser-compat-data@8.1.14/data.json`        | 8.1.14; `browsers.*.releases` has `release_date`, engine and status                                                                                           | CC0-1.0                                                                                                                                                                                  | Primary: browser release timeline, BCD key provenance                                              |
+| [caniuse](https://github.com/Fyrd/caniuse) / [caniuse-lite](https://github.com/browserslist/caniuse-lite) | `GET https://raw.githubusercontent.com/Fyrd/caniuse/main/fulldata-json/data-2.0.json` (4,952,123 bytes), `caniuse-lite@1.0.30001835` tarball | 19 browser agents, `usage_global`, 240 region files; version-level desktop and mobile data; no device dimension                                               | CC-BY-4.0 for the published data; usage shares credit Statcounter Global Stats (CC BY-SA 3.0) and some mobile versions are extrapolated ([usage table](https://caniuse.com/usage-table)) | Primary usage source, handled conservatively as described below                                    |
+| [Statcounter Global Stats](https://gs.statcounter.com/faq)                                                | `GET https://gs.statcounter.com/chart.php?...&csv=1` for desktop/worldwide, mobile/worldwide and US                                          | CSV returned for all three; mobile version rows collapse to labels such as "Chrome for Android" and "Safari iPhone"; the CSV endpoint is not a documented API | CC BY-SA 3.0 per FAQ                                                                                                                                                                     | Not used: cannot drive version coverage on mobile, adds share-alike and automated-access questions |
+| [webstatus.dev](https://github.com/GoogleChrome/webstatus.dev)                                            | `GET https://api.webstatus.dev/v1/features?page_size=1` returned 200                                                                         | API returns feature/Baseline/browser/WPT/Chrome-usage data; OpenAPI documents rate limits                                                                     | Code Apache-2.0; data comes from BCD, web-features, WPT and other sources                                                                                                                | Not used in the foundation; optional enrichment only after its own terms review                    |
+| [Cloudflare Radar](https://radar.cloudflare.com/)                                                         | Not tested                                                                                                                                   | Needs a Cloudflare token and endpoints                                                                                                                        | Not checked                                                                                                                                                                              | Not used; no dependency or promise                                                                 |
+
+## Support data: MDN and caniuse overlap
+
+BCD and caniuse share support data rather than being independent: BCD's README lists caniuse as a consumer, and caniuse says some of its data comes from BCD. web-features defines its feature groups and Baseline status from BCD. The snapshot therefore uses **web-features + BCD for support** and takes only usage/crosswalk data from caniuse-lite. Support facts are never double-counted.
+
+## Usage licence position
+
+- caniuse-lite's package licence is CC-BY-4.0, attribution to caniuse.com. That covers the caniuse compilation, but the usage numbers themselves are credited to Statcounter Global Stats under CC BY-SA 3.0.
+- Paid feeds are commercial use. CC BY-SA 3.0 permits commercial use, but requires attribution and share-alike for adapted material. The conservative, compliant position is to treat the adapted usage slices as **CC BY-SA 3.0**, isolate them from the Apache-2.0 code and the CC0 BCD data, and publish them with attribution to both Statcounter Global Stats and caniuse.com. This is what the compiler records in `sources` and what `/api/meta` and feeds expose.
+- Custom/self-hosted usage data is tenant data and must not be merged into the public adapted dataset; that path is not built yet.
+- This is an engineering compliance record, not legal advice. Confirm with counsel before charging for feeds that include caniuse usage data.
+
+## Granularity and caveats
+
+- **Regions:** caniuse-lite publishes global plus 239 regional/continent files with usable positive shares in the compiled snapshot (240 regions including `global`).
+- **Agents:** caniuse-lite agents use Browserslist/caniuse names (`chrome`, `and_chr`, `ios_saf`, `safari`, `opera`, `samsung`, `android`, ...). Core compatibility is evaluated for the seven web-features Baseline browsers. `opera`, `op_mob`, `samsung` and `android` are evaluated through their Blink engine version using `baseline-browser-mapping` engine metadata. Agents without support data (`ie`, `op_mini`, `and_uc`, `and_qq`, `baidu`, `kaios`, ...) fail closed as `no-data` blockers. That is why `defaults` is stricter than the Baseline presets.
+- **Versions:** Browserslist versions are normalised (`27.0` → `27`, ranges keep both bounds) before joining with usage and support keys. Usage totals are less than 100% (97.54% global in this snapshot); the remainder is reported as unattributed and never counted as supported.
+- **Devices:** only `all` exists. `desktop`/`mobile`/`tablet` slices are rejected until a source with version-level device data passes the same licence gate.
+- **Upstream churn:** web-features already moves and splits features. The compiler stores them as aliases (moved → one target, split → disambiguation targets), validates every alias target, and fails the build on unknown shapes or kinds.
+
+## Freshness (approval note)
+
+Data packages are pinned for reproducible snapshots, so something has to keep them current:
+
+1. `renovate.json` groups `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one daily "browser data sources" PR (at most one open PR), with a short release-age delay.
+2. CI runs tests, including the real-package snapshot compile, on that PR.
+3. `.github/workflows/sync-data.yml` runs daily (and on demand) on `main`: it compiles a snapshot and uploads it under its content-addressed R2 key; unchanged data hashes to the same key, so it creates no new feed revision. The Worker lists R2 keys, so it picks up a newer snapshot without a redeploy; cache keys include the snapshot hash.
+4. `data:sync` prints resolver versions and source versions; `/api/meta` exposes them, so drift is explainable.
+
+## Gate checklist
+
+- [x] Primary sources accessible by curl on 2026-12-27.
+- [x] Licences, attribution and paid-use obligations recorded; share-alike isolated to the usage dataset.
+- [x] Field shape and granularity validated against real packages (1,244 features, 240 regions, 48,985 usage cells; snapshot about 2.1 MB).
+- [x] Unsupported dimensions identified (device breakdown) and kept out of the first slice.
+- [x] Freshness owner defined (Renovate + daily sync workflow).

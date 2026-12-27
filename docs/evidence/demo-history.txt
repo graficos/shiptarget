@@ -1,0 +1,4 @@
+10 days ago: snapshots/v1/20261217-160000000Z-a5ba7c7eeb5813f8877dc1bd87f3717c6646837c376f02f4d46491d98c90f335.json
+4 days ago: snapshots/v1/20261223-160000000Z-c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718.json
+latest (real snapshot): snapshots/v1/20261227-160000000Z-98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0.json
+wrote 3 demo snapshots to /Users/paul.melero/w/MIO/shiptarget/data/demo

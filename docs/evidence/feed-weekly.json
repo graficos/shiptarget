@@ -1,0 +1,364 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "ShipTarget — baseline widely available",
+  "home_page_url": "https://shiptarget.graficos.net",
+  "feed_url": "http://127.0.0.1:8787/api/feed?q=baseline+widely+available&region=global&device=all&features=subgrid%2Chas%2Canchor-positioning&browsers=safari&cadence=weekly&format=json",
+  "description": "Changes for q=\"baseline widely available\" in global/all (weekly window).",
+  "language": "en",
+  "authors": [
+    {
+      "name": "ShipTarget",
+      "url": "https://shiptarget.graficos.net"
+    }
+  ],
+  "items": [
+    {
+      "id": "ready:subgrid:09def2b4:98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+      "url": "https://shiptarget.graficos.net/features/subgrid",
+      "title": "\"Subgrid\" is now ready",
+      "summary": "\"Subgrid\" now meets baseline widely available for global/all: 94.74% native coverage in global/all; 88.78% of the audience is inside the target set. No blocking target runtimes.",
+      "date_published": "2026-12-27T16:00:00.000Z",
+      "tags": [
+        "ready",
+        "widely"
+      ],
+      "_herald": {
+        "legal": {
+          "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+          "license": "Mixed data licences; see /api/meta and attribution",
+          "licenseUrl": "https://shiptarget.graficos.net/api/meta"
+        },
+        "data": {
+          "type": "ready",
+          "featureId": "subgrid",
+          "featureName": "Subgrid",
+          "q": "baseline widely available",
+          "region": "global",
+          "device": "all",
+          "targetCoveragePct": 88.78,
+          "nativeCoveragePct": 94.74,
+          "baseline": "widely",
+          "blockers": [],
+          "eventId": "ready:subgrid:09def2b4:98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+          "snapshotId": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0"
+        }
+      }
+    },
+    {
+      "id": "unblocked:anchor-positioning:safari:27:09def2b4:98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+      "url": "https://shiptarget.graficos.net/features/anchor-positioning",
+      "title": "Safari 27 adds support for \"Anchor positioning\"",
+      "summary": "Safari 27 adds support for \"Anchor positioning\". It is still blocked for baseline widely available: chrome (needs Chrome >= 157; 12.13% of audience); edge (needs Edge >= 157; 1.41% of audience); firefox (needs Firefox >= 162; 1.56% of audience); ios_saf (needs Safari iOS >= 27; 7.85% of audience); safari (needs Safari >= 27; 1.53% of audience). 64.56% native coverage in global/all; 88.78% of the audience is inside the target set.",
+      "date_published": "2026-12-27T16:00:00.000Z",
+      "tags": [
+        "unblocked",
+        "safari"
+      ],
+      "_herald": {
+        "legal": {
+          "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+          "license": "Mixed data licences; see /api/meta and attribution",
+          "licenseUrl": "https://shiptarget.graficos.net/api/meta"
+        },
+        "data": {
+          "type": "unblocked",
+          "featureId": "anchor-positioning",
+          "featureName": "Anchor positioning",
+          "browser": "safari",
+          "supportVersion": "27",
+          "q": "baseline widely available",
+          "region": "global",
+          "device": "all",
+          "targetCoveragePct": 88.78,
+          "nativeCoveragePct": 64.56,
+          "baseline": "newly",
+          "blockers": [
+            {
+              "agent": "chrome",
+              "versions": [
+                "156",
+                "155",
+                "154",
+                "153",
+                "152",
+                "151",
+                "150",
+                "149",
+                "148",
+                "147",
+                "146",
+                "145",
+                "144",
+                "143",
+                "142",
+                "141",
+                "140",
+                "139",
+                "138",
+                "137",
+                "136",
+                "135",
+                "134",
+                "133",
+                "132",
+                "131",
+                "130",
+                "129",
+                "128",
+                "127",
+                "126",
+                "125"
+              ],
+              "sharePct": 12.13,
+              "reason": "below-min-version",
+              "requiredVersion": "157",
+              "via": "chrome"
+            },
+            {
+              "agent": "edge",
+              "versions": [
+                "156",
+                "155",
+                "154",
+                "153",
+                "152",
+                "151",
+                "150",
+                "149",
+                "148",
+                "147",
+                "146",
+                "145",
+                "144",
+                "143",
+                "142",
+                "141",
+                "140",
+                "139",
+                "138",
+                "137",
+                "136",
+                "135",
+                "134",
+                "133",
+                "132",
+                "131",
+                "130",
+                "129",
+                "128",
+                "127",
+                "126",
+                "125"
+              ],
+              "sharePct": 1.41,
+              "reason": "below-min-version",
+              "requiredVersion": "157",
+              "via": "edge"
+            },
+            {
+              "agent": "firefox",
+              "versions": [
+                "161",
+                "160",
+                "159",
+                "158",
+                "157",
+                "156",
+                "155",
+                "154",
+                "153",
+                "152",
+                "151",
+                "150",
+                "149",
+                "148",
+                "147",
+                "146",
+                "145",
+                "144",
+                "143",
+                "142",
+                "141",
+                "140",
+                "139",
+                "138",
+                "137",
+                "136",
+                "135",
+                "134",
+                "133",
+                "132",
+                "131",
+                "130",
+                "129",
+                "128",
+                "127"
+              ],
+              "sharePct": 1.56,
+              "reason": "below-min-version",
+              "requiredVersion": "162",
+              "via": "firefox"
+            },
+            {
+              "agent": "ios_saf",
+              "versions": [
+                "26.6-26.7",
+                "26.5",
+                "26.4",
+                "26.3",
+                "26.2",
+                "26.1",
+                "26",
+                "18.5-18.7",
+                "18.4",
+                "18.3",
+                "18.2",
+                "18.1",
+                "18",
+                "17.6-17.7",
+                "17.5"
+              ],
+              "sharePct": 7.85,
+              "reason": "below-min-version",
+              "requiredVersion": "27",
+              "via": "safari_ios"
+            },
+            {
+              "agent": "safari",
+              "versions": [
+                "26.6",
+                "26.5",
+                "26.4",
+                "26.3",
+                "26.2",
+                "26.1",
+                "26",
+                "18.5-18.7",
+                "18.4",
+                "18.3",
+                "18.2",
+                "18.1",
+                "18",
+                "17.6",
+                "17.5"
+              ],
+              "sharePct": 1.53,
+              "reason": "below-min-version",
+              "requiredVersion": "27",
+              "via": "safari"
+            }
+          ],
+          "eventId": "unblocked:anchor-positioning:safari:27:09def2b4:98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+          "snapshotId": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0"
+        }
+      }
+    },
+    {
+      "id": "unblocked:subgrid:safari:16:09def2b4:98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+      "url": "https://shiptarget.graficos.net/features/subgrid",
+      "title": "Safari 16 adds support for \"Subgrid\"",
+      "summary": "Safari 16 adds support for \"Subgrid\". It is now ready for baseline widely available. 94.74% native coverage in global/all; 88.78% of the audience is inside the target set.",
+      "date_published": "2026-12-27T16:00:00.000Z",
+      "tags": [
+        "unblocked",
+        "safari"
+      ],
+      "_herald": {
+        "legal": {
+          "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+          "license": "Mixed data licences; see /api/meta and attribution",
+          "licenseUrl": "https://shiptarget.graficos.net/api/meta"
+        },
+        "data": {
+          "type": "unblocked",
+          "featureId": "subgrid",
+          "featureName": "Subgrid",
+          "browser": "safari",
+          "supportVersion": "16",
+          "q": "baseline widely available",
+          "region": "global",
+          "device": "all",
+          "targetCoveragePct": 88.78,
+          "nativeCoveragePct": 94.74,
+          "baseline": "widely",
+          "blockers": [],
+          "eventId": "unblocked:subgrid:safari:16:09def2b4:98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0",
+          "snapshotId": "98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0"
+        }
+      }
+    },
+    {
+      "id": "ready:has:09def2b4:c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718",
+      "url": "https://shiptarget.graficos.net/features/has",
+      "title": "\":has()\" is now ready",
+      "summary": "\":has()\" now meets baseline widely available for global/all: 96.04% native coverage in global/all; 88.78% of the audience is inside the target set. No blocking target runtimes.",
+      "date_published": "2026-12-23T16:00:00.000Z",
+      "tags": [
+        "ready",
+        "widely"
+      ],
+      "_herald": {
+        "legal": {
+          "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+          "license": "Mixed data licences; see /api/meta and attribution",
+          "licenseUrl": "https://shiptarget.graficos.net/api/meta"
+        },
+        "data": {
+          "type": "ready",
+          "featureId": "has",
+          "featureName": ":has()",
+          "q": "baseline widely available",
+          "region": "global",
+          "device": "all",
+          "targetCoveragePct": 88.78,
+          "nativeCoveragePct": 96.04,
+          "baseline": "widely",
+          "blockers": [],
+          "eventId": "ready:has:09def2b4:c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718",
+          "snapshotId": "c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718"
+        }
+      }
+    },
+    {
+      "id": "unblocked:has:safari:15.4:09def2b4:c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718",
+      "url": "https://shiptarget.graficos.net/features/has",
+      "title": "Safari 15.4 adds support for \":has()\"",
+      "summary": "Safari 15.4 adds support for \":has()\". It is now ready for baseline widely available. 96.04% native coverage in global/all; 88.78% of the audience is inside the target set.",
+      "date_published": "2026-12-23T16:00:00.000Z",
+      "tags": [
+        "unblocked",
+        "safari"
+      ],
+      "_herald": {
+        "legal": {
+          "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+          "license": "Mixed data licences; see /api/meta and attribution",
+          "licenseUrl": "https://shiptarget.graficos.net/api/meta"
+        },
+        "data": {
+          "type": "unblocked",
+          "featureId": "has",
+          "featureName": ":has()",
+          "browser": "safari",
+          "supportVersion": "15.4",
+          "q": "baseline widely available",
+          "region": "global",
+          "device": "all",
+          "targetCoveragePct": 88.78,
+          "nativeCoveragePct": 96.04,
+          "baseline": "widely",
+          "blockers": [],
+          "eventId": "unblocked:has:safari:15.4:09def2b4:c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718",
+          "snapshotId": "c7ea8ad372284e8cff0e5a37130c7df16d03eaa6317cf353ebfa6dccf65fd718"
+        }
+      }
+    }
+  ],
+  "_herald": {
+    "legal": {
+      "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (Alexis Deveria) [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com)] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group [Apache-2.0]",
+      "license": "Mixed data licences; see /api/meta and attribution",
+      "licenseUrl": "https://shiptarget.graficos.net/api/meta"
+    }
+  }
+}

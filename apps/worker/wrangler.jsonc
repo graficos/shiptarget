@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiptarget",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+  },
+  "r2_buckets": [
+    {
+      "binding": "SNAPSHOTS",
+      "bucket_name": "shiptarget-snapshots",
+    },
+  ],
+  "routes": [
+    {
+      "pattern": "shiptarget.graficos.net",
+      "custom_domain": true,
+    },
+  ],
+  "vars": {
+    "PUBLIC_SITE_URL": "https://shiptarget.graficos.net",
+    "FEED_TITLE": "ShipTarget",
+  },
+}

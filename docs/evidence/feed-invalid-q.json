@@ -1,0 +1,9 @@
+{
+  "error": "Invalid feed parameters",
+  "errors": [
+    {
+      "field": "q",
+      "message": "Unknown browser query `banana`. Maybe you are using old Browserslist or made typo in query."
+    }
+  ]
+}

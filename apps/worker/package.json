@@ -1,0 +1,26 @@
+{
+  "name": "@graficos/shiptarget-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Autonomous ShipTarget feed worker: R2 snapshots, feed API, caching.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "vp test",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@graficos/herald": "link:../../../herald",
+    "@graficos/shiptarget-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "4.177.0"
+  }
+}

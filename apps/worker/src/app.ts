@@ -1,0 +1,232 @@
+import {
+  createEtag,
+  etagMatches,
+  renderFeed,
+  type FeedItem,
+  type FeedMeta,
+  type SnapshotEnvelope,
+  type SnapshotRef,
+  type SnapshotStore,
+} from "@graficos/herald";
+import {
+  deriveFeedEvents,
+  parseWatchParams,
+  selectFeedRefs,
+  watchSearchParams,
+  type ChangeEvent,
+  type FieldError,
+  type Snapshot,
+  type Watch,
+} from "@graficos/shiptarget-core";
+
+export interface FeedCache {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+}
+
+export interface HandlerOptions {
+  store: SnapshotStore<Snapshot>;
+  siteUrl: string;
+  feedTitle?: string;
+  cache?: FeedCache;
+}
+
+const JSON_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "access-control-allow-origin": "*",
+};
+
+function json(status: number, body: unknown, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(`${JSON.stringify(body, null, 2)}\n`, {
+    status,
+    headers: { ...JSON_HEADERS, ...extraHeaders },
+  });
+}
+
+function errorResponse(status: number, error: string, errors: FieldError[]): Response {
+  return json(status, { error, errors }, { "cache-control": "no-store" });
+}
+
+function sortRefs(refs: SnapshotRef[]): SnapshotRef[] {
+  return [...refs].sort(
+    (left, right) =>
+      Date.parse(right.publishedAt) - Date.parse(left.publishedAt) ||
+      right.key.localeCompare(left.key),
+  );
+}
+
+function attributionLine(snapshot: Snapshot): string {
+  return snapshot.sources
+    .map(
+      (source) =>
+        `${source.name} ${source.version}: ${source.attribution} [${source.license}${
+          source.usageLicense
+            ? `; usage data ${source.usageLicense} (${source.usageAttribution ?? source.attribution})`
+            : ""
+        }]`,
+    )
+    .join(" · ");
+}
+
+function feedMeta(
+  options: HandlerOptions,
+  watch: Watch,
+  snapshot: Snapshot,
+  latest: SnapshotEnvelope<Snapshot>,
+  origin: string,
+): FeedMeta {
+  const site = options.siteUrl.replace(/\/+$/, "");
+  const feedUrl = `${origin}/api/feed?${watchSearchParams(watch).toString()}`;
+  const description = `Changes for q="${watch.q}" in ${watch.region}/${watch.device}${
+    watch.minCoverage === undefined ? "" : ` with at least ${watch.minCoverage}% native coverage`
+  } (${watch.cadence} window).`;
+  return {
+    title: `${options.feedTitle ?? "ShipTarget"} — ${watch.q}`,
+    description,
+    homeUrl: site,
+    feedUrl,
+    id: feedUrl,
+    language: "en",
+    updatedAt: latest.publishedAt,
+    attribution: attributionLine(snapshot),
+    license: "Mixed data licences; see /api/meta and attribution",
+    licenseUrl: `${site}/api/meta`,
+    authors: [{ name: options.feedTitle ?? "ShipTarget", url: site }],
+  };
+}
+
+function feedItem(event: ChangeEvent, siteUrl: string): FeedItem {
+  const site = siteUrl.replace(/\/+$/, "");
+  return {
+    id: event.id,
+    title: event.title,
+    url: `${site}/features/${encodeURIComponent(event.featureId)}`,
+    publishedAt: event.publishedAt,
+    summary: event.summary,
+    tags: event.tags,
+    data: { ...event.data, eventId: event.id, snapshotId: event.snapshotId },
+  };
+}
+
+function cacheControlFor(watch: Watch): string {
+  return watch.cadence === "weekly"
+    ? "public, max-age=900, s-maxage=86400"
+    : "public, max-age=60, s-maxage=300";
+}
+
+function notModified(etag: string, cacheControl: string): Response {
+  return new Response(null, { status: 304, headers: { etag, "cache-control": cacheControl } });
+}
+
+async function handleFeed(request: Request, url: URL, options: HandlerOptions): Promise<Response> {
+  const parsed = parseWatchParams(url.searchParams);
+  if (!parsed.ok) return errorResponse(400, "Invalid feed parameters", parsed.errors);
+  const { watch } = parsed;
+
+  const refs = sortRefs(await options.store.list());
+  if (refs.length === 0) return errorResponse(503, "No snapshots published", []);
+  const latestRef = refs[0]!;
+  const cacheControl = cacheControlFor(watch);
+  const canonicalQuery = watchSearchParams(watch).toString();
+  const cacheKeyUrl = `${url.origin}/api/feed?${canonicalQuery}&snapshot=${latestRef.contentHash}`;
+  const cacheKey = new Request(cacheKeyUrl, { method: "GET" });
+  const ifNoneMatch = request.headers.get("if-none-match");
+
+  if (options.cache) {
+    try {
+      const cached = await options.cache.match(cacheKey);
+      if (cached) {
+        const cachedEtag = cached.headers.get("etag");
+        if (cachedEtag && etagMatches(ifNoneMatch, cachedEtag))
+          return notModified(cachedEtag, cacheControl);
+        return cached;
+      }
+    } catch {
+      // Edge cache is best effort; a cache failure falls through to R2.
+    }
+  }
+
+  const windowRefs = selectFeedRefs(refs, watch.cadence);
+  const loaded = await Promise.all(windowRefs.map((ref) => options.store.get(ref)));
+  const envelopes = loaded.filter((entry): entry is SnapshotEnvelope<Snapshot> => entry !== null);
+  const latest = envelopes.find((entry) => entry.key === latestRef.key);
+  if (!latest) return errorResponse(503, "Latest snapshot data is unavailable", []);
+
+  const derived = deriveFeedEvents(envelopes, watch);
+  if (!derived.ok) return errorResponse(400, "Invalid feed parameters", derived.errors);
+
+  const { body, contentType } = renderFeed(
+    watch.format,
+    feedMeta(options, watch, latest.payload, latest, url.origin),
+    derived.events.map((event) => feedItem(event, options.siteUrl)),
+  );
+  const etag = await createEtag(body);
+  if (etagMatches(ifNoneMatch, etag)) return notModified(etag, cacheControl);
+
+  const response = new Response(body, {
+    status: 200,
+    headers: {
+      "content-type": contentType,
+      etag,
+      "cache-control": cacheControl,
+      "access-control-allow-origin": "*",
+      "x-shiptarget-snapshot": latest.contentHash,
+      "x-shiptarget-events": String(derived.events.length),
+    },
+  });
+  if (options.cache) {
+    try {
+      await options.cache.put(cacheKey, response.clone());
+    } catch {
+      // Best effort.
+    }
+  }
+  return response;
+}
+
+async function handleMeta(options: HandlerOptions): Promise<Response> {
+  const refs = sortRefs(await options.store.list());
+  if (refs.length === 0) return errorResponse(503, "No snapshots published", []);
+  const latestRef = refs[0]!;
+  const latest = await options.store.get(latestRef);
+  if (!latest) return errorResponse(503, "Latest snapshot data is unavailable", []);
+  const regions = Object.keys(latest.payload.usage.regions).sort();
+  const globalDevices = Object.keys(latest.payload.usage.regions.global?.devices ?? {});
+  return json(
+    200,
+    {
+      service: "shiptarget",
+      snapshot: {
+        key: latestRef.key,
+        contentHash: latestRef.contentHash,
+        publishedAt: latestRef.publishedAt,
+        schemaVersion: latestRef.schemaVersion,
+      },
+      stats: latest.payload.stats,
+      resolver: latest.payload.resolver,
+      sources: latest.payload.sources,
+      attribution: attributionLine(latest.payload),
+      regions,
+      devices: globalDevices,
+    },
+    { "cache-control": "public, max-age=60" },
+  );
+}
+
+/** Framework-free Worker handler. Tests and local runs inject a store, site URL and optional edge cache. */
+export async function handleRequest(request: Request, options: HandlerOptions): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.method !== "GET") {
+    return json(
+      405,
+      { error: "Method not allowed" },
+      { allow: "GET", "cache-control": "no-store" },
+    );
+  }
+  if (url.pathname === "/api/health") {
+    return json(200, { ok: true, service: "shiptarget" }, { "cache-control": "no-store" });
+  }
+  if (url.pathname === "/api/meta") return handleMeta(options);
+  if (url.pathname === "/api/feed") return handleFeed(request, url, options);
+  return errorResponse(404, "Not found", []);
+}

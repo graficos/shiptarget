@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+Content-Length: 14886
+Date: Sun, 27 Dec 2026 15:36:18 GMT
+Content-Type: application/feed+json; charset=utf-8
+Access-Control-Allow-Origin: *
+Age: 0
+Cache-Control: public, max-age=900, s-maxage=86400
+ETag: "sha256-bde2dfd9c654d83bc110c05462b62cf4"
+CF-Cache-Status: HIT
+x-shiptarget-events: 5
+x-shiptarget-snapshot: 98d054fcc8da0a94a1689afa9a53783c96b38bfeeec2628c7c2a26a91c4b5bf0
+
