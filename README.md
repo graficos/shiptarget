@@ -2,7 +2,7 @@
 
 Working title for a browser-target compatibility engine and change-feed service. It answers: for my Browserslist targets and audience, can I ship this feature — and what became safe since the last snapshot?
 
-This repo holds the domain engine and autonomous feed Worker. The domain-neutral notification parts live in the separate [`graficos/herald`](../herald) repo (`@graficos/herald`).
+This repo holds the domain engine and autonomous feed Worker. The domain-neutral notification parts live in the separate [`graficos/herald`](../herald) repo and are installed from npm as [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald).
 
 ## What exists now
 
@@ -82,13 +82,10 @@ See [docs/research/data-sources.md](docs/research/data-sources.md) for the curl 
 
 ## Local development
 
-Both repos must sit side by side: `herald/` and `shiptarget/` under the same parent. `@graficos/herald` is linked by path until it is published to npm.
+Only this repo is needed: `@graficos/herald` is installed from npm like any other dependency.
 
 ```sh
-# once, in ../herald
-vp install && vp check && vp test && vp pack
-
-# in shiptarget (build first: the Worker consumes core's dist declarations)
+# build first: the Worker consumes core's dist declarations
 vp install
 pnpm build
 vp check

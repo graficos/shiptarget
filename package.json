@@ -16,7 +16,7 @@
     "worker:deploy": "vp run worker#deploy"
   },
   "dependencies": {
-    "@graficos/herald": "link:../herald"
+    "@graficos/herald": "^0.1.1"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

@@ -201,8 +201,8 @@ importers:
   .:
     dependencies:
       '@graficos/herald':
-        specifier: link:../herald
-        version: link:../herald
+        specifier: ^0.1.1
+        version: 0.1.1
     devDependencies:
       vite-plus:
         specifier: 'catalog:'
@@ -211,8 +211,8 @@ importers:
   apps/worker:
     dependencies:
       '@graficos/herald':
-        specifier: link:../../../herald
-        version: link:../../../herald
+        specifier: ^0.1.1
+        version: 0.1.1
       '@graficos/shiptarget-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -236,8 +236,8 @@ importers:
   packages/core:
     dependencies:
       '@graficos/herald':
-        specifier: link:../../../herald
-        version: link:../../../herald
+        specifier: ^0.1.1
+        version: 0.1.1
       '@mdn/browser-compat-data':
         specifier: 8.1.14
         version: 8.1.14
@@ -501,6 +501,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@graficos/herald@0.1.1':
+    resolution: {integrity: sha512-M3Lr/dn5ClywA8IMz5CZ2P0UHgPZzZUTI4nDL/KzWCEkQQUZN1aiwuqIEyX+bogCKq2qQjv+jBQiAfzFaOeFLQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1447,6 +1450,10 @@ packages:
       picomatch:
         optional: true
 
+  feed@6.0.0:
+    resolution: {integrity: sha512-rvFOF1POce0ijAKy3tZN5T8PuprgIit/VbMyXJWcoYwcMOTSIJ7NqZb8DTLPJr77yiEO27kidm/fw0kcSIV+ww==}
+    engines: {node: '>=20', pnpm: '>=10'}
+
   fflate@0.8.4:
     resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
@@ -1635,6 +1642,10 @@ packages:
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
+  sax@1.8.1:
+    resolution: {integrity: sha512-eeTfYeNqx5qwVmnVcjreqzKR0tI7o/eTIKSEUjD3Wwje1jnjM0tJSvt4uCgn3HuXbBe7gC58sGhMklF6uCSOpQ==}
+    engines: {node: '>=11.0.0'}
+
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
@@ -1816,6 +1827,10 @@ packages:
       utf-8-validate:
         optional: true
 
+  xml-js@1.6.11:
+    resolution: {integrity: sha512-7rVi2KMfwfWFl+GpPg6m80IVMWXLRjO+PxTq7V2CDhoGak0wzYzFgUY2m4XJ47OGdXd8eLE8EmwfAmdjw7lC1g==}
+    hasBin: true
+
   youch-core@0.3.3:
     resolution: {integrity: sha512-ho7XuGjLaJ2hWHoK8yFnsUGy2Y5uDpqSTq1FkHLK4/oqKtyUU1AFbOOxY4IpC9f0fTLjwYbslUz0Po5BpD1wrA==}
 
@@ -1970,6 +1985,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@graficos/herald@0.1.1':
+    dependencies:
+      feed: 6.0.0
 
   '@img/colour@1.1.0': {}
 
@@ -2579,6 +2598,10 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  feed@6.0.0:
+    dependencies:
+      xml-js: 1.6.11
+
   fflate@0.8.4: {}
 
   flatted@3.6.1: {}
@@ -2743,6 +2766,8 @@ snapshots:
       react-is: 17.0.2
 
   react-is@17.0.2: {}
+
+  sax@1.8.1: {}
 
   semver@7.8.6: {}
 
@@ -2982,6 +3007,10 @@ snapshots:
   ws@8.23.1: {}
 
   ws@8.23.4: {}
+
+  xml-js@1.6.11:
+    dependencies:
+      sax: 1.8.1
 
   youch-core@0.3.3:
     dependencies:

@@ -1,13 +1,9 @@
 # Self-hosting ShipTarget
 
-Requirements: Node >= 22.18 (Node 26 tested), pnpm via Vite+, a Cloudflare account with R2, and wrangler authenticated (`pnpm exec wrangler login`). Both repos checked out side by side: `herald/` and `shiptarget/`.
+Requirements: Node >= 22.18 (Node 26 tested), pnpm via Vite+, a Cloudflare account with R2, and wrangler authenticated (`pnpm exec wrangler login`). `@graficos/herald` comes from npm.
 
 ```sh
-# 1. Build the neutral package (../herald)
-vp install && vp check && vp test && vp pack
-
-# 2. Build and verify ShipTarget
-cd ../shiptarget
+# Build and verify ShipTarget
 vp install && pnpm build && vp check && pnpm test
 ```
 

@@ -13,7 +13,7 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@graficos/herald": "link:../../../herald",
+    "@graficos/herald": "^0.1.1",
     "@graficos/shiptarget-core": "workspace:*"
   },
   "devDependencies": {
