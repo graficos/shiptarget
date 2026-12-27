@@ -114,6 +114,19 @@ RUM Archive is a clean technical alternative for usage data: Akamai mPulse (abou
 
 Decision: a waitlist fake-door page can proceed now. Paid usage-based feeds need either a written answer from caniuse on the mobile estimates plus counsel advice on database rights, or a switch to a clean CC BY-SA 4.0 usage source such as RUM Archive.
 
+## Founder direction (2026-12-27)
+
+- **caniuse mobile estimates:** rely on caniuse's CC BY 4.0 licence with attribution, licence notices and a data disclaimer. A disclaimer does not replace a missing upstream licence; it records ShipTarget's reliance and limits its own promises. The unnamed-source risk stays on record as an accepted business risk unless caniuse or counsel resolves it.
+- **RUM Archive:** use RUM Archive data under CC BY-SA 4.0. Keep the obligations: credit RUM Archive and the data provider (Akamai mPulse and/or Cloudflare BEACON), link the licence, state changes, publish the adapted usage dataset under CC BY-SA 4.0. RUM Archive covers database rights and has device type and mobile browser versions. Replacing caniuse usage with RUM Archive removes the mobile-estimate and Statcounter database-right issues from snapshot data; if both sources are kept, credit both and release the combined adapted dataset under CC BY-SA 4.0 (a later version of BY-SA is permitted for 3.0 adaptations). caniuse-lite stays in the Worker bundle through Browserslist, so its notice remains required. Sampling bias and BigQuery access/cost still need evaluation.
+- **Data disclaimer draft:** "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse.com under CC BY 4.0 and, where stated, from RUM Archive under CC BY-SA 4.0. caniuse states that its usage figures are based on Statcounter GlobalStats and that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete."
+
+## Baseline name and logos: commercial use
+
+- The Baseline name and logos are trademarks owned by Google, published with W3C WebDX guidelines.
+- The word Baseline may be used commercially to describe the Baseline concept and a feature's Baseline status, including in commercial sites, products, docs and presentations. Do not use it as ShipTarget's product or company name, do not combine it with ShipTarget marks, and do not imply Google or W3C sponsorship, affiliation or endorsement. Do not alter, hyphenate or abbreviate the mark.
+- Logos are CC BY-ND 4.0: commercial use allowed, no derivatives. Use official unmodified assets and colors. Widely Available logo only for `baseline: "high"`, Newly Available only for `"low"`, Limited Availability for `false`. Do not use them as ShipTarget's logo or app icon, combine them confusingly with ShipTarget marks, or imply endorsement. Product UI badges that show feature status are within the intended use when these rules are met.
+- The guidelines list `wp-baseline-logo-questions@google.com` for licensing and trademark questions. "ShipTarget" still needs its own trademark search.
+
 ## Sources
 
 - web-features repository and package `LICENSE.txt`: https://github.com/web-platform-dx/web-features
