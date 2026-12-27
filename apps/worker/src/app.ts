@@ -89,7 +89,7 @@ function feedMeta(
     language: "en",
     updatedAt: latest.publishedAt,
     attribution: attributionLine(snapshot),
-    license: "Mixed data licences; see /api/meta and attribution",
+    license: "Mixed data licenses; see /api/meta and attribution",
     licenseUrl: `${site}/api/meta`,
     authors: [{ name: options.feedTitle ?? "ShipTarget", url: site }],
   };

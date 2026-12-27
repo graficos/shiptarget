@@ -1,6 +1,6 @@
 # Evidence captures — 2026-12-27
 
-All captures were taken on 2026-12-27 against the code in this repo.
+All captures were taken on 2026-12-27 against the code in this repo. Code in the repository is Apache-2.0. Data values in these captures, including coverage percentages, remain under the source data licenses listed in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
 ## Local Worker with demo history (`http://127.0.0.1:8787`)
 

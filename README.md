@@ -123,7 +123,9 @@ The code is Apache-2.0. Data keeps its own license and attribution. Every snapsh
 
 The usage shares in `caniuse-lite` come from Statcounter Global Stats, which publishes its data under CC BY-SA 3.0. ShipTarget takes the conservative route and treats the adapted usage dataset as CC BY-SA 3.0. `/api/usage` publishes that dataset with the source, changes and attribution. This is an engineering record, not legal advice. Confirm the license position before you charge for feeds that use this data.
 
-Read [docs/research/data-sources.md](docs/research/data-sources.md) for the curl checks, source details and license notes.
+The full review is in [docs/research/data-license-review.md](docs/research/data-license-review.md). It covers the checked sources, how each obligation is met, the packages bundled in the Worker and the open questions for counsel. Required copyright and license notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The build checks that every package bundled into the Worker has a notice entry.
+
+Read [docs/research/data-sources.md](docs/research/data-sources.md) for the original curl checks and source details.
 
 ## Keeping data fresh
 
@@ -201,4 +203,4 @@ The foundation covers the engine, the Worker and the data pipeline. These parts 
 
 ## License
 
-Code is licensed under Apache-2.0. Data keeps its own license and attribution as described above.
+Code is licensed under Apache-2.0. Data keeps its own license and attribution as described above. Third-party software and data notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

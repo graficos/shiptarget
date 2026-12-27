@@ -1,6 +1,6 @@
 # Phase 0 — data-source discovery and licence record
 
-Date: 2026-12-27. Gate: **passed** for the primary sources below. No device-specific usage source is approved yet; the first slice is global + regional, `device=all`.
+Date: 2026-12-27. Gate: **passed** for the primary sources below. No device-specific usage source is approved yet; the first slice is global + regional, `device=all`. The later full compliance review, including bundled software notices and open questions for counsel, is in [data-license-review.md](data-license-review.md).
 
 ## Verified sources
 

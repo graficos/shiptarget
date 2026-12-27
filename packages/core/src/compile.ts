@@ -337,7 +337,8 @@ export function compileSnapshot(): Snapshot {
       url: "https://github.com/web-platform-dx/web-features",
       license: "Apache-2.0",
       licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
-      attribution: "web-features, W3C WebDX Community Group",
+      attribution:
+        "web-features, W3C WebDX Community Group (https://github.com/web-platform-dx/web-features)",
     },
     {
       id: "browser-compat-data",
@@ -356,12 +357,13 @@ export function compileSnapshot(): Snapshot {
       url: "https://github.com/browserslist/caniuse-lite",
       license: "CC-BY-4.0",
       licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-      attribution: "caniuse.com (Alexis Deveria)",
+      attribution: "caniuse.com (https://caniuse.com/), Alexis Deveria",
       notes:
-        "Usage shares were adapted: version keys normalised, zero shares removed, agents kept as published.",
+        "Usage shares are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. The adapted usage dataset is published at /api/usage under CC-BY-SA-3.0.",
       usageLicense: "CC-BY-SA-3.0",
       usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-      usageAttribution: "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com",
+      usageAttribution:
+        "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)",
     },
     {
       id: "baseline-browser-mapping",
@@ -370,7 +372,8 @@ export function compileSnapshot(): Snapshot {
       url: "https://github.com/web-platform-dx/baseline-browser-mapping",
       license: "Apache-2.0",
       licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
-      attribution: "baseline-browser-mapping, W3C WebDX Community Group",
+      attribution:
+        "baseline-browser-mapping, W3C WebDX Community Group (https://github.com/web-platform-dx/baseline-browser-mapping)",
       notes: "Engine versions for downstream browsers.",
     },
   ];

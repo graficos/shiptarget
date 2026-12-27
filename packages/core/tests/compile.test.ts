@@ -24,14 +24,27 @@ test("compiles a real snapshot from the pinned upstream data packages", () => {
 
   const sources = Object.fromEntries(snapshot.sources.map((source) => [source.id, source]));
   expect(sources["web-features"]?.license).toBe("Apache-2.0");
+  expect(sources["web-features"]?.attribution).toContain(
+    "https://github.com/web-platform-dx/web-features",
+  );
   expect(sources["browser-compat-data"]?.license).toBe("CC0-1.0");
   expect(sources["caniuse-lite"]).toMatchObject({
     license: "CC-BY-4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
     usageLicense: "CC-BY-SA-3.0",
+    usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
   });
-  expect(sources["caniuse-lite"]?.usageAttribution).toContain("Statcounter Global Stats");
-  expect(sources["caniuse-lite"]?.attribution).toContain("caniuse.com");
+  expect(sources["caniuse-lite"]?.usageAttribution).toContain(
+    "Statcounter Global Stats (https://gs.statcounter.com/)",
+  );
+  expect(sources["caniuse-lite"]?.usageAttribution).toContain("caniuse.com (https://caniuse.com/)");
+  expect(sources["caniuse-lite"]?.attribution).toContain("https://caniuse.com/");
+  expect(sources["caniuse-lite"]?.notes).toContain("CC-BY-SA-3.0");
+  expect(sources["caniuse-lite"]?.notes).toContain("adapted");
   expect(sources["baseline-browser-mapping"]?.license).toBe("Apache-2.0");
+  expect(sources["baseline-browser-mapping"]?.attribution).toContain(
+    "https://github.com/web-platform-dx/baseline-browser-mapping",
+  );
 
   expect(snapshot.features.subgrid).toMatchObject({
     id: "subgrid",
