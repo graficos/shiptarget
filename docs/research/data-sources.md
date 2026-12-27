@@ -39,7 +39,7 @@ Data packages are pinned for reproducible snapshots, so something has to keep th
 
 1. `.github/dependabot.yml` uses GitHub's built-in Dependabot (Renovate is not installed on the org) to check daily and group `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one "browser data sources" PR. Tooling updates are grouped separately; the linked `@graficos/herald` package is ignored until it is published.
 2. CI runs tests, including the real-package snapshot compile, on that PR.
-3. `.github/workflows/sync-data.yml` runs daily (and on demand) on `main`: it compiles a snapshot, compares its content hash with the live `/api/meta`, and skips the upload when they match. When data changed it uploads under a content-addressed R2 key; the Worker lists R2 keys, so it picks up the newer snapshot without a redeploy, and cache keys include the snapshot hash.
+3. `.github/workflows/sync-data.yml` runs daily (and on demand) on `main`: it compiles a snapshot, compares its content hash with the tiny R2 marker `state/latest-content-hash`, and skips the upload when they match (the public endpoint returns 403 to GitHub-hosted runners, so the check uses R2 directly). When data changed it uploads under a content-addressed R2 key and updates the marker; the Worker lists `snapshots/` keys, so it picks up the newer snapshot without a redeploy, and cache keys include the snapshot hash.
 4. `data:sync` prints resolver versions and source versions; `/api/meta` exposes them, so drift is explainable.
 
 ## Gate checklist

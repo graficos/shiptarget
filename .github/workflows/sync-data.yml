@@ -46,25 +46,21 @@ jobs:
         run: pnpm data:sync
       - name: Upload snapshot to R2
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
-        env:
-          # Change this for self-hosted copies. If the live snapshot already has
-          # this content hash, no new R2 object is written.
-          LIVE_URL: https://shiptarget.graficos.net
         run: |
           KEY=$(jq -r .key data/out/manifest.json)
           HASH=$(jq -r .contentHash data/out/manifest.json)
-          META_FILE=$(mktemp)
-          if curl -fsS --max-time 20 "$LIVE_URL/api/meta" -o "$META_FILE"; then
-            LIVE_HASH=$(jq -r '.snapshot.contentHash // empty' "$META_FILE")
-          else
-            echo "::warning::Could not read $LIVE_URL/api/meta; uploading without dedupe."
-            LIVE_HASH=""
+          MARKER_FILE=$(mktemp)
+          LIVE_HASH=""
+          # R2 marker outside snapshots/ avoids uploading duplicate content on unchanged runs.
+          if (cd apps/worker && pnpm exec wrangler r2 object get "shiptarget-snapshots/state/latest-content-hash" --file "$MARKER_FILE" --remote >/dev/null 2>&1); then
+            LIVE_HASH=$(tr -d '[:space:]' < "$MARKER_FILE")
           fi
-          echo "computed=$HASH live=${LIVE_HASH:-unknown}"
           if [ "$HASH" = "$LIVE_HASH" ]; then
             echo "Snapshot content unchanged ($HASH); skipping upload."
             exit 0
           fi
           cd apps/worker
           pnpm exec wrangler r2 object put "shiptarget-snapshots/$KEY" --file "$GITHUB_WORKSPACE/shiptarget/data/out/$KEY" --remote
+          printf '%s\n' "$HASH" > "$MARKER_FILE"
+          pnpm exec wrangler r2 object put "shiptarget-snapshots/state/latest-content-hash" --file "$MARKER_FILE" --remote
           echo "Published $KEY"
