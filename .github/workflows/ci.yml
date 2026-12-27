@@ -12,10 +12,10 @@ jobs:
       run:
         working-directory: shiptarget
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: shiptarget
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: graficos/herald
           ref: v0.1.0
