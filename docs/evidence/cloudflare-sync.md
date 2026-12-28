@@ -4,7 +4,7 @@ The snapshot sync moved from a GitHub Actions schedule to a Cloudflare Cron Trig
 
 - Worker URL: `https://shiptarget-sync.graficos-net.workers.dev`
 - Cron schedule: `17 3 * * *` (03:17 UTC daily)
-- Deployed code version: `4736991c-b051-4ed0-8aff-bad11a2fa12c`
+- Deployed code version: `4736991c-b051-4ed0-8aff-bad11a2fa12c`. The latest active version at capture time is `26461300-2648-4c2b-9a4f-bc6d3252cbb2`, a secret-change version carrying the same code.
 - Container: managed `cloudflare/debian-trixie` image, `basic` instance, started for one run and destroyed after it
 - Bindings: `SYNC_CONTAINER` Durable Object, `SNAPSHOTS` R2 bucket, `SYNC_REPO_URL`, `SYNC_BRANCH`
 - Secret: `SYNC_TRIGGER_TOKEN` (manual trigger auth only; value not captured here). `POST /run` without it returns 401.
