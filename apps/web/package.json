@@ -13,6 +13,7 @@
     "check": "vp check"
   },
   "dependencies": {
+    "@graficos/g-card": "catalog:",
     "@graficos/g-tag": "^0.2.0",
     "@graficos/g-theme": "^0.2.0",
     "@graficos/g-theme-switcher": "^0.3.0",

@@ -183,6 +183,9 @@ settings:
 
 catalogs:
   default:
+    '@graficos/g-card':
+      specifier: ^0.2.0
+      version: 0.2.0
     '@iconify-json/fluent':
       specifier: ^1.2.63
       version: 1.2.63
@@ -240,6 +243,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@graficos/g-card':
+        specifier: 'catalog:'
+        version: 0.2.0(vue@3.5.48(typescript@7.1.2))
       '@graficos/g-tag':
         specifier: ^0.2.0
         version: 0.2.0(vue@3.5.48(typescript@7.1.2))
@@ -590,6 +596,11 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@graficos/g-card@0.2.0':
+    resolution: {integrity: sha512-qvikLMBXlJeodG4CcYYJd6skvlwV1kD9PyQPUGumbna3MXoSaPbISrWQx+3WMVwPQfUTdTUsVLbEpYnENgc97A==}
+    peerDependencies:
+      vue: ^3.5.0
 
   '@graficos/g-tag@0.2.0':
     resolution: {integrity: sha512-FqniDW/D9BrE9B45nxpHqR6KNgpfEz+OYFWJR/4oa4RAO0F3C1H4opR4bukFngB9af/722A36r03Sr6cWnyRaQ==}
@@ -2300,6 +2311,11 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@graficos/g-card@0.2.0(vue@3.5.48(typescript@7.1.2))':
+    dependencies:
+      '@graficos/g-theme': 0.2.0
+      vue: 3.5.48(typescript@7.1.2)
 
   '@graficos/g-tag@0.2.0(vue@3.5.48(typescript@7.1.2))':
     dependencies:
