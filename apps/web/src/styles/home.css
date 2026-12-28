@@ -4430,7 +4430,7 @@ main:focus {
 .home-steps__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3rem;
+  gap: 2rem;
   margin-top: 1.75rem;
 }
 

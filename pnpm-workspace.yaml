@@ -5,6 +5,7 @@ packages:
 catalogMode: prefer
 
 catalog:
+  "@graficos/g-card": ^0.2.0
   "@iconify-json/fluent": ^1.2.63
   "@iconify-vue/fluent": gitlab:iconify-icons/vue#fluent
   "@types/node": ^26.6.5

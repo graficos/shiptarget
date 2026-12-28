@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GCard } from "@graficos/g-card";
 import VerdictStamp from "../components/VerdictStamp.vue";
 import { readinessData, siteLinks } from "../data/readiness.ts";
 import {
@@ -117,7 +118,7 @@ const blockerBrowser = blocker
       <div class="container">
         <h2 id="steps-title" class="section-heading">Check. Watch. Ship.</h2>
         <div class="home-steps__grid">
-          <article class="home-step">
+          <GCard class="home-step">
             <h3>Check a feature</h3>
             <p>
               Pick a feature and a Browserslist target, such as
@@ -131,8 +132,8 @@ const blockerBrowser = blocker
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
               </RouterLink>
             </p>
-          </article>
-          <article class="home-step">
+          </GCard>
+          <GCard class="home-step">
             <h3>Watch for changes</h3>
             <p>
               Describe a watch in plain words, or set the controls. Choose a region and a device to
@@ -149,8 +150,8 @@ const blockerBrowser = blocker
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
               </RouterLink>
             </p>
-          </article>
-          <article class="home-step">
+          </GCard>
+          <GCard class="home-step">
             <h3>Ship with a fallback</h3>
             <p>
               If a feature is not safe yet, the app lists fallbacks and polyfills that work today.
@@ -162,7 +163,7 @@ const blockerBrowser = blocker
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
               </RouterLink>
             </p>
-          </article>
+          </GCard>
         </div>
       </div>
     </section>
