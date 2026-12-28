@@ -29,7 +29,7 @@ rm -rf /workspace/shiptarget
 git clone --depth 1 --branch "$SYNC_BRANCH" "$SYNC_REPO_URL" /workspace/shiptarget
 cd /workspace/shiptarget
 pnpm install --frozen-lockfile --prod
-pnpm data:sync
+node scripts/sync-data.ts
 node apps/sync/scripts/upload-snapshot.ts
 `.trim();
 
