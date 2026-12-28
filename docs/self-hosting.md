@@ -51,13 +51,43 @@ cd apps/sync
 pnpm deploy
 ```
 
-For manual runs, set a secret and call the protected route:
+### Manual runs and rotating `SYNC_TRIGGER_TOKEN`
+
+Worker secret values are write-only: Cloudflare never returns the stored value, so another agent or machine cannot read `SYNC_TRIGGER_TOKEN` from the Worker. Generate the value yourself, then use it in both places. Keep it in your password manager if a person needs to call `/run` by hand.
+
+Set or rotate the secret by hand:
+
+```sh
+openssl rand -hex 32                       # copy the value to your password manager
+cd apps/sync
+pnpm exec wrangler secret put SYNC_TRIGGER_TOKEN
+# wait ~5–10 seconds for the secret to propagate
+curl -X POST https://shiptarget-sync.<your-subdomain>.workers.dev/run \
+  -H "Authorization: Bearer <token>"
+```
+
+If you already have the token in your environment and do not want to rotate it:
+
+```sh
+SYNC_TRIGGER_TOKEN=<token> pnpm sync:trigger
+```
+
+If you do not have the token value (for example, another agent working in this repo), run:
+
+```sh
+pnpm sync:trigger
+```
+
+`pnpm sync:trigger` generates a 32-byte random token in memory, sets it with `wrangler secret put SYNC_TRIGGER_TOKEN` in `apps/sync` using your local Wrangler login (needs Workers Scripts write), retries while the secret and route propagate (401/404), calls `POST /run`, prints the run result and never writes the token to disk. Because it rotates the secret, any previously saved token stops working. To use a shared token instead, set it yourself from your password manager and pass it through `SYNC_TRIGGER_TOKEN=<token> pnpm sync:trigger`. Set `SYNC_TRIGGER_URL` to target a different sync Worker URL.
+
+To disable manual runs, delete the secret:
 
 ```sh
 cd apps/sync
-pnpm exec wrangler secret put SYNC_TRIGGER_TOKEN
-curl -X POST https://shiptarget-sync.<your-subdomain>.workers.dev/run -H "Authorization: Bearer <token>"
+pnpm exec wrangler secret delete SYNC_TRIGGER_TOKEN
 ```
+
+The daily Cron Trigger does not use this secret and keeps running.
 
 Containers require the Workers Paid plan. A daily `basic` instance run is short (about 30 seconds) and fits inside the included container usage. Workers Builds does not auto-deploy `apps/sync` unless you connect it as its own Workers Builds project.
 

@@ -200,7 +200,7 @@ cd apps/sync
 pnpm deploy
 ```
 
-Workers Builds currently auto-deploys only `apps/worker`. Connect `apps/sync` to its own Workers Builds project if you want it deployed on push. To enable manual sync runs on the deployed sync Worker, set a secret with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Never commit that token. The daily Cron Trigger needs no secret.
+Workers Builds currently auto-deploys only `apps/worker`. Connect `apps/sync` to its own Workers Builds project if you want it deployed on push. Manual sync runs use the `SYNC_TRIGGER_TOKEN` Worker secret: set it with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Worker secrets are write-only, so nobody can read the stored value back. Without the value, run `pnpm sync:trigger`: it sets a fresh random secret in memory using your local Wrangler login, calls `/run` and never writes the token to disk (this rotates the secret). Never commit the token. The daily Cron Trigger needs no secret. Full steps: [docs/self-hosting.md](docs/self-hosting.md).
 
 The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs/self-hosting.md).
 

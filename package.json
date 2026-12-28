@@ -12,6 +12,7 @@
     "ready": "vp run -r build && vp check && vp run -r test",
     "data:sync": "node scripts/sync-data.ts",
     "data:demo": "node scripts/make-demo-history.ts",
+    "sync:trigger": "node scripts/trigger-sync.ts",
     "worker:dev": "vp run worker#dev",
     "worker:deploy": "vp run worker#deploy"
   },
