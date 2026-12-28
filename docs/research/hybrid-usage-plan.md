@@ -240,6 +240,10 @@ Phase C, before paid feeds:
 9. Update `docs/research/counsel-questions.md` with the hybrid decision and residual Statcounter
    database-right question; get counsel review of notices, disclaimer and share-alike plan. Paid feeds
    only after this and Phase B land.
+   **Status 2026-12-28:** internal legal assessment completed in `docs/research/counsel-questions.md`;
+   caniuse/Statcounter confirmation emails drafted (not sent); notice polish list recorded. Waitlist may
+   proceed with a privacy notice; paid feeds remain gated on Statcounter EU/UK database-right
+   confirmation, a clean RUM-only paid-data switch, or a documented risk acceptance.
 
 ## Tests and verification
 
