@@ -18,9 +18,8 @@ const exampleUrl = feedUrl(readinessData, {
   <section id="change-feeds" class="docs-section" aria-labelledby="feeds-title">
     <h2 id="feeds-title">Change feeds</h2>
     <p>
-      A feed URL describes one watch. A watch records a Browserslist target, an optional coverage
-      bar, a region, a device, a feature list, an optional browser list, a cadence and a feed
-      format.
+      One feed URL is one watch. The watch sets a target, a region, a device, an optional coverage
+      bar, a feature list, an optional browser list, a cadence and a feed format.
     </p>
 
     <h3>Events</h3>
@@ -35,8 +34,8 @@ const exampleUrl = feedUrl(readinessData, {
       </div>
     </dl>
     <p>
-      Each event keeps the same ID and date as new snapshots arrive. Switching between weekly and
-      instant cadence does not publish the same event again.
+      An event keeps its ID and date as new snapshots arrive. Switching between weekly and instant
+      cadence does not publish the same event twice.
     </p>
 
     <h3>Cadence and formats</h3>
@@ -118,9 +117,9 @@ const exampleUrl = feedUrl(readinessData, {
       <a :href="exampleUrl" target="_blank" rel="noopener noreferrer">{{ exampleUrl }}</a>
     </p>
     <p>
-      The inspector on the <RouterLink to="/app">app page</RouterLink> builds a URL from the current
-      controls. The public API currently has one snapshot. A live feed stays empty until a new
-      snapshot changes an answer.
+      The notifications panel in the <RouterLink to="/app">app</RouterLink> builds a URL from the
+      current controls. The public API currently has one snapshot. A live feed stays empty until a
+      new snapshot changes an answer.
     </p>
 
     <h3>Self-host and hosted plans</h3>
@@ -132,10 +131,9 @@ const exampleUrl = feedUrl(readinessData, {
       gives the setup steps.
     </p>
     <p>
-      A hosted plan is in development for companies. It will add managed snapshots, saved and
-      private watches, email and webhook delivery, custom usage data and support. Hosted feeds are
-      not on sale. Join the <RouterLink to="/waitlist">company waitlist</RouterLink> to hear when
-      access opens.
+      A hosted plan is in development for teams: managed snapshots, saved and private watches,
+      delivery by email or webhook, custom usage data and support. Join the
+      <RouterLink to="/waitlist">waitlist</RouterLink> to get early access when it opens.
     </p>
   </section>
 </template>

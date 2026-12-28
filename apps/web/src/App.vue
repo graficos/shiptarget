@@ -72,6 +72,6 @@ onMounted(async () => {
     <main id="main" tabindex="-1">
       <RouterView />
     </main>
-    <AppFooter :disclaimer="disclaimer" />
+    <AppFooter />
   </template>
 </template>

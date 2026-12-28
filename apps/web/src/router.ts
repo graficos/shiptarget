@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import HomePage from "./pages/HomePage.vue";
 import DocsPage from "./pages/DocsPage.vue";
+import LegalPage from "./pages/LegalPage.vue";
 import WaitlistPage from "./pages/WaitlistPage.vue";
 import AppLayout from "./components/AppLayout.vue";
 import InspectorTool from "./components/InspectorTool.vue";
@@ -13,7 +14,7 @@ export const router = createRouter({
       path: "/",
       name: "home",
       component: HomePage,
-      meta: { title: "ShipTarget: browser feature readiness and change feeds" },
+      meta: { title: "ShipTarget: know when a web feature is safe to ship" },
     },
     {
       path: "/app",
@@ -41,10 +42,16 @@ export const router = createRouter({
       meta: { title: "Docs: ShipTarget" },
     },
     {
+      path: "/legal",
+      name: "legal",
+      component: LegalPage,
+      meta: { title: "Legal and data notes: ShipTarget" },
+    },
+    {
       path: "/waitlist",
       name: "waitlist",
       component: WaitlistPage,
-      meta: { title: "Hosted waitlist for companies: ShipTarget" },
+      meta: { title: "Waitlist: ShipTarget" },
     },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],

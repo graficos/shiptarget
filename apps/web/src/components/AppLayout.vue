@@ -8,7 +8,7 @@ import IconBell from "~icons/fluent/alert-24-regular";
 import IconDocs from "~icons/fluent/book-24-regular";
 import IconGlobe from "~icons/fluent/globe-24-regular";
 import IconClose from "~icons/fluent/dismiss-24-regular";
-import { readinessData, siteLinks } from "../data/readiness.ts";
+import { readinessData } from "../data/readiness.ts";
 import { formatDate } from "../lib/readiness.ts";
 import ShipTargetMark from "./ShipTargetMark.vue";
 import NotifyDesk from "./NotifyDesk.vue";
@@ -183,16 +183,8 @@ watch(
           <div class="app-legal__body">
             <p>{{ disclaimerText }}</p>
             <p>
-              ShipTarget is an independent open-source project. It is not affiliated with, sponsored
-              by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse,
-              Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are
-              trademarks of Google; other names belong to their owners.
-            </p>
-            <p>
-              Feature data comes from web-features and MDN browser-compat-data. Usage data comes
-              from caniuse-lite and RUM Archive (Cloudflare BEACON). Read the full notices at
-              <RouterLink to="/docs#data-sources">Data sources and licences</RouterLink> and
-              <a :href="siteLinks.apiMeta" target="_blank" rel="noopener noreferrer">/api/meta</a>.
+              Read the full sources, licences and independence notes on the
+              <RouterLink to="/legal">legal and data notes</RouterLink> page.
             </p>
           </div>
         </details>

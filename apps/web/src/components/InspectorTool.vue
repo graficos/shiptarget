@@ -122,11 +122,11 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
     <header class="tool-head">
       <div>
         <h1 id="inspector-title">Inspector</h1>
-        <p>Check a feature against a Baseline target.</p>
+        <p>Check a web feature against your Browserslist target.</p>
       </div>
-      <RouterLink class="text-link tool-head__link" to="/docs#how-the-math-works">
+      <RouterLink class="text-link tool-head__link" to="/docs#concepts">
         <IconBook />
-        How the math works
+        Words we use
       </RouterLink>
     </header>
 

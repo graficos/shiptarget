@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import { readinessData, siteLinks } from "../data/readiness.ts";
+import { siteLinks } from "../data/readiness.ts";
 import ShipTargetMark from "./ShipTargetMark.vue";
-
-defineProps<{ disclaimer: string }>();
-
-const resolver = readinessData.meta.resolver;
-const rumDate = readinessData.meta.rumDate ?? "unknown date";
 </script>
 
 <template>
@@ -25,9 +20,9 @@ const rumDate = readinessData.meta.rumDate ?? "unknown date";
           <div>
             <h2>Product</h2>
             <RouterLink to="/">Home</RouterLink>
-            <RouterLink to="/app">Inspector</RouterLink>
+            <RouterLink to="/app">App</RouterLink>
             <RouterLink to="/docs">Docs</RouterLink>
-            <RouterLink to="/waitlist">Company waitlist</RouterLink>
+            <RouterLink to="/waitlist">Waitlist</RouterLink>
           </div>
           <div>
             <h2>Build with it</h2>
@@ -53,6 +48,7 @@ const rumDate = readinessData.meta.rumDate ?? "unknown date";
             <a :href="siteLinks.apiUsage" target="_blank" rel="noopener noreferrer"
               >Adapted usage dataset</a
             >
+            <RouterLink to="/legal">Legal and data notes</RouterLink>
             <RouterLink to="/docs#independence">Independence</RouterLink>
           </div>
         </nav>
@@ -60,24 +56,9 @@ const rumDate = readinessData.meta.rumDate ?? "unknown date";
 
       <div class="site-footer__legal">
         <p>
-          <strong>Data sources.</strong> The snapshot uses web-features
-          {{ resolver.webFeatures }} (W3C WebDX Community Group, Apache-2.0). MDN
-          browser-compat-data {{ resolver.browserCompatData }} (contributors, CC0-1.0). caniuse-lite
-          {{ resolver.caniuseLite }} (caniuse.com, CC-BY-4.0. Usage shares credit Statcounter Global
-          Stats, CC-BY-SA-3.0). RUM Archive (Cloudflare BEACON) {{ rumDate }} (CC-BY-SA-4.0).
-          baseline-browser-mapping {{ resolver.baselineBrowserMapping }} (W3C WebDX Community Group,
-          Apache-2.0). The combined adapted usage dataset is published at
-          <a :href="siteLinks.apiUsage" target="_blank" rel="noopener noreferrer">/api/usage</a>
-          under CC-BY-SA-4.0. It credits Statcounter Global Stats, caniuse.com, RUM Archive and
-          Cloudflare RUM / Cloudflare BEACON. Source versions and licences are at
-          <a :href="siteLinks.apiMeta" target="_blank" rel="noopener noreferrer">/api/meta</a>.
-        </p>
-        <p>{{ disclaimer }}</p>
-        <p>
-          <strong>Independence.</strong> ShipTarget is an independent open-source project. It is not
-          affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group,
-          Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the
-          Baseline logos are trademarks of Google; other names belong to their owners.
+          <strong>Estimates, not measurements.</strong> Coverage numbers come from open datasets and
+          never measure your own visitors. Read the full sources, licences, disclaimer and
+          independence notes on the <RouterLink to="/legal">legal and data notes</RouterLink> page.
         </p>
       </div>
     </div>

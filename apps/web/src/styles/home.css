@@ -4418,6 +4418,10 @@ main:focus {
   font-size: 0.85rem;
 }
 
+.home-example .text-link + .text-link {
+  margin-left: 0.85rem;
+}
+
 .home-section {
   padding-block: 4.25rem;
   border-bottom: 1px solid var(--g-border);
@@ -4425,7 +4429,7 @@ main:focus {
 
 .home-steps__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3rem;
   margin-top: 1.75rem;
 }
@@ -4585,6 +4589,10 @@ main:focus {
 }
 
 /* ---------- Docs ---------- */
+
+.legal-layout {
+  padding-block: 2.5rem 4.5rem;
+}
 
 .docs-header {
   padding-block: 3rem 2rem;
@@ -5192,16 +5200,17 @@ main:focus {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .home-steps__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
   .home-hero {
     padding-block: 3rem 2.75rem;
   }
 
   .home-title {
     max-width: 20ch;
-  }
-
-  .home-steps__grid {
-    gap: 2rem;
   }
 
   .docs-aside {
