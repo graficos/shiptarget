@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiptarget-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-27",
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+  },
+  "triggers": {
+    "crons": ["17 3 * * *"],
+  },
+  "containers": [
+    {
+      "class_name": "SyncContainer",
+      "scheduling_policy": "durable_object",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SYNC_CONTAINER",
+        "class_name": "SyncContainer",
+      },
+    ],
+  },
+  "exports": {
+    "SyncContainer": {
+      "type": "durable-object",
+      "storage": "sqlite",
+    },
+  },
+  "r2_buckets": [
+    {
+      "binding": "SNAPSHOTS",
+      "bucket_name": "shiptarget-snapshots",
+    },
+  ],
+  "vars": {
+    "SYNC_REPO_URL": "https://github.com/graficos/shiptarget.git",
+    "SYNC_BRANCH": "main",
+  },
+}

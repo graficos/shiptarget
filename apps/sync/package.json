@@ -1,0 +1,22 @@
+{
+  "name": "@graficos/shiptarget-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scheduled Cloudflare Container job that compiles ShipTarget snapshots into R2.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "vp test",
+    "check": "vp check"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "4.177.0"
+  }
+}
