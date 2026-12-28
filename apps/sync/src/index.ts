@@ -76,14 +76,14 @@ export class R2Gateway extends WorkerEntrypoint<Env> {
 export class SyncContainer extends DurableObject<Env> {
   private currentRun: Promise<SyncRunResult> | undefined;
 
-  run(trigger: string): Promise<SyncRunResult> {
-    this.currentRun ??= this.runOnce(trigger).finally(() => {
+  run(trigger: string, usageDate?: string): Promise<SyncRunResult> {
+    this.currentRun ??= this.runOnce(trigger, usageDate).finally(() => {
       this.currentRun = undefined;
     });
     return this.currentRun;
   }
 
-  private async runOnce(trigger: string): Promise<SyncRunResult> {
+  private async runOnce(trigger: string, usageDate?: string): Promise<SyncRunResult> {
     const container = this.ctx.container;
     if (!container) throw new Error("SyncContainer has no container configured");
     const startedAt = new Date().toISOString();
@@ -105,7 +105,7 @@ export class SyncContainer extends DurableObject<Env> {
           SYNC_BRANCH: this.env.SYNC_BRANCH ?? "main",
           GCP_SERVICE_ACCOUNT_JSON: this.env.GCP_SERVICE_ACCOUNT_JSON ?? "",
           GCP_PROJECT_ID: this.env.GCP_PROJECT_ID ?? "",
-          RUM_USAGE_DATE: this.env.RUM_USAGE_DATE ?? "",
+          RUM_USAGE_DATE: usageDate ?? this.env.RUM_USAGE_DATE ?? "",
         },
         signal: AbortSignal.timeout(10 * 60 * 1000),
       });
@@ -122,9 +122,8 @@ export class SyncContainer extends DurableObject<Env> {
         stderr,
       };
       if (output.exitCode !== 0) {
-        throw new Error(
-          `Sync command failed with exit code ${output.exitCode}: ${stderr || stdout}`,
-        );
+        const details = [stderr.trim(), stdout.trim()].filter(Boolean).join("\n");
+        throw new Error(`Sync command failed with exit code ${output.exitCode}:\n${details}`);
       }
       return result;
     } finally {
@@ -154,15 +153,33 @@ export default {
       if (!env.SYNC_TRIGGER_TOKEN || token !== env.SYNC_TRIGGER_TOKEN) {
         return new Response("Unauthorized", { status: 401 });
       }
-      const result = await env.SYNC_CONTAINER.getByName("daily").run("manual");
-      return Response.json(result);
+      const date = url.searchParams.get("date")?.trim();
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return Response.json({ error: "date must be YYYY-MM-DD" }, { status: 400 });
+      }
+      try {
+        const result = await env.SYNC_CONTAINER.getByName("daily").run("manual", date || undefined);
+        return Response.json(result);
+      } catch (error) {
+        return Response.json(
+          { error: error instanceof Error ? error.message : String(error) },
+          { status: 500 },
+        );
+      }
     }
     return new Response("shiptarget-sync", { status: 200 });
   },
   async scheduled(controller, env): Promise<void> {
-    const result = await env.SYNC_CONTAINER.getByName("daily").run(`cron:${controller.cron}`);
-    console.log(
-      `sync run ${result.trigger} exit=${result.exitCode} at ${result.finishedAt}\n${result.stdout.slice(-2000)}`,
-    );
+    try {
+      const result = await env.SYNC_CONTAINER.getByName("daily").run(`cron:${controller.cron}`);
+      console.log(
+        `sync run ${result.trigger} exit=${result.exitCode} at ${result.finishedAt}\n${result.stdout.slice(-2000)}`,
+      );
+    } catch (error) {
+      console.error(
+        `sync run cron:${controller.cron} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      throw error;
+    }
   },
 } satisfies ExportedHandler<Env>;

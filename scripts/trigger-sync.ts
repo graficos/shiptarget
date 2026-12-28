@@ -35,6 +35,13 @@ async function rotateSecret(token: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  const usageDate = process.env.RUM_USAGE_DATE?.trim();
+  if (usageDate && !/^\d{4}-\d{2}-\d{2}$/.test(usageDate)) {
+    throw new Error("RUM_USAGE_DATE must be YYYY-MM-DD");
+  }
+  const runUrl = usageDate
+    ? `${syncUrl}/run?date=${encodeURIComponent(usageDate)}`
+    : `${syncUrl}/run`;
   let token = process.env.SYNC_TRIGGER_TOKEN?.trim() ?? "";
   if (token) {
     console.log("Using SYNC_TRIGGER_TOKEN from the environment (secret not rotated).");
@@ -50,14 +57,14 @@ async function main(): Promise<void> {
   let response: Response | undefined;
   while (Date.now() < deadline) {
     try {
-      response = await fetch(`${syncUrl}/run`, {
+      response = await fetch(runUrl, {
         method: "POST",
         headers: { authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(10 * 60 * 1000),
       });
     } catch (error) {
       throw new Error(
-        `Could not reach ${syncUrl}/run: ${error instanceof Error ? error.message : String(error)}`,
+        `Could not reach ${runUrl}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
     if (response.status === 200) break;
@@ -67,7 +74,15 @@ async function main(): Promise<void> {
       await sleep(3000);
       continue;
     }
-    throw new Error(`POST /run failed with HTTP ${response.status}: ${await response.text()}`);
+    const body = await response.text();
+    let message = body;
+    try {
+      const parsed = JSON.parse(body) as { error?: string };
+      if (parsed.error) message = parsed.error;
+    } catch {
+      // Keep raw body for non-JSON errors.
+    }
+    throw new Error(`POST /run failed with HTTP ${response.status}: ${message}`);
   }
   if (!response || response.status !== 200) {
     throw new Error("Timed out waiting for the rotated secret to propagate; try again.");
@@ -75,7 +90,7 @@ async function main(): Promise<void> {
 
   const result = (await response.json()) as SyncRunResult;
   console.log(
-    `sync ${result.trigger} exit=${result.exitCode} (${result.startedAt} -> ${result.finishedAt})`,
+    `sync ${result.trigger}${usageDate ? ` date=${usageDate}` : ""} exit=${result.exitCode} (${result.startedAt} -> ${result.finishedAt})`,
   );
   const tail = result.stdout.trim().split("\n").slice(-8).join("\n");
   if (result.exitCode === 0) {
