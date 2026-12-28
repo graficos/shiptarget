@@ -43,7 +43,13 @@ The character mascot for ShipTarget, embodying the **Utopian Scholastic** visual
 - **Target Metric:** Brass pocket compass showing percentage goal.
 - **Config Pass:** Perforated inspection tag.
 
-## 3. Usage guidelines
+## 3. Travel references & notification illustrations roadmap
+
+- **Dashed trajectory arrows & routes:** Navigation paths, flight lines, and nautical shipping tracks drawn as delicate dashed lines (e.g. from query input to feed output, or from feature to unblocker version).
+- **Travel & expedition motifs:** Courier dispatch bags, postal cancellations, wax seals, transit tickets, logbook entries, and weather storm warnings.
+- **Future illustrations:** These motifs will be used to author additional illustrations for notification builders, webhook setup screens, cadence selectors (instant vs weekly digests), and alert delivery empty states as notification capabilities expand.
+
+## 4. Usage guidelines
 
 - The mascot is an illustrative personality for marketing, onboarding, empty states, and badge accessories.
 - It is **never** the primary logo mark or favicon; the **Ready Stamp** (`docs/design/logo/kit/masters/shiptarget-symbol-orange.svg`) remains the technical brand mark.

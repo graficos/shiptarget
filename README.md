@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/logo/kit/masters/shiptarget-horizontal-on-dark.svg">
+    <img alt="ShipTarget logo" src="docs/design/logo/kit/masters/shiptarget-horizontal-orange.svg" width="380">
+  </picture>
+</p>
+
 # ShipTarget
 
 ShipTarget tells you when a web feature is safe to ship to your users. You choose browser targets with Browserslist syntax, and ShipTarget answers one question for every feature: does every browser in that target support it? It also publishes a feed that tells you when the answer changes.
