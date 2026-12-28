@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { MemorySnapshotStore, type SnapshotRef, type SnapshotStore } from "@graficos/herald";
 import type { Snapshot } from "@graficos/shiptarget-core";
@@ -38,6 +40,7 @@ interface MetaBody {
   resolver: { browserslist: string };
   sources: Array<Record<string, unknown>>;
   attribution: string;
+  disclaimer: string;
   regions: string[];
   devices: string[];
 }
@@ -281,6 +284,8 @@ test("meta exposes provenance, licences, resolver versions and slices", async ()
     attribution: "Fixture data",
   });
   expect(meta.attribution).toContain("Fixture data");
+  expect(meta.disclaimer).toContain("Browser share and version data are estimates");
+  expect(meta.disclaimer).toContain("ShipTarget is not affiliated");
   expect(meta.regions).toEqual(["global"]);
   expect(meta.devices).toEqual(["all"]);
 });
@@ -294,13 +299,27 @@ test("usage dataset endpoint publishes adapted usage under CC-BY-SA with source 
     license: string;
     licenseUrl: string;
     attribution: string;
+    disclaimer: string;
     snapshot: { contentHash: string };
     usage: { regions: Record<string, unknown> };
   }>(response);
   expect(body.license).toBe("CC-BY-SA-3.0");
   expect(body.licenseUrl).toContain("creativecommons.org/licenses/by-sa/3.0");
+  expect(body.disclaimer).toContain("Data is provided as-is, without warranty");
+  expect(body.disclaimer).toContain("ShipTarget is not affiliated");
   expect(body.snapshot.contentHash).toMatch(/^[0-9a-f]{64}$/);
   expect(body.usage.regions.global).toBeDefined();
+});
+
+test("README and both API endpoints publish the same data disclaimer", async () => {
+  const { store } = await seedHistory();
+  const meta = await readJson<MetaBody>(await request("/api/meta", undefined, store));
+  const usage = await readJson<{ disclaimer: string }>(
+    await request("/api/usage", undefined, store),
+  );
+  const readme = readFileSync(resolve(import.meta.dirname, "../../../README.md"), "utf8");
+  expect(usage.disclaimer).toBe(meta.disclaimer);
+  expect(readme.replaceAll("`", "")).toContain(meta.disclaimer);
 });
 
 test("edge cache uses the canonical key and is bypassed safely on failures", async () => {

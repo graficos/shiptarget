@@ -80,14 +80,14 @@ Feeds use the correct content type for each format. They send a strong `ETag`, a
 
 ### Other endpoints
 
-| Endpoint          | Purpose                                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health` | Liveness check.                                                                                                               |
-| `GET /api/meta`   | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, available regions and devices. |
-| `GET /api/usage`  | The adapted usage dataset, published under CC-BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com.         |
-| `GET /api/feed`   | RSS, Atom or JSON feed for one watch.                                                                                         |
+| Endpoint          | Purpose                                                                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health` | Liveness check.                                                                                                                                                |
+| `GET /api/meta`   | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                 |
+| `GET /api/usage`  | The adapted usage dataset, published under CC-BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com, source metadata and the data disclaimer. |
+| `GET /api/feed`   | RSS, Atom or JSON feed for one watch.                                                                                                                          |
 
-Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use.
+Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use. `/api/meta` and `/api/usage` also return the data disclaimer shown below.
 
 ## How it works
 

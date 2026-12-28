@@ -36,6 +36,9 @@ const JSON_HEADERS = {
   "access-control-allow-origin": "*",
 };
 
+const DATA_DISCLAIMER =
+  "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
+
 function json(status: number, body: unknown, extraHeaders: Record<string, string> = {}): Response {
   return new Response(`${JSON.stringify(body, null, 2)}\n`, {
     status,
@@ -201,6 +204,7 @@ async function handleUsage(options: HandlerOptions): Promise<Response> {
       license,
       licenseUrl,
       attribution,
+      disclaimer: DATA_DISCLAIMER,
       source: usageSource
         ? {
             name: usageSource.name,
@@ -245,6 +249,7 @@ async function handleMeta(options: HandlerOptions): Promise<Response> {
       resolver: latest.payload.resolver,
       sources: latest.payload.sources,
       attribution: attributionLine(latest.payload),
+      disclaimer: DATA_DISCLAIMER,
       regions,
       devices: globalDevices,
     },
