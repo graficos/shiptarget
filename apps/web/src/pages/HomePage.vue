@@ -36,9 +36,10 @@ const blockerBrowser = blocker
             <span class="home-title__highlight">safe to ship</span>.
           </h1>
           <p class="home-lede">
-            ShipTarget checks a web feature against the browser versions you support. It names each
-            browser that blocks the feature, and the version that unblocks it. When the answer
-            changes, it notifies you. Until then, it suggests a fallback.
+            ShipTarget checks a web feature against the browsers in your
+            <code>Browserslist</code> target. It names each browser that blocks the feature, and the
+            version that unblocks it. When the answer changes, it notifies you. Until then, it
+            suggests a fallback.
           </p>
           <div class="home-actions">
             <RouterLink class="g-button g-button--solid g-button--md" to="/app">
