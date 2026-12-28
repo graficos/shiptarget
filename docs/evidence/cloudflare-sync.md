@@ -43,3 +43,13 @@ To prove the write path, the R2 marker was temporarily deleted, then `POST /run`
 - Verified `2026-12-28T07:47:19.246Z` → `2026-12-28T07:47:48.025Z` (~29 s), exit 0, output ended with `Snapshot content unchanged (b1c80084…); skipping upload.`
 - Rotating the secret invalidates any previous token; to trigger with an existing shared token instead, pass `SYNC_TRIGGER_TOKEN=<token> pnpm sync:trigger` and it skips rotation. `SYNC_TRIGGER_URL` overrides the default sync Worker URL.
 - The first run after a deploy/secret rotation can briefly hit an older code version or 401 while Cloudflare propagates; wait a few seconds or rerun.
+
+## Cron Trigger firing test (2026-12-28)
+
+The production schedule `17 3 * * *` was already configured (schedules API, created `2026-12-28T07:26:56Z`), but its first production firing is `2026-12-29 03:17 UTC`. To confirm the real Cloudflare Cron Trigger path before then, a temporary one-shot trigger was added and removed:
+
+- Temporary trigger: `29 8 28 12 *` (08:29 UTC on 2026-12-28), deployed with `17 3 * * *` retained at `08:10:21Z` (version `0185c65a-a781-47d2-bb94-cb85b34bc98f`).
+- `wrangler tail shiptarget-sync --format json` captured the scheduled invocation at `08:30:28Z`:
+  `sync run cron:29 8 28 12 * exit=0 at 2026-12-28T08:30:25.420Z`
+- The temporary trigger was removed and production schedule restored to `17 3 * * *` at `08:30:28Z` (version `51247c4f-a833-4660-b78c-d97377b9cf19`); working tree clean and schedules API back to the single production trigger.
+- Cloudflare cron changes can take several minutes (up to 15) to propagate; this test took ~18 minutes from deploy to firing.
