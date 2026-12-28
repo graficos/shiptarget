@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiptarget-web",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "single-page-application",
+  },
+  "routes": [
+    // Owns the whole subdomain; the API Worker keeps the more specific /api/* and /features* routes.
+    "shiptarget.graficos.net/*",
+  ],
+}

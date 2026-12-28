@@ -10,7 +10,8 @@
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test",
-    "check": "vp check"
+    "check": "vp check",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@graficos/g-card": "catalog:",
@@ -27,6 +28,7 @@
     "@vitejs/plugin-vue": "^6.1.2",
     "typescript": "catalog:",
     "unplugin-icons": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "wrangler": "4.177.0"
   }
 }

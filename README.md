@@ -147,7 +147,7 @@ Data packages are pinned for reproducible snapshots. GitHub's built-in Dependabo
 
 The `shiptarget-sync` Worker runs every day at 13:17 UTC from a Cloudflare Cron Trigger. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main`, fetches the previous UTC day of RUM Archive usage when `GCP_SERVICE_ACCOUNT_JSON` and `GCP_PROJECT_ID` secrets are configured, runs `node scripts/sync-data.ts` and compares the content hash with the R2 marker. If the hash matches, it skips the upload. If the hash differs, it uploads a new snapshot and marker. The feed Worker picks up the newest snapshot without a redeploy. The container writes to R2 through a `WorkerEntrypoint` gateway binding; it never receives R2 credentials. A run on the `basic` instance (1/4 vCPU, 1 GiB memory) takes about one to two minutes with RUM fetch and compile and fits inside the included Workers Paid container usage. The 13:17 UTC schedule leaves time for RUM Archive to publish the previous day's data. See [docs/self-hosting.md](docs/self-hosting.md#hybrid-rum-archive-usage-optional) for the optional BigQuery Sandbox setup.
 
-The GitHub `Sync data` workflow is now a manual fallback (`workflow_dispatch`) only. It still needs the `CLOUDFLARE_API_TOKEN` (R2 edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets. GitHub Actions does not deploy either Worker.
+The GitHub `Sync data` workflow is now a manual fallback (`workflow_dispatch`) only. It still needs the `CLOUDFLARE_API_TOKEN` (R2 edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets. GitHub Actions does not deploy any Worker.
 
 ## Run locally
 
@@ -193,12 +193,21 @@ For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs
 
 ## Deploy the Worker
 
+Two Workers share `shiptarget.graficos.net` through zone routes: the API Worker `shiptarget` keeps the more specific `shiptarget.graficos.net/api/*` and `shiptarget.graficos.net/features*` patterns, and the static site Worker `shiptarget-web` serves `shiptarget.graficos.net/*` from the built assets in `apps/web/dist` with single-page-application fallback. Cloudflare routes each request to the most specific matching pattern; a Custom Domain is not used for either Worker because a Custom Domain owns the whole hostname and would override the route split.
+
 Cloudflare Workers Builds deploys the feed Worker `apps/worker` on every push to `main`, and also deploys the sync Worker `apps/sync` (`shiptarget-sync`) from the same repository. It installs dependencies from the repo root, builds the workspace and deploys with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
 
 To deploy a local copy, run:
 
 ```sh
 cd apps/worker
+pnpm exec wrangler deploy
+```
+
+The site Worker in `apps/web` builds with `pnpm --filter @graficos/shiptarget-web run build` and deploys the same way:
+
+```sh
+cd apps/web
 pnpm exec wrangler deploy
 ```
 
@@ -209,7 +218,7 @@ cd apps/sync
 pnpm deploy
 ```
 
-Cloudflare Workers Builds auto-deploys both Workers on push to `main`: `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`). Manual sync runs use the `SYNC_TRIGGER_TOKEN` Worker secret: set it with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Worker secrets are write-only, so nobody can read the stored value back. Without the value, run `pnpm sync:trigger`: it sets a fresh random secret in memory using your local Wrangler login, calls `/run` and never writes the token to disk (this rotates the secret). Never commit the token. The daily Cron Trigger needs no secret. Full steps: [docs/self-hosting.md](docs/self-hosting.md).
+Cloudflare Workers Builds auto-deploys both Workers on push to `main`: `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`). Connect `apps/web` (`shiptarget-web`) as its own Workers Builds project to build and deploy the site on push too. Manual sync runs use the `SYNC_TRIGGER_TOKEN` Worker secret: set it with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Worker secrets are write-only, so nobody can read the stored value back. Without the value, run `pnpm sync:trigger`: it sets a fresh random secret in memory using your local Wrangler login, calls `/run` and never writes the token to disk (this rotates the secret). Never commit the token. The daily Cron Trigger needs no secret. Full steps: [docs/self-hosting.md](docs/self-hosting.md).
 
 The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs/self-hosting.md).
 

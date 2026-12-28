@@ -27,8 +27,18 @@ To try the feed without publishing real history, upload `data/demo/snapshots/v1/
 
 ## Deploy
 
+The API Worker owns `shiptarget.graficos.net/api/*` and `shiptarget.graficos.net/features*` as zone routes; the site Worker in `apps/web` owns `shiptarget.graficos.net/*`. Cloudflare routes each request to the most specific matching pattern, so no Custom Domain is used.
+
 ```sh
 cd apps/worker
+pnpm exec wrangler deploy
+```
+
+Build and deploy the static site Worker:
+
+```sh
+cd apps/web
+pnpm run build
 pnpm exec wrangler deploy
 ```
 
