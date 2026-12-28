@@ -300,15 +300,136 @@ test("usage dataset endpoint publishes adapted usage under CC-BY-SA with source 
     licenseUrl: string;
     attribution: string;
     disclaimer: string;
+    licenseNotes: string;
+    source: unknown;
+    sources: Array<{ id: string }>;
     snapshot: { contentHash: string };
     usage: { regions: Record<string, unknown> };
   }>(response);
   expect(body.license).toBe("CC-BY-SA-3.0");
   expect(body.licenseUrl).toContain("creativecommons.org/licenses/by-sa/3.0");
+  expect(body.disclaimer).toContain("Usage data comes from caniuse-lite");
   expect(body.disclaimer).toContain("Data is provided as-is, without warranty");
   expect(body.disclaimer).toContain("ShipTarget is not affiliated");
+  expect(body.licenseNotes).toContain("CC-BY-SA-3.0");
+  expect(body.source).toBeNull();
+  expect(body.sources).toEqual([]);
   expect(body.snapshot.contentHash).toMatch(/^[0-9a-f]{64}$/);
   expect(body.usage.regions.global).toBeDefined();
+});
+
+test("hybrid snapshots expose combined usage metadata, hybrid disclaimer and device feeds", async () => {
+  const suite = baselineFixture();
+  const base = makeSnapshot({
+    features: [makeFeature("alpha", { support: suite.readySupport })],
+    usage: suite.usage,
+  });
+  const allGlobal = suite.usage.regions.global!.devices.all!;
+  const combinedAttribution =
+    "Statcounter Global Stats (https://gs.statcounter.com/), caniuse.com (https://caniuse.com/), RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)";
+  const licenseNotes =
+    "The combined adapted usage dataset is published under CC-BY-SA-4.0. CC-BY-SA-3.0 source terms apply to the caniuse-lite/Statcounter-derived all slices; CC-BY-SA-4.0 source terms apply to the RUM Archive device slices and the combined dataset.";
+  const hybrid = {
+    ...base,
+    usage: {
+      regions: {
+        global: {
+          devices: {
+            all: allGlobal,
+            mobile: { and_chr: { "132": 50 }, ios_saf: { "18.2": 30 } },
+            desktop: { chrome: { "132": 60 } },
+            tablet: { ios_saf: { "18.2": 100 } },
+          },
+        },
+        US: {
+          devices: {
+            all: allGlobal,
+            mobile: { and_chr: { "132": 50 } },
+          },
+        },
+      },
+    },
+    stats: {
+      ...base.stats,
+      regionCount: 2,
+      rumDate: "2026-12-27",
+      rumCountryCount: 1,
+      rumUnmappedSharePct: 1.25,
+      deviceSliceCount: 5,
+    },
+    sources: [
+      {
+        id: "caniuse-lite",
+        name: "caniuse-lite",
+        version: "1.0.30001835",
+        url: "https://github.com/browserslist/caniuse-lite",
+        license: "CC-BY-4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        attribution: "caniuse.com (https://caniuse.com/), Alexis Deveria",
+        notes: "Usage shares adapted from Statcounter Global Stats via caniuse.",
+        usageLicense: "CC-BY-SA-4.0",
+        usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        usageAttribution: combinedAttribution,
+        usageLicenseNotes: licenseNotes,
+      },
+      {
+        id: "rum-archive",
+        name: "RUM Archive (Cloudflare BEACON)",
+        version: "2026-12-27",
+        url: "https://rumarchive.com/",
+        license: "CC-BY-SA-4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        attribution:
+          "RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)",
+        notes: "Cloudflare BEACON device slices aggregated and mapped.",
+        usageLicense: "CC-BY-SA-4.0",
+        usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        usageAttribution:
+          "RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)",
+      },
+    ],
+  } satisfies Snapshot;
+  const store = new MemorySnapshotStore<Snapshot>();
+  await store.put(hybrid, { schemaVersion: 1, publishedAt: "2026-01-13T00:00:00.000Z" });
+
+  const meta = await readJson<MetaBody>(await request("/api/meta", undefined, store));
+  expect(meta.devices).toEqual(["all", "mobile", "desktop", "tablet"]);
+  expect(meta.attribution).toContain("Statcounter Global Stats (https://gs.statcounter.com/)");
+  expect(meta.attribution).toContain("RUM Archive (https://rumarchive.com/)");
+  expect(meta.attribution).toContain("Cloudflare RUM / Cloudflare BEACON");
+  expect(meta.disclaimer).toContain("combines caniuse-lite");
+  expect(meta.disclaimer).toContain("Device slices come from RUM Archive");
+
+  const usage = await readJson<{
+    license: string;
+    licenseUrl: string;
+    attribution: string;
+    disclaimer: string;
+    licenseNotes: string;
+    source: { id: string } | null;
+    sources: Array<{ id: string; usageLicense?: string; usageAttribution?: string }>;
+  }>(await request("/api/usage", undefined, store));
+  expect(usage.license).toBe("CC-BY-SA-4.0");
+  expect(usage.licenseUrl).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
+  expect(usage.attribution).toBe(combinedAttribution);
+  expect(usage.disclaimer).toBe(meta.disclaimer);
+  expect(usage.licenseNotes).toBe(licenseNotes);
+  expect(usage.source?.id).toBe("caniuse-lite");
+  expect(usage.sources.map((source) => source.id)).toEqual(["caniuse-lite", "rum-archive"]);
+  expect(usage.sources[0]?.usageLicense).toBe("CC-BY-SA-4.0");
+  expect(usage.sources[1]?.usageAttribution).toContain("RUM Archive");
+
+  const feedResponse = await request(
+    "/api/feed?q=baseline+newly+available&region=global&device=mobile&features=alpha&browsers=safari&format=json",
+    undefined,
+    store,
+  );
+  expect(feedResponse.status).toBe(200);
+  const feed = await readJson<FeedBody>(feedResponse);
+  expect(feed._herald.legal.attribution).toContain("Statcounter Global Stats");
+  expect(feed._herald.legal.attribution).toContain("caniuse.com");
+  expect(feed._herald.legal.attribution).toContain("RUM Archive");
+  expect(feed._herald.legal.attribution).toContain("Cloudflare RUM / Cloudflare BEACON");
 });
 
 test("README and both API endpoints publish the same data disclaimer", async () => {

@@ -11,10 +11,11 @@ function option(name: string): string | undefined {
 
 const publishedAt = option("published-at") ?? new Date().toISOString();
 const outDir = resolve(process.cwd(), option("out") ?? "data/out");
+const rumFile = option("rum-file") ?? process.env.RUM_USAGE_FILE;
 
 try {
   const startedAt = performance.now();
-  const snapshot = compileSnapshot();
+  const snapshot = compileSnapshot(rumFile ? { rumUsageFile: rumFile } : {});
   const envelope = await createSnapshotEnvelope(snapshot, {
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
     publishedAt,

@@ -14,6 +14,8 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_SERVICE_ACCOUNT_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -24,6 +26,12 @@ jobs:
           node-version: 26
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Fetch RUM Archive usage
+        if: ${{ env.GCP_SERVICE_ACCOUNT_JSON != '' && env.GCP_PROJECT_ID != '' }}
+        run: |
+          RUM_DATE=$(date -u -d 'yesterday' +%F)
+          node scripts/fetch-rum-usage.ts --date "$RUM_DATE"
+          echo "RUM_USAGE_FILE=data/rum/usage-$RUM_DATE.json" >> "$GITHUB_ENV"
       - name: Compile snapshot
         run: pnpm data:sync
       - name: Upload snapshot to R2

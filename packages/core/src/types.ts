@@ -26,6 +26,7 @@ export interface SourceInfo {
   usageLicense?: string;
   usageLicenseUrl?: string;
   usageAttribution?: string;
+  usageLicenseNotes?: string;
 }
 
 export interface ResolverInfo {
@@ -87,6 +88,10 @@ export interface SnapshotStats {
   regionCount: number;
   usageCells: number;
   usageTotalGlobalPct: number;
+  rumDate?: string;
+  rumCountryCount?: number;
+  rumUnmappedSharePct?: number;
+  deviceSliceCount?: number;
 }
 
 export interface Snapshot {

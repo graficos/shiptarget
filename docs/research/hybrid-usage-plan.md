@@ -1,6 +1,6 @@
 # Hybrid usage data plan: caniuse-lite + RUM Archive
 
-Date: 2026-12-27. Status: accepted direction, not implemented yet.
+Date: 2026-12-27. Status: implemented in code 2026-12-28; live BigQuery fetch/publish verification pending (tracked in `docs/evidence/hybrid-usage.md`).
 
 Related: [data-license-review.md](data-license-review.md) (licences and open counsel questions),
 [data-sources.md](data-sources.md) (Phase 0 source checks), [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
@@ -280,3 +280,13 @@ Phase C, before paid feeds:
   https://cloud.google.com/bigquery/pricing#free-tier
 - W3C WebDX Baseline name and logo usage guidelines:
   https://web-platform-dx.github.io/name-and-logo-usage-guidelines/
+
+## Implementation delta (2026-12-28)
+
+- **Contract adds `os` and `osVersion`.** The original six-column query could not distinguish Android from iOS/desktop browser families. `USERAGENTFAMILY`/`OS`/`DEVICETYPE` mapping needs OS, and Chrome on iOS is mapped to `ios_saf` using `OSVERSION` (iOS version) rather than the Chrome app version. The SQL/contract rows are now `country, device, family, version, os, osVersion, beacons`; country slicing is still selected in Node, and `OSVERSION` is grouped only for accurate mapping.
+- **Core merge:** `packages/core/src/rum.ts` implements explicit UA rules (`RUM_AGENT_RULES`), contract validation, top-50 country cap, per-slice denominators (unmapped stays unattributed), deterministic output and stats (`rumDate`, `rumCountryCount`, `rumUnmappedSharePct`, `deviceSliceCount`). `compileSnapshot({ rumUsageFile })` or `RUM_USAGE_FILE` adds RUM slices and hybrid source/licence metadata; with no file the snapshot is byte-identical to the caniuse-only snapshot (`b1c80084…`).
+- **Fetch script:** `scripts/fetch-rum-usage.ts` signs a service-account JWT with `node:crypto`, calls BigQuery REST `jobs.query` with `maximumBytesBilled` (default 20 GiB), paginates large results, converts INT64 strings, writes `data/rum/usage-<date>.json`, and prints row/beacon/family/byte diagnostics. `--print-query` prints the SQL for console use. No new npm dependency.
+- **Sync wiring:** `apps/sync` passes `GCP_SERVICE_ACCOUNT_JSON`, `GCP_PROJECT_ID` and optional `RUM_USAGE_DATE` into the Container as env vars; the Container fetches RUM before compile only when both are set, otherwise logs caniuse-only. GitHub `Sync data` manual fallback requires repo variable `GCP_PROJECT_ID` and secret `GCP_SERVICE_ACCOUNT_JSON`.
+- **Cron moved to 13:17 UTC (`17 13 * * *`).** RUM Archive publishes prior-day data during the following day, often around 12:00 UTC; the old 03:17 UTC run would query an empty `DATE` partition and fail (the plan requires failing when configured RUM has no rows). 13:17 UTC leaves buffer after publication.
+- **Worker:** `/api/usage` adds `licenseNotes`, `sources` (all usage sources) and switches to CC-BY-SA-4.0 + combined attribution + hybrid disclaimer when the snapshot has a `rum-archive` source; old snapshots fall back to caniuse-only metadata and disclaimer. `/api/meta` returns the matching disclaimer; feeds already include all sources in attribution. README/copy switch to the hybrid disclaimer when the hybrid snapshot is live.
+- **GCP setup** for self-hosters is documented in `docs/self-hosting.md` (BigQuery Sandbox project, BigQuery API, service account with `roles/bigquery.jobUser`, JSON key as Worker secret, never in repo/vault).

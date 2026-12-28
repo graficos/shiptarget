@@ -1,6 +1,6 @@
 # Self-hosting ShipTarget
 
-Requirements: Node >= 22.18 (Node 26 tested), pnpm via Vite+, a Cloudflare account with R2, and wrangler authenticated (`pnpm exec wrangler login`). `@graficos/herald` comes from npm. A Workers Paid plan is needed only if you run the scheduled sync Container.
+Requirements: Node >= 22.18 (Node 26 tested), pnpm via Vite+, a Cloudflare account with R2, and wrangler authenticated (`pnpm exec wrangler login`). `@graficos/herald` comes from npm. A Workers Paid plan is needed only if you run the scheduled sync Container. A Google Cloud project with BigQuery Sandbox is optional, only for RUM Archive device usage slices.
 
 ```sh
 # Build and verify ShipTarget
@@ -44,12 +44,57 @@ The Worker reads snapshots from R2 on demand, caches successful feeds at the edg
 
 ## Scheduled sync in Cloudflare
 
-`apps/sync` is a separate Worker (`shiptarget-sync`) with a Cron Trigger at 03:17 UTC and a Durable Object Container. Each run starts the managed `cloudflare/debian-trixie` image, clones `SYNC_REPO_URL` at `SYNC_BRANCH`, runs `node scripts/sync-data.ts`, then uploads the snapshot and marker to R2 through a `WorkerEntrypoint` gateway. The container gets no R2 credentials. Edit `apps/sync/wrangler.jsonc` first if your bucket, repo or branch differ. Deploy it from the repo root:
+`apps/sync` is a separate Worker (`shiptarget-sync`) with a Cron Trigger at **13:17 UTC** (`17 13 * * *`) and a Durable Object Container. Each run starts the managed `cloudflare/debian-trixie` image, clones `SYNC_REPO_URL` at `SYNC_BRANCH`, runs `node scripts/fetch-rum-usage.ts` then `node scripts/sync-data.ts` when GCP secrets are configured (otherwise compiles caniuse-only), then uploads the snapshot and marker to R2 through a `WorkerEntrypoint` gateway. The container gets no R2 credentials. Edit `apps/sync/wrangler.jsonc` first if your bucket, repo or branch differ. Deploy it from the repo root:
 
 ```sh
 cd apps/sync
 pnpm deploy
 ```
+
+### Hybrid RUM Archive usage (optional)
+
+By default snapshots use caniuse-lite only (`device=all`). To add real device slices, configure RUM Archive (Cloudflare BEACON) ingestion. It adds `mobile`, `desktop` and `tablet` slices from one complete UTC day for `global` and the top 50 RUM countries, while `all` stays caniuse-lite. No slice mixes sources and slices are never added together. Cloudflare BEACON data is CC-BY-SA-4.0.
+
+If both `GCP_SERVICE_ACCOUNT_JSON` and `GCP_PROJECT_ID` are set on `shiptarget-sync`, the Container runs `scripts/fetch-rum-usage.ts` before `scripts/sync-data.ts` and compiles a hybrid snapshot. If RUM is not configured, sync compiles a caniuse-only snapshot as before. If RUM is configured but the query returns no rows, sync fails instead of publishing missing device slices.
+
+#### Google Cloud / BigQuery setup (Sandbox, no billing account)
+
+Use a Google account and project dedicated to ShipTarget, not a work organization. BigQuery Sandbox needs no credit card and includes 1 TiB of queries per month. The query filters one `DATE` partition and sets `maximumBytesBilled` (default 20 GiB, override with `RUM_MAX_BYTES_BILLED`).
+
+1. Create a Google Cloud project (for example `shiptarget-rum`) and leave it without a billing account so BigQuery Sandbox applies.
+2. Enable the BigQuery API for the project.
+3. In BigQuery console, star the public `cf-open-web-performance` project, or use the full table name `cf-open-web-performance.rumarchive.rumarchive_page_loads`.
+4. Create a service account, for example `shiptarget-rum`.
+5. Grant it `BigQuery Job User` (`roles/bigquery.jobUser`) on the project. No write roles are needed; the dataset is public read-only.
+6. Create a JSON key for that service account. Add the key JSON to the Worker secret below and delete the downloaded file afterwards. Never commit the key or store it in the vault.
+7. Store `GCP_PROJECT_ID` and `GCP_SERVICE_ACCOUNT_JSON` for `shiptarget-sync` in the Cloudflare dashboard (Workers & Pages -> shiptarget-sync -> Settings -> Variables and Secrets), or from the repo:
+
+   ```sh
+   cd apps/sync
+   printf '%s' '<project-id>' | pnpm exec wrangler secret put GCP_PROJECT_ID
+   pnpm exec wrangler secret put GCP_SERVICE_ACCOUNT_JSON < /path/to/key.json
+   ```
+
+   Wait a few seconds for secret propagation. Worker secrets are write-only.
+
+8. Optional manual fallback: set repository variable `GCP_PROJECT_ID` and secret `GCP_SERVICE_ACCOUNT_JSON` for `.github/workflows/sync-data.yml`.
+
+The sync Container receives these values as environment variables only; they are not written to the repository, image, snapshot or logs. The RUM input contract (`data/rum/usage-<date>.json`) is gitignored.
+
+#### Manual RUM fetch and local hybrid compile
+
+`node scripts/fetch-rum-usage.ts --date YYYY-MM-DD` writes `data/rum/usage-YYYY-MM-DD.json` (aggregated rows only: country, device, family, version, os, osVersion, beacons). Its default date is yesterday UTC. `--print-query` prints the BigQuery SQL without credentials. The sync Container runs it automatically when secrets exist; trigger a run with `pnpm sync:trigger`.
+
+For a local run, use environment variables (never commit them):
+
+```sh
+export GCP_PROJECT_ID=<project-id>
+export GCP_SERVICE_ACCOUNT_JSON="$(cat /path/to/key.json)"
+node scripts/fetch-rum-usage.ts --date 2026-12-27
+RUM_USAGE_FILE=data/rum/usage-2026-12-27.json node scripts/sync-data.ts
+```
+
+Set `RUM_USAGE_DATE` to test a specific date (Cloudflare Worker secret/var or local env). RUM Archive publishes prior-day data during the following day, often around 12:00 UTC, so the daily sync runs at 13:17 UTC. The compiled snapshot records the actual RUM date in `rum-archive` source version and stats; `/api/usage` and `/api/meta` report it. If the query returns no rows, fetch fails and sync stops rather than publishing a snapshot without device slices.
 
 ### Manual runs and rotating `SYNC_TRIGGER_TOKEN`
 
@@ -93,7 +138,7 @@ Containers require the Workers Paid plan. A daily `basic` instance run is short 
 
 ## Refresh data manually
 
-Run `node scripts/sync-data.ts` and upload the new key, use the Cloudflare sync Worker above, or trigger the manual `Sync data` GitHub Actions workflow (it needs `CLOUDFLARE_API_TOKEN` with R2 edit and `CLOUDFLARE_ACCOUNT_ID` secrets). A snapshot whose content hash is unchanged is skipped; the Worker keeps serving it. New content gets a new key, which becomes the newest snapshot automatically and bypasses old cache entries. To roll back, see below.
+Run `node scripts/sync-data.ts` (optionally `--rum-file data/rum/usage-<date>.json`) and upload the new key, use the Cloudflare sync Worker above, or trigger the manual `Sync data` GitHub Actions workflow (it needs `CLOUDFLARE_API_TOKEN` with R2 edit and `CLOUDFLARE_ACCOUNT_ID`; it fetches RUM Archive only when `GCP_PROJECT_ID` variable and `GCP_SERVICE_ACCOUNT_JSON` secret are also set). A snapshot whose content hash is unchanged is skipped; the Worker keeps serving it. New content gets a new key, which becomes the newest snapshot automatically and bypasses old cache entries. To roll back, see below.
 
 ## Roll back a snapshot
 
@@ -105,4 +150,6 @@ Snapshots are immutable objects named `snapshots/v1/<publishedAt>-<contentHash>.
 
 ## Licence duties when you publish
 
-If your snapshot includes caniuse-lite usage shares, keep the attribution and licence metadata in `/api/meta`, `/api/usage` and feed output. `/api/usage` publishes the adapted usage dataset under CC BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com, its source package and the modifications. Removing attribution, closing that dataset, or relicensing it is not permitted. See `docs/research/data-sources.md`.
+If your snapshot includes caniuse-lite usage shares, keep the attribution and licence metadata in `/api/meta`, `/api/usage` and feed output. A caniuse-only `/api/usage` publishes the adapted usage dataset under CC BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com, its source package and the modifications.
+
+When RUM Archive device slices are included, `/api/usage` publishes the combined adapted usage dataset under CC BY-SA 4.0. Keep attribution to Statcounter Global Stats, caniuse.com, RUM Archive (link back to https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON, link both source licences (CC BY-SA 3.0 and 4.0), and state the changes. Both source licences apply to their portions of the dataset. `/api/meta`, `/api/usage` and README carry the data disclaimer. Removing attribution, closing that dataset, or relicensing it is not permitted. See `docs/research/hybrid-usage-plan.md`, `docs/research/data-license-review.md` and `THIRD_PARTY_NOTICES.md`.

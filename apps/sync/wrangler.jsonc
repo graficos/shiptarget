@@ -8,7 +8,7 @@
     "enabled": true,
   },
   "triggers": {
-    "crons": ["17 3 * * *"],
+    "crons": ["17 13 * * *"],
   },
   "containers": [
     {

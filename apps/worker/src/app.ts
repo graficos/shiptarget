@@ -16,6 +16,7 @@ import {
   type ChangeEvent,
   type FieldError,
   type Snapshot,
+  type SourceInfo,
   type Watch,
 } from "@graficos/shiptarget-core";
 
@@ -36,8 +37,46 @@ const JSON_HEADERS = {
   "access-control-allow-origin": "*",
 };
 
-const DATA_DISCLAIMER =
+const CANIUSE_DATA_DISCLAIMER =
   "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
+
+const HYBRID_DATA_DISCLAIMER =
+  "Browser share and version data are estimates, not measurements of your own visitors. Usage data combines caniuse-lite (caniuse.com, CC-BY-4.0; Statcounter Global Stats, CC-BY-SA-3.0) and RUM Archive (CC-BY-SA-4.0, data from Cloudflare RUM / Cloudflare BEACON) and is published as an adapted dataset under CC-BY-SA-4.0 at /api/usage, which lists the sources, changes and attribution. Device slices come from RUM Archive's sampled traffic and are not a global census. all slices come from caniuse-lite with a different sample; do not add them to device slices. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
+
+const CANIUSE_LICENSE_NOTES =
+  "The adapted usage dataset is published under CC-BY-SA-3.0 with attribution to Statcounter Global Stats and caniuse.com.";
+
+const HYBRID_LICENSE_NOTES =
+  "The combined adapted usage dataset is published under CC-BY-SA-4.0. CC-BY-SA-3.0 source terms apply to the caniuse-lite/Statcounter-derived all slices; CC-BY-SA-4.0 source terms apply to the RUM Archive device slices and the combined dataset.";
+
+function isHybridSnapshot(snapshot: Snapshot): boolean {
+  return snapshot.sources.some((source) => source.id === "rum-archive");
+}
+
+function disclaimerFor(snapshot: Snapshot): string {
+  return isHybridSnapshot(snapshot) ? HYBRID_DATA_DISCLAIMER : CANIUSE_DATA_DISCLAIMER;
+}
+
+function usageSourceView(source: SourceInfo): Record<string, unknown> {
+  return {
+    id: source.id,
+    name: source.name,
+    version: source.version,
+    url: source.url,
+    packageLicense: source.license,
+    packageLicenseUrl: source.licenseUrl,
+    attribution: source.attribution,
+    ...(source.usageLicense
+      ? {
+          usageLicense: source.usageLicense,
+          usageLicenseUrl: source.usageLicenseUrl,
+          usageAttribution: source.usageAttribution ?? source.attribution,
+        }
+      : {}),
+    ...(source.usageLicenseNotes ? { usageLicenseNotes: source.usageLicenseNotes } : {}),
+    ...(source.notes ? { modifications: source.notes } : {}),
+  };
+}
 
 function json(status: number, body: unknown, extraHeaders: Record<string, string> = {}): Response {
   return new Response(`${JSON.stringify(body, null, 2)}\n`, {
@@ -193,29 +232,25 @@ async function handleUsage(options: HandlerOptions): Promise<Response> {
   const latestRef = refs[0]!;
   const latest = await options.store.get(latestRef);
   if (!latest) return errorResponse(503, "Latest snapshot data is unavailable", []);
-  const usageSource = latest.payload.sources.find((source) => source.usageLicense);
+  const usageSources = latest.payload.sources.filter((source) => source.usageLicense !== undefined);
+  const usageSource = usageSources[0];
   const license = usageSource?.usageLicense ?? "CC-BY-SA-3.0";
   const licenseUrl =
     usageSource?.usageLicenseUrl ?? "https://creativecommons.org/licenses/by-sa/3.0/";
   const attribution = usageSource?.usageAttribution ?? attributionLine(latest.payload);
+  const licenseNotes =
+    usageSource?.usageLicenseNotes ??
+    (isHybridSnapshot(latest.payload) ? HYBRID_LICENSE_NOTES : CANIUSE_LICENSE_NOTES);
   return json(
     200,
     {
       license,
       licenseUrl,
       attribution,
-      disclaimer: DATA_DISCLAIMER,
-      source: usageSource
-        ? {
-            name: usageSource.name,
-            version: usageSource.version,
-            url: usageSource.url,
-            packageLicense: usageSource.license,
-            packageLicenseUrl: usageSource.licenseUrl,
-            attribution: usageSource.attribution,
-            modifications: usageSource.notes,
-          }
-        : null,
+      disclaimer: disclaimerFor(latest.payload),
+      licenseNotes,
+      source: usageSource ? usageSourceView(usageSource) : null,
+      sources: usageSources.map((source) => usageSourceView(source)),
       snapshot: {
         contentHash: latestRef.contentHash,
         publishedAt: latestRef.publishedAt,
@@ -249,7 +284,7 @@ async function handleMeta(options: HandlerOptions): Promise<Response> {
       resolver: latest.payload.resolver,
       sources: latest.payload.sources,
       attribution: attributionLine(latest.payload),
-      disclaimer: DATA_DISCLAIMER,
+      disclaimer: disclaimerFor(latest.payload),
       regions,
       devices: globalDevices,
     },

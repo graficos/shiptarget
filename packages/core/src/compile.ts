@@ -16,6 +16,7 @@ import {
   type SourceInfo,
   type SupportBrowser,
 } from "./types.ts";
+import { mergeRumUsage, parseRumUsage, type RumMergeResult } from "./rum.ts";
 import { roundPct, normalizeVersion } from "./versions.ts";
 
 const require = createRequire(import.meta.url);
@@ -293,11 +294,27 @@ function globalUsageTotal(usage: Snapshot["usage"]): number {
   return total;
 }
 
+export interface CompileSnapshotOptions {
+  rumUsageFile?: string;
+}
+
+const CANIUSE_USAGE_NOTES =
+  "Usage shares for all slices are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. RUM Archive device slices are merged separately in regions[global+top].devices.mobile/desktop/tablet; no slice mixes sources. The combined adapted usage dataset is published at /api/usage under CC-BY-SA-4.0; CC-BY-SA-3.0 source terms apply to the caniuse-derived portion and CC-BY-SA-4.0 terms apply to the combined dataset.";
+
+const COMBINED_USAGE_ATTRIBUTION =
+  "Statcounter Global Stats (https://gs.statcounter.com/), caniuse.com (https://caniuse.com/), RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)";
+
+const COMBINED_LICENSE_NOTES =
+  "The combined adapted usage dataset is published under CC-BY-SA-4.0. CC-BY-SA-3.0 source terms apply to the caniuse-lite/Statcounter-derived all slices; CC-BY-SA-4.0 source terms apply to the RUM Archive device slices and the combined dataset.";
+
+const RUM_USAGE_CHANGES =
+  "Device slices (mobile, desktop, tablet) for global and top 50 countries are aggregated from Cloudflare BEACON page-load rows: beacons summed by country, device, user-agent family and version; shares = mapped agent/version beacons / all beacons in the region+device slice * 100 (unmapped families and versions remain unattributed, no renormalisation); user-agent families mapped to caniuse-compatible agents with version keys normalized; shares rounded to 5 decimal places; top 50 countries by beacons restricted to caniuse region keys; no source mixing. Published at /api/usage under CC-BY-SA-4.0.";
+
 /**
  * Compile the installed upstream data packages into one deterministic snapshot payload.
  * Node-only: runs in sync jobs, never in the Worker.
  */
-export function compileSnapshot(): Snapshot {
+export function compileSnapshot(options: CompileSnapshotOptions = {}): Snapshot {
   const webFeaturesPkg = packageDir("web-features");
   const bcdPkg = packageDir("@mdn/browser-compat-data");
   const caniusePkg = packageDir("caniuse-lite");
@@ -322,13 +339,66 @@ export function compileSnapshot(): Snapshot {
   const { features, aliases } = compileFeatures(webFeatures);
   const releases = compileReleases(bcd);
   const engines = compileEngines();
-  const usage = compileUsage(caniuse, caniusePkg.dir);
+  let usage = compileUsage(caniuse, caniusePkg.dir);
   const totalGlobal = globalUsageTotal(usage);
   if (!(totalGlobal > 50 && totalGlobal <= 101))
     fail(`global usage sums to an implausible ${totalGlobal}%`);
 
+  const rumUsageFile = options.rumUsageFile ?? process.env.RUM_USAGE_FILE?.trim();
+  let rumMerge: RumMergeResult | undefined;
+  let rumSchemaVersion: string | undefined;
+  if (rumUsageFile) {
+    const raw = readJson(rumUsageFile, `RUM usage file ${rumUsageFile}`);
+    try {
+      const contract = parseRumUsage(raw);
+      rumSchemaVersion = contract.schemaVersion;
+      rumMerge = mergeRumUsage(usage, contract);
+    } catch (error) {
+      fail(error instanceof Error ? error.message : String(error));
+    }
+    usage = rumMerge!.usage;
+    const topUnmapped = rumMerge!.topUnmappedFamilies
+      .slice(0, 5)
+      .map((entry) => `${entry.family} ${entry.sharePct}%`)
+      .join(", ");
+    console.log(
+      `rum usage: date=${rumMerge!.stats.rumDate} countries=${rumMerge!.stats.rumCountryCount} slices=${rumMerge!.stats.deviceSliceCount} unmappedGlobal=${rumMerge!.stats.rumUnmappedSharePct}% topUnmapped=${topUnmapped || "none"}`,
+    );
+  }
+
   const version = (entry: { json: Record<string, unknown> }) =>
     typeof entry.json.version === "string" ? entry.json.version : "unknown";
+  const caniuseSource: SourceInfo = rumMerge
+    ? {
+        id: "caniuse-lite",
+        name: "caniuse-lite",
+        version: version(caniusePkg),
+        url: "https://github.com/browserslist/caniuse-lite",
+        license: "CC-BY-4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        attribution: "caniuse.com (https://caniuse.com/), Alexis Deveria",
+        notes: CANIUSE_USAGE_NOTES,
+        usageLicense: "CC-BY-SA-4.0",
+        usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        usageAttribution: COMBINED_USAGE_ATTRIBUTION,
+        usageLicenseNotes: COMBINED_LICENSE_NOTES,
+      }
+    : {
+        id: "caniuse-lite",
+        name: "caniuse-lite",
+        version: version(caniusePkg),
+        url: "https://github.com/browserslist/caniuse-lite",
+        license: "CC-BY-4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        attribution: "caniuse.com (https://caniuse.com/), Alexis Deveria",
+        notes:
+          "Usage shares are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. The adapted usage dataset is published at /api/usage under CC-BY-SA-3.0.",
+        usageLicense: "CC-BY-SA-3.0",
+        usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+        usageAttribution:
+          "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)",
+      };
+
   const sources: SourceInfo[] = [
     {
       id: "web-features",
@@ -350,21 +420,26 @@ export function compileSnapshot(): Snapshot {
       attribution: "MDN browser-compat-data contributors",
       notes: "Browser release dates and compatibility keys.",
     },
-    {
-      id: "caniuse-lite",
-      name: "caniuse-lite",
-      version: version(caniusePkg),
-      url: "https://github.com/browserslist/caniuse-lite",
-      license: "CC-BY-4.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-      attribution: "caniuse.com (https://caniuse.com/), Alexis Deveria",
-      notes:
-        "Usage shares are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. The adapted usage dataset is published at /api/usage under CC-BY-SA-3.0.",
-      usageLicense: "CC-BY-SA-3.0",
-      usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
-      usageAttribution:
-        "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)",
-    },
+    caniuseSource,
+    ...(rumMerge
+      ? [
+          {
+            id: "rum-archive",
+            name: "RUM Archive (Cloudflare BEACON)",
+            version: rumMerge.stats.rumDate!,
+            url: "https://rumarchive.com/",
+            license: "CC-BY-SA-4.0",
+            licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+            attribution:
+              "RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)",
+            notes: `Cloudflare BEACON schema ${rumSchemaVersion ?? "unknown"}. ${RUM_USAGE_CHANGES}`,
+            usageLicense: "CC-BY-SA-4.0",
+            usageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+            usageAttribution:
+              "RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)",
+          } satisfies SourceInfo,
+        ]
+      : []),
     {
       id: "baseline-browser-mapping",
       name: "baseline-browser-mapping",
@@ -401,6 +476,7 @@ export function compileSnapshot(): Snapshot {
       regionCount: Object.keys(usage.regions).length,
       usageCells: usageCellCount(usage),
       usageTotalGlobalPct: roundPct(totalGlobal),
+      ...(rumMerge ? rumMerge.stats : {}),
     },
   };
 }

@@ -7,6 +7,9 @@ export interface Env {
   SYNC_TRIGGER_TOKEN?: string;
   SYNC_REPO_URL?: string;
   SYNC_BRANCH?: string;
+  GCP_SERVICE_ACCOUNT_JSON?: string;
+  GCP_PROJECT_ID?: string;
+  RUM_USAGE_DATE?: string;
 }
 
 export interface SyncRunResult {
@@ -29,7 +32,15 @@ rm -rf /workspace/shiptarget
 git clone --depth 1 --branch "$SYNC_BRANCH" "$SYNC_REPO_URL" /workspace/shiptarget
 cd /workspace/shiptarget
 pnpm install --frozen-lockfile --prod
-node scripts/sync-data.ts
+if [ -n "$GCP_SERVICE_ACCOUNT_JSON" ] && [ -n "$GCP_PROJECT_ID" ]; then
+  RUM_DATE="\${RUM_USAGE_DATE:-$(date -u -d 'yesterday' +%F)}"
+  echo "Fetching RUM Archive usage for $RUM_DATE"
+  RUM_USAGE_DATE="$RUM_DATE" node scripts/fetch-rum-usage.ts
+  RUM_USAGE_FILE="data/rum/usage-$RUM_DATE.json" node scripts/sync-data.ts
+else
+  echo "RUM Archive not configured; compiling caniuse-only snapshot"
+  node scripts/sync-data.ts
+fi
 node apps/sync/scripts/upload-snapshot.ts
 `.trim();
 
@@ -92,6 +103,9 @@ export class SyncContainer extends DurableObject<Env> {
         env: {
           SYNC_REPO_URL: this.env.SYNC_REPO_URL ?? "https://github.com/graficos/shiptarget.git",
           SYNC_BRANCH: this.env.SYNC_BRANCH ?? "main",
+          GCP_SERVICE_ACCOUNT_JSON: this.env.GCP_SERVICE_ACCOUNT_JSON ?? "",
+          GCP_PROJECT_ID: this.env.GCP_PROJECT_ID ?? "",
+          RUM_USAGE_DATE: this.env.RUM_USAGE_DATE ?? "",
         },
         signal: AbortSignal.timeout(10 * 60 * 1000),
       });
