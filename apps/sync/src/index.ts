@@ -34,7 +34,7 @@ node apps/sync/scripts/upload-snapshot.ts
 `.trim();
 
 function clip(value: string): string {
-  return value.length > 12_000 ? `${value.slice(0, 12_000)}\n…[truncated]` : value;
+  return value.length > 12_000 ? `…[truncated]\n${value.slice(-12_000)}` : value;
 }
 
 /** R2 binding gateway for the container. Credentials stay in the Worker. */
