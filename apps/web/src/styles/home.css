@@ -4302,6 +4302,17 @@ main:focus {
   text-wrap: balance;
 }
 
+.home-title__highlight {
+  display: inline-block;
+  padding: 0 0.16em;
+  border: 2px solid currentColor;
+  border-radius: var(--g-radius);
+  background-color: var(--st-ready-bg);
+  color: var(--st-ready-ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .home-lede {
   max-width: 58ch;
   margin: 1.25rem 0 0;
