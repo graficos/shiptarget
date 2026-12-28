@@ -33,3 +33,7 @@ Note: Cloudflare rewrote the browser `max-age` on the deployed response (`max-ag
 On 2026-12-27 a push to `main` (`beb7fa0`) triggered Cloudflare Workers Builds. GitHub reported `Workers Builds: shiptarget` as successful. The build deployed version `146d9b16-10cf-4ff2-9e64-0329ba7ff89d`, and `wrangler deployments list` showed it at 100% of traffic. `/api/health`, `/api/meta` and a validation request against the live Worker passed after the deploy.
 
 After the license metadata update (commit `3989254`), Workers Builds deployed version `9930ff51-d792-43eb-a824-0b5b82e3cdd8` and the Sync data workflow published snapshot `b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332`. The `deployed-*` captures in this folder reflect that snapshot and the expanded attribution text.
+
+## Cloudflare scheduled sync (`shiptarget-sync`)
+
+On 2026-12-28 the daily sync moved to a Cloudflare Cron Trigger + Container Worker in `apps/sync`. Deploy, manual run and R2 gateway upload evidence is in [cloudflare-sync.md](cloudflare-sync.md). The GitHub Actions `Sync data` workflow is now a manual fallback.

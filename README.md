@@ -91,9 +91,9 @@ Feeds, `/api/meta` and `/api/usage` include the license and attribution details 
 
 ## How it works
 
-1. `pnpm data:sync` runs on a machine with Node.js. It reads pinned versions of four npm data packages and writes one compact snapshot file.
-2. The sync job uploads the snapshot to Cloudflare R2 under a key built from its publish time and content hash. It writes a small marker object with the content hash so later runs can skip unchanged data.
-3. The Cloudflare Worker reads the newest snapshot from R2. For a feed request, it loads only the snapshots in the requested window.
+1. The `shiptarget-sync` Worker runs on a Cloudflare Cron Trigger at 03:17 UTC. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main` and runs `node scripts/sync-data.ts`. The script reads pinned versions of four npm data packages and writes one compact snapshot file.
+2. The container uploads the snapshot to Cloudflare R2 through a Worker R2 binding gateway, under a key built from its publish time and content hash. It writes a small marker object with the content hash so later runs can skip unchanged data. The container never receives R2 credentials.
+3. The feed Worker reads the newest snapshot from R2. For a feed request, it loads only the snapshots in the requested window.
 4. The Worker compares readiness across those snapshots and renders the result as RSS, Atom or JSON Feed 1.1.
 
 The snapshot compiler never runs in the Worker. The Worker imports only the edge-safe part of the core package. Its bundle is about 64 KiB gzipped, and the build fails if compiler code enters the bundle.
@@ -108,6 +108,7 @@ Part of the Worker returns edge-cached responses keyed by the canonical query an
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/core` (`@graficos/shiptarget-core`)                        | Edge-safe engine: Browserslist resolution, coverage and readiness checks, alias lookup, feed transitions. The Node-only `/compile` export builds snapshots.                                                   |
 | `apps/worker`                                                        | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage` and `/api/health`.                                                                                                                              |
+| `apps/sync` (`shiptarget-sync`)                                      | Cloudflare Cron Trigger + Container Worker that compiles snapshots and uploads them to R2 through a binding gateway. Runs daily at 03:17 UTC.                                                                 |
 | [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald) | Separate npm package from the [`graficos/herald`](https://github.com/graficos/herald) repo. It provides the snapshot envelope, store contract, feed model, RSS/Atom/JSON Feed 1.1 renderers and ETag helpers. |
 
 The core package is not on npm yet. The Worker uses it as a workspace package.
@@ -135,9 +136,9 @@ Read [docs/research/data-sources.md](docs/research/data-sources.md) for the orig
 
 Data packages are pinned for reproducible snapshots. GitHub's built-in Dependabot checks daily and groups `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one pull request. CI runs the tests and the real snapshot compile on that pull request.
 
-The `Sync data` workflow runs every day at 03:17 UTC and on demand. It compiles a snapshot and compares its content hash with the R2 marker. If the hash matches, the workflow skips the upload. If the hash differs, it uploads a new snapshot and updates the marker. The Worker picks up the newest snapshot without a redeploy.
+The `shiptarget-sync` Worker runs every day at 03:17 UTC from a Cloudflare Cron Trigger. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main`, runs `node scripts/sync-data.ts` and compares the content hash with the R2 marker. If the hash matches, it skips the upload. If the hash differs, it uploads a new snapshot and marker. The feed Worker picks up the newest snapshot without a redeploy. The container writes to R2 through a `WorkerEntrypoint` gateway binding; it never receives R2 credentials. A run on the `basic` instance (1/4 vCPU, 1 GiB memory) takes about 30 seconds and fits inside the included Workers Paid container usage.
 
-The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` with Workers R2 Storage Edit on the account, and `CLOUDFLARE_ACCOUNT_ID`. Without them it compiles the snapshot and stops before upload. GitHub Actions does not deploy the Worker.
+The GitHub `Sync data` workflow is now a manual fallback (`workflow_dispatch`) only. It still needs the `CLOUDFLARE_API_TOKEN` (R2 edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets. GitHub Actions does not deploy either Worker.
 
 ## Run locally
 
@@ -191,6 +192,15 @@ To deploy a local copy, run:
 cd apps/worker
 pnpm exec wrangler deploy
 ```
+
+The scheduled sync Worker in `apps/sync` is deployed separately. It needs a Workers Paid plan because it uses Containers:
+
+```sh
+cd apps/sync
+pnpm deploy
+```
+
+Workers Builds currently auto-deploys only `apps/worker`. Connect `apps/sync` to its own Workers Builds project if you want it deployed on push. To enable manual sync runs on the deployed sync Worker, set a secret with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Never commit that token. The daily Cron Trigger needs no secret.
 
 The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs/self-hosting.md).
 

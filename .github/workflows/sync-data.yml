@@ -1,8 +1,7 @@
-name: Sync data
+name: Sync data (manual fallback)
 
+# Daily snapshots are built by the Cloudflare shiptarget-sync Cron Trigger + Container (apps/sync).
 on:
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
 
 concurrency:
