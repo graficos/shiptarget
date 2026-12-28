@@ -4,10 +4,10 @@ The snapshot sync moved from a GitHub Actions schedule to a Cloudflare Cron Trig
 
 - Worker URL: `https://shiptarget-sync.graficos-net.workers.dev`
 - Cron schedule: `17 3 * * *` (03:17 UTC daily)
-- Deployed code version: `4736991c-b051-4ed0-8aff-bad11a2fa12c`. The latest active version at capture time is `26461300-2648-4c2b-9a4f-bc6d3252cbb2`, a secret-change version carrying the same code.
+- Deployed code version: `571872f2-d399-4be3-95fc-81e901be5d1b` (includes tail-preserving container output). Secret rotations after deploy create `Secret Change` versions with the same code.
 - Container: managed `cloudflare/debian-trixie` image, `basic` instance, started for one run and destroyed after it
 - Bindings: `SYNC_CONTAINER` Durable Object, `SNAPSHOTS` R2 bucket, `SYNC_REPO_URL`, `SYNC_BRANCH`
-- Secret: `SYNC_TRIGGER_TOKEN` (manual trigger auth only; value not captured here). `POST /run` without it returns 401.
+- Secret: `SYNC_TRIGGER_TOKEN` (manual trigger auth only; value never captured or saved). `POST /run` without it returns 401. Worker secrets are write-only; rotate with `cd apps/sync && pnpm exec wrangler secret put SYNC_TRIGGER_TOKEN` or let `pnpm sync:trigger` rotate a fresh in-memory value.
 - `GET /health` returns `{"ok":true,"service":"shiptarget-sync"}`.
 
 ## Run 1 — unchanged snapshot skip
@@ -33,3 +33,13 @@ To prove the write path, the R2 marker was temporarily deleted, then `POST /run`
 - `server-side` execution happens in the Container; the feed Worker bundle is unchanged and does not include sync code.
 - Cloudflare CLI (`wrangler`) deploys `shiptarget-sync` manually. Workers Builds auto-deploy is configured for `apps/worker` only; connect `apps/sync` as its own Workers Builds project if auto-deploy is wanted.
 - The GitHub Actions `Sync data` workflow is kept as a manual `workflow_dispatch` fallback and no longer has a schedule.
+
+
+## Run 3 — another agent trigger without a stored token (`pnpm sync:trigger`)
+
+`scripts/trigger-sync.ts` was added so an agent with local Wrangler OAuth can trigger a run without knowing the stored secret:
+
+- It generates a 32-byte random token in memory, sets `SYNC_TRIGGER_TOKEN` through `wrangler secret put` in `apps/sync`, waits/retries through secret and route propagation (401/404), calls `POST /run`, prints the run result, and never writes the token to disk.
+- Verified `2026-12-28T07:47:19.246Z` → `2026-12-28T07:47:48.025Z` (~29 s), exit 0, output ended with `Snapshot content unchanged (b1c80084…); skipping upload.`
+- Rotating the secret invalidates any previous token; to trigger with an existing shared token instead, pass `SYNC_TRIGGER_TOKEN=<token> pnpm sync:trigger` and it skips rotation. `SYNC_TRIGGER_URL` overrides the default sync Worker URL.
+- The first run after a deploy/secret rotation can briefly hit an older code version or 401 while Cloudflare propagates; wait a few seconds or rerun.
