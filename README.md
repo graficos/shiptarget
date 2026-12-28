@@ -80,12 +80,13 @@ Feeds use the correct content type for each format. They send a strong `ETag`, a
 
 ### Other endpoints
 
-| Endpoint          | Purpose                                                                                                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/health` | Liveness check.                                                                                                                                                                                                                |
-| `GET /api/meta`   | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                                                                                 |
-| `GET /api/usage`  | The adapted usage dataset, published under CC-BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON, source metadata, license notes and the data disclaimer. |
-| `GET /api/feed`   | RSS, Atom or JSON feed for one watch.                                                                                                                                                                                          |
+| Endpoint             | Purpose                                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/health`    | Liveness check.                                                                                                                                                                                                                |
+| `GET /api/meta`      | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                                                                                 |
+| `GET /api/usage`     | The adapted usage dataset, published under CC-BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON, source metadata, license notes and the data disclaimer. |
+| `GET /api/feed`      | RSS, Atom or JSON feed for one watch.                                                                                                                                                                                          |
+| `GET /features/<id>` | HTML feature page from the latest snapshot. A moved ID redirects with `301` to its canonical URL; a split ID returns a disambiguation page linking each canonical feature. Unknown IDs return `404` HTML.                      |
 
 Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use. `/api/meta` and `/api/usage` also return the data disclaimer shown below.
 
@@ -209,7 +210,7 @@ The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs
 
 The foundation covers the engine, the Worker and the data pipeline. These parts come later:
 
-- Web app with a release timeline, date-range diff, Browserslist debugger, feed builder, feature pages and WebMCP tools.
+- Full web app with a release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools (the Worker already serves a minimal `/features/<id>` feature page).
 - CLI with `check`, `report`, `explain` and a local UI, plus JSON, GitHub and JUnit output.
 - Source scanning and an Oxlint plugin.
 - Open polyfill catalog and the `ship-with-fallback` verdict.

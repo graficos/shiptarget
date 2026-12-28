@@ -25,7 +25,12 @@ interface Seed {
 interface FeedBody {
   version: string;
   feed_url: string;
-  items: Array<{ id: string; title: string; _herald?: { data?: Record<string, unknown> } }>;
+  items: Array<{
+    id: string;
+    title: string;
+    url: string;
+    _herald?: { data?: Record<string, unknown> };
+  }>;
   _herald: { legal: { attribution: string; licenseUrl: string } };
 }
 
@@ -139,6 +144,7 @@ test("serves the same watch as JSON Feed 1.1, RSS and Atom with attribution", as
   expect(feed.items[0].id).toMatch(/^ready:alpha:[0-9a-f]{8}:[0-9a-f]{64}$/);
   expect(feed.items[1].id).toMatch(/^unblocked:alpha:safari:[^:]+:[0-9a-f]{8}:[0-9a-f]{64}$/);
   expect(feed.items[0].title).toBe('"Alpha" is now ready');
+  expect(feed.items[0].url).toBe(`${BASE}/features/alpha`);
   expect(feed.items[0]?._herald?.data).toMatchObject({
     featureId: "alpha",
     type: "ready",

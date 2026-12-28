@@ -10,7 +10,7 @@ vp install && pnpm build && vp check && pnpm test
 Edit `apps/worker/wrangler.jsonc`:
 
 - change `r2_buckets[0].bucket_name` if you do not want `shiptarget-snapshots`;
-- set `vars.PUBLIC_SITE_URL` to the origin where feature pages will live (links in feeds point there);
+- set `vars.PUBLIC_SITE_URL` to the origin where feature pages live (links in feeds point there; the Worker serves `/features/<id>` on that origin);
 - optionally set `vars.FEED_TITLE`.
 
 ## Publish a snapshot
