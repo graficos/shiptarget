@@ -159,7 +159,7 @@ const blockerBrowser = blocker
             </p>
             <p>
               <RouterLink class="text-link" to="/app/fallbacks">
-                Open the fallbacks tool
+                Open the fallbacks
                 <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
               </RouterLink>
             </p>
