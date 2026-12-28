@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VerdictStamp from "../components/VerdictStamp.vue";
 import { readinessData, siteLinks } from "../data/readiness.ts";
 import {
   agentLabel,
@@ -11,9 +12,9 @@ import {
 
 const snapshotDate = formatDate(readinessData.meta.publishedAt);
 const widely = readinessData.queries.find((entry) => entry.id === "widely")!;
-const popover = readinessData.features.find((entry) => entry.id === "popover")!;
+const containerQueries = readinessData.features.find((entry) => entry.id === "container-queries")!;
 const example = evaluateReadiness(
-  popover,
+  containerQueries,
   widely,
   usageFor(readinessData, "global", "all"),
   readinessData.engines,
@@ -30,7 +31,8 @@ const blockerBrowser = blocker
       <div class="container home-hero__grid">
         <div class="home-hero__copy">
           <h1 id="home-title" class="home-title" tabindex="-1">
-            Know when a web feature is safe to ship.
+            Know when a web feature is
+            <span class="home-title__highlight">safe to ship</span>.
           </h1>
           <p class="home-lede">
             ShipTarget checks a web feature against the browsers in your Browserslist target. It
@@ -54,19 +56,18 @@ const blockerBrowser = blocker
         <aside class="home-example" aria-labelledby="example-title">
           <p class="example-label">Example result</p>
           <h2 id="example-title" class="example-title">
-            Popover in <code>baseline widely available</code>
+            {{ containerQueries.name }} in <code>baseline widely available</code>
           </h2>
           <p class="example-verdict">
-            <span class="badge badge--lifejacket">
-              <svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg>
-              <span>Use a fallback</span>
-            </span>
+            <VerdictStamp kind="ready" label="Ship it!" />
           </p>
           <p class="example-summary">
             {{
-              example.blockers.length === 1
-                ? "One browser range in the target does not support Popover yet."
-                : `${example.blockers.length} browser ranges in the target do not support Popover yet.`
+              example.blockers.length === 0
+                ? `Every browser in the target supports ${containerQueries.name}.`
+                : example.blockers.length === 1
+                  ? `One browser range in the target does not support ${containerQueries.name} yet.`
+                  : `${example.blockers.length} browser ranges in the target do not support ${containerQueries.name} yet.`
             }}
           </p>
           <dl class="example-numbers">

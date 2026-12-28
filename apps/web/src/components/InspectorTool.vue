@@ -6,6 +6,7 @@ import IconCheck from "~icons/fluent/checkmark-circle-24-filled";
 import IconWarning from "~icons/fluent/warning-24-filled";
 import IconOpen from "~icons/fluent/open-24-regular";
 import IconBook from "~icons/fluent/book-24-regular";
+import VerdictStamp from "./VerdictStamp.vue";
 import { readinessData } from "../data/readiness.ts";
 import {
   currentFeature,
@@ -252,13 +253,7 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
         </header>
 
         <div class="result-verdict" :class="`result-verdict--${verdict.kind}`" aria-live="polite">
-          <span :key="stampKey" class="stamp" :class="`stamp--${verdict.kind}`">
-            <component
-              :is="verdict.kind === 'ready' ? IconCheck : IconWarning"
-              aria-hidden="true"
-            />
-            {{ verdict.label }}
-          </span>
+          <VerdictStamp :key="stampKey" :kind="verdict.kind" :label="verdict.label" />
           <p>{{ verdict.sub }}</p>
         </div>
 
