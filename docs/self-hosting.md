@@ -89,7 +89,7 @@ pnpm exec wrangler secret delete SYNC_TRIGGER_TOKEN
 
 The daily Cron Trigger does not use this secret and keeps running.
 
-Containers require the Workers Paid plan. A daily `basic` instance run is short (about 30 seconds) and fits inside the included container usage. Workers Builds does not auto-deploy `apps/sync` unless you connect it as its own Workers Builds project.
+Containers require the Workers Paid plan. A daily `basic` instance run is short (about 30 seconds) and fits inside the included container usage. In the hosted repo, Workers Builds auto-deploys both `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`) on push to `main`; self-hosters should connect `apps/sync` as its own Workers Builds project (root directory `apps/sync`) or deploy it with `pnpm deploy`.
 
 ## Refresh data manually
 

@@ -184,7 +184,7 @@ For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs
 
 ## Deploy the Worker
 
-Cloudflare Workers Builds deploys the Worker on every push to `main`. It installs dependencies from the repo root, builds the workspace and deploys `apps/worker` with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
+Cloudflare Workers Builds deploys the feed Worker `apps/worker` on every push to `main`, and also deploys the sync Worker `apps/sync` (`shiptarget-sync`) from the same repository. It installs dependencies from the repo root, builds the workspace and deploys with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
 
 To deploy a local copy, run:
 
@@ -200,7 +200,7 @@ cd apps/sync
 pnpm deploy
 ```
 
-Workers Builds currently auto-deploys only `apps/worker`. Connect `apps/sync` to its own Workers Builds project if you want it deployed on push. Manual sync runs use the `SYNC_TRIGGER_TOKEN` Worker secret: set it with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Worker secrets are write-only, so nobody can read the stored value back. Without the value, run `pnpm sync:trigger`: it sets a fresh random secret in memory using your local Wrangler login, calls `/run` and never writes the token to disk (this rotates the secret). Never commit the token. The daily Cron Trigger needs no secret. Full steps: [docs/self-hosting.md](docs/self-hosting.md).
+Cloudflare Workers Builds auto-deploys both Workers on push to `main`: `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`). Manual sync runs use the `SYNC_TRIGGER_TOKEN` Worker secret: set it with `wrangler secret put SYNC_TRIGGER_TOKEN` and call `POST /run` with `Authorization: Bearer <token>`. Worker secrets are write-only, so nobody can read the stored value back. Without the value, run `pnpm sync:trigger`: it sets a fresh random secret in memory using your local Wrangler login, calls `/run` and never writes the token to disk (this rotates the secret). Never commit the token. The daily Cron Trigger needs no secret. Full steps: [docs/self-hosting.md](docs/self-hosting.md).
 
 The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs/self-hosting.md).
 

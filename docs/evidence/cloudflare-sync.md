@@ -4,7 +4,7 @@ The snapshot sync moved from a GitHub Actions schedule to a Cloudflare Cron Trig
 
 - Worker URL: `https://shiptarget-sync.graficos-net.workers.dev`
 - Cron schedule: `17 3 * * *` (03:17 UTC daily)
-- Deployed code version: `571872f2-d399-4be3-95fc-81e901be5d1b` (includes tail-preserving container output). Secret rotations after deploy create `Secret Change` versions with the same code.
+- Deployed code version at capture: `fb99333f-dde0-42df-a03c-88f9eef1b7ec` (deployed by Workers Builds from commit `c055d5a`, Build ID `df25b273-6e82-49a9-bf23-d80bc182b5ba`). Earlier manual code version `571872f2-d399-4be3-95fc-81e901be5d1b` includes tail-preserving output.
 - Container: managed `cloudflare/debian-trixie` image, `basic` instance, started for one run and destroyed after it
 - Bindings: `SYNC_CONTAINER` Durable Object, `SNAPSHOTS` R2 bucket, `SYNC_REPO_URL`, `SYNC_BRANCH`
 - Secret: `SYNC_TRIGGER_TOKEN` (manual trigger auth only; value never captured or saved). `POST /run` without it returns 401. Worker secrets are write-only; rotate with `cd apps/sync && pnpm exec wrangler secret put SYNC_TRIGGER_TOKEN` or let `pnpm sync:trigger` rotate a fresh in-memory value.
@@ -53,3 +53,13 @@ The production schedule `17 3 * * *` was already configured (schedules API, crea
   `sync run cron:29 8 28 12 * exit=0 at 2026-12-28T08:30:25.420Z`
 - The temporary trigger was removed and production schedule restored to `17 3 * * *` at `08:30:28Z` (version `51247c4f-a833-4660-b78c-d97377b9cf19`); working tree clean and schedules API back to the single production trigger.
 - Cloudflare cron changes can take several minutes (up to 15) to propagate; this test took ~18 minutes from deploy to firing.
+
+
+## Workers Builds auto-deploy (2026-12-28)
+
+The user connected `graficos/shiptarget` to the `shiptarget-sync` Worker in the Cloudflare dashboard (~08:25 UTC); the Builds API itself requires a user-owned token and returns 403 for Wrangler OAuth. Settings for `shiptarget-sync`: branch `main`, root directory `apps/sync`, build command `cd ../.. && pnpm install --frozen-lockfile && pnpm --filter @graficos/shiptarget-sync build`, deploy command `pnpm exec wrangler deploy`, previews off.
+
+- Push `c055d5a` (docs: verify Cloudflare Cron Trigger firing) triggered `Workers Builds: shiptarget-sync` — **success** — Build ID `df25b273-6e82-49a9-bf23-d80bc182b5ba`, Version ID `fb99333f-dde0-42df-a03c-88f9eef1b7ec`, created `2026-12-28T08:31:36Z`.
+- Same push also ran `Workers Builds: shiptarget` (success) and CI `verify` (success).
+- After the Builds deploy: `GET /health` returned `{"ok":true,"service":"shiptarget-sync"}`; unauthenticated `POST /run` returned 401 (secret preserved); Cloudflare schedules API still lists only `17 3 * * *`.
+- Workers Builds now auto-deploys both `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`) on push to `main`.
