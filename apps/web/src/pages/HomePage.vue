@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, ref } from "vue";
 import { GCard } from "@graficos/g-card";
 import VerdictStamp from "../components/VerdictStamp.vue";
 import { readinessData, siteLinks } from "../data/readiness.ts";
@@ -12,6 +13,23 @@ import {
 } from "../lib/readiness.ts";
 
 const snapshotDate = formatDate(readinessData.meta.publishedAt);
+const stampDate = ref(snapshotDate);
+
+// Postmark the data section with the latest published snapshot, not the bundled one.
+onMounted(async () => {
+  try {
+    const response = await fetch(siteLinks.apiMeta);
+    if (!response.ok) return;
+    const meta = (await response.json()) as { snapshot?: { publishedAt?: string } };
+    const published = meta.snapshot?.publishedAt;
+    if (!published) return;
+    const formatted = formatDate(published);
+    if (formatted !== "date unknown") stampDate.value = formatted;
+  } catch {
+    // Keep the bundled snapshot date when the API is unreachable.
+  }
+});
+
 const widely = readinessData.queries.find((entry) => entry.id === "widely")!;
 const containerQueries = readinessData.features.find((entry) => entry.id === "container-queries")!;
 const example = evaluateReadiness(
@@ -29,6 +47,31 @@ const blockerBrowser = blocker
 <template>
   <div class="page home-page">
     <section class="home-hero" aria-labelledby="home-title">
+      <!-- Scholastic motif: delicate old-map shipping track anchored in the hero corner. -->
+      <svg
+        class="home-motif home-motif--route"
+        viewBox="0 0 480 96"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="452" cy="26" r="6.5" stroke="currentColor" stroke-width="2" />
+        <circle cx="452" cy="26" r="2.2" fill="currentColor" />
+        <path
+          d="M452 26 C 380 92, 250 2, 40 56"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-dasharray="0.5 9"
+        />
+        <path
+          d="M28 44l24 24M52 44l-24 24"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        />
+      </svg>
+
       <div class="container home-hero__grid">
         <div class="home-hero__copy">
           <h1 id="home-title" class="home-title" tabindex="-1">
@@ -116,6 +159,51 @@ const blockerBrowser = blocker
     </section>
 
     <section class="home-section" aria-labelledby="steps-title">
+      <!-- Scholastic motif: small compass rose in the chart margin. -->
+      <svg
+        class="home-motif home-motif--compass"
+        viewBox="0 0 96 96"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle
+          cx="48"
+          cy="50"
+          r="30"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-dasharray="2 5"
+        />
+        <path
+          transform="rotate(45 48 50)"
+          fill="currentColor"
+          d="M48 29 L44.5 50 L51.5 50 Z M48 71 L44.5 50 L51.5 50 Z M27 50 L48 46.5 L48 53.5 Z M69 50 L48 46.5 L48 53.5 Z"
+        />
+        <path
+          fill="currentColor"
+          d="M48 18 L43 50 L53 50 Z M48 82 L43 50 L53 50 Z M80 50 L48 45 L48 55 Z M18 50 L48 45 L48 55 Z"
+        />
+        <circle
+          cx="48"
+          cy="50"
+          r="3.2"
+          fill="var(--g-bg-elevated)"
+          stroke="currentColor"
+          stroke-width="1.5"
+        />
+        <text
+          x="48"
+          y="12"
+          text-anchor="middle"
+          font-size="8"
+          font-weight="700"
+          fill="currentColor"
+        >
+          N
+        </text>
+      </svg>
+
       <div class="container">
         <h2 id="steps-title" class="section-heading">Check. Watch. Ship.</h2>
         <div class="home-steps__grid">
@@ -197,6 +285,11 @@ const blockerBrowser = blocker
     </section>
 
     <section class="home-data" aria-labelledby="data-title">
+      <!-- Scholastic motif: tilted postal date stamp for the snapshot. -->
+      <div class="home-motif home-motif--stamp" aria-hidden="true">
+        <svg class="icon icon--sm"><use href="#i-star" /></svg>
+        <span>{{ stampDate }}</span>
+      </div>
       <div class="container">
         <h2 id="data-title" class="section-heading">Where the numbers come from.</h2>
         <p>

@@ -130,7 +130,7 @@ The visual authority is the graficos.net design system (`@graficos/g-theme`, g-t
 - Graphite and warm-white grounds with Often Orange reserved for actions and active states.
 - Ready Stamp imagotype (-6° tilted verdict tile with boolean check cutout) paired with Lexend 700 logotype.
 - Lexend 700 titles, IBM Plex Sans prose and IBM Plex Mono data and labels.
-- Utopian Scholastic decorative motifs: map coordinates, museum accession markers, catalog plates and archival stamps.
+- Utopian Scholastic decorative motifs: map coordinates, museum accession markers, catalog plates and archival stamps. On Home they appear as three small `aria-hidden` background notes in Often Orange, Lush Aqua (`--st-data-target`) and Gold Star: a delicate dashed old-map shipping track in the hero's top-right margin, a large faded monotone compass rose bleeding off the steps section's bottom-right corner, and a tilted postal stamp by the data heading that postmarks the latest published snapshot (`/api/meta`, falling back to the bundled date). They sit behind section content and hide below 960px.
 - Notifications and change feeds as a primary product pillar.
 - Separate app shell with activity rail, top bar, side panel and status bar for tools.
 - Inspector and Notifications never share one packed view: Notifications lives in a side panel.
@@ -247,7 +247,7 @@ Base radius is `0.25rem` (`--g-radius`), with `3px` for inline code and chips an
 ### Don't:
 
 - **Don't** place the query inspector and the notifications builder in the same view.
-- **Don't** add stickers, repeated hatch strips, decorative labels or layers of small details to fill space.
+- **Don't** add stickers, repeated hatch strips, decorative labels or layers of small details beyond the three documented Home background motifs (dashed route, compass rose, postal stamp).
 - **Don't** use white or pale text on pastel status backgrounds.
 - **Don't** use Often Orange as a page wash.
 - **Don't** use Lexend for body copy, tables or code.
