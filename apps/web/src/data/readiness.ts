@@ -14,4 +14,5 @@ export const siteLinks = {
   apiHealth: "https://shiptarget.graficos.net/api/health",
   apiMeta: "https://shiptarget.graficos.net/api/meta",
   apiUsage: "https://shiptarget.graficos.net/api/usage",
+  apiFeed: "https://shiptarget.graficos.net/api/feed",
 } as const;

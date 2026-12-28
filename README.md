@@ -193,7 +193,7 @@ For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs
 
 ## Deploy the Worker
 
-Two Workers share `shiptarget.graficos.net` through zone routes: the API Worker `shiptarget` keeps the more specific `shiptarget.graficos.net/api/*` and `shiptarget.graficos.net/features*` patterns, and the static site Worker `shiptarget-web` serves `shiptarget.graficos.net/*` from the built assets in `apps/web/dist` with single-page-application fallback. Cloudflare routes each request to the most specific matching pattern; a Custom Domain is not used for either Worker because a Custom Domain owns the whole hostname and would override the route split.
+Two Workers share `shiptarget.graficos.net` through zone routes: the API Worker `shiptarget` owns `shiptarget.graficos.net/api/*` (feeds, meta, usage and the `/api/features/<id>` feature JSON), and the static site Worker `shiptarget-web` serves `shiptarget.graficos.net/*` from the built assets in `apps/web/dist` with single-page-application fallback. Cloudflare routes each request to the most specific matching pattern; a Custom Domain is not used for either Worker because a Custom Domain owns the whole hostname and would override the route split.
 
 Cloudflare Workers Builds deploys the feed Worker `apps/worker` on every push to `main`, and also deploys the sync Worker `apps/sync` (`shiptarget-sync`) from the same repository. It installs dependencies from the repo root, builds the workspace and deploys with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
 
@@ -226,7 +226,7 @@ The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs
 
 The foundation covers the engine, the Worker and the data pipeline. These parts come later:
 
-- Full web app with a release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools (the Worker already serves a minimal `/features/<id>` feature page).
+- Full web app with a release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools (feature pages are already SPA views at `/features/<id>`, backed by the `/api/features/<id>` JSON endpoint).
 - CLI with `check`, `report`, `explain` and a local UI, plus JSON, GitHub and JUnit output.
 - Source scanning and an Oxlint plugin.
 - Open polyfill catalog and the `ship-with-fallback` verdict.

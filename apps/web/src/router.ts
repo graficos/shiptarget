@@ -3,6 +3,7 @@ import HomePage from "./pages/HomePage.vue";
 import DocsPage from "./pages/DocsPage.vue";
 import LegalPage from "./pages/LegalPage.vue";
 import WaitlistPage from "./pages/WaitlistPage.vue";
+import FeaturePage from "./pages/FeaturePage.vue";
 import AppLayout from "./components/AppLayout.vue";
 import InspectorTool from "./components/InspectorTool.vue";
 import FallbacksTool from "./components/FallbacksTool.vue";
@@ -52,6 +53,12 @@ export const router = createRouter({
       name: "waitlist",
       component: WaitlistPage,
       meta: { title: "Waitlist: ShipTarget" },
+    },
+    {
+      path: "/features/:id",
+      name: "feature",
+      component: FeaturePage,
+      meta: { title: "Feature — ShipTarget" },
     },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],

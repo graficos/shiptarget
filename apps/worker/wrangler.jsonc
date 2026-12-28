@@ -15,9 +15,8 @@
   "routes": [
     // Zone routes, not a Custom Domain: a Custom Domain owns the whole hostname, but the
     // site Worker serves shiptarget.graficos.net/* — Cloudflare routes each request to the
-    // most specific matching pattern, so /api/* and /features* land here.
+    // most specific matching pattern. Feature pages are SPA views served by the site.
     "shiptarget.graficos.net/api/*",
-    "shiptarget.graficos.net/features*",
   ],
   "vars": {
     "PUBLIC_SITE_URL": "https://shiptarget.graficos.net",

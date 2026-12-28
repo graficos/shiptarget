@@ -28,7 +28,7 @@ async function seed(
   return store;
 }
 
-test("canonical feature URL renders a minimal feature page with escaped fields", async () => {
+test("canonical feature URL returns JSON with name, description, baseline and support", async () => {
   const store = await seed({
     features: [
       makeFeature("alpha", {
@@ -40,85 +40,88 @@ test("canonical feature URL renders a minimal feature page with escaped fields",
       makeFeature("beta"),
     ],
   });
-  const response = await request("/features/alpha", store);
+  const response = await request("/api/features/alpha", store);
   expect(response.status).toBe(200);
-  expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+  expect(response.headers.get("content-type")).toBe("application/json; charset=utf-8");
   expect(response.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=3600");
   expect(response.headers.get("x-shiptarget-snapshot")).toMatch(/^[0-9a-f]{64}$/);
 
-  const body = await response.text();
-  expect(body).toContain("<h1>Alpha &lt;script&gt;&quot;&amp;</h1>");
-  expect(body).not.toContain("<script>");
-  expect(body).toContain("<p>An alpha feature</p>");
-  expect(body).toContain("Baseline widely available since 2024-01-01");
-  expect(body).toContain('<th scope="row">Chrome</th><td>120</td>');
-  expect(body).toContain('<th scope="row">Safari</th><td>17.4</td>');
-  expect(body).toContain('<th scope="row">Firefox</th><td>Not supported</td>');
-  expect(body).toContain("Fixture data");
-  expect(body).toContain('href="/api/meta"');
+  const payload = (await response.json()) as {
+    id: string;
+    name: string;
+    description: string;
+    baseline: { status: string; highDate: string };
+    support: Array<{ browser: string; label: string; version: string | null }>;
+  };
+  expect(payload.id).toBe("alpha");
+  expect(payload.name).toBe('Alpha <script>"&');
+  expect(payload.description).toBe("An alpha feature");
+  expect(payload.baseline).toEqual({ status: "widely", highDate: "2024-01-01" });
+  expect(payload.support).toEqual([
+    { browser: "chrome", label: "Chrome", version: "120" },
+    { browser: "chrome_android", label: "Chrome Android", version: null },
+    { browser: "edge", label: "Edge", version: null },
+    { browser: "firefox", label: "Firefox", version: null },
+    { browser: "firefox_android", label: "Firefox Android", version: null },
+    { browser: "safari", label: "Safari", version: "17.4" },
+    { browser: "safari_ios", label: "Safari iOS", version: null },
+  ]);
 });
 
-test("moved aliases permanently redirect to the canonical feature", async () => {
+test("alias IDs redirect to the canonical /api/features path and keep the query", async () => {
   const store = await seed({
     aliases: {
       old: { kind: "moved", targets: ["alpha"] },
       older: { kind: "moved", targets: ["old"] },
     },
   });
-
-  const moved = await request("/features/old?utm_source=feed", store);
+  const moved = await request("/api/features/old?utm_source=feed", store);
   expect(moved.status).toBe(301);
-  expect(moved.headers.get("location")).toBe("/features/alpha?utm_source=feed");
-  expect(await moved.text()).toBe("");
+  expect(moved.headers.get("location")).toBe("/api/features/alpha?utm_source=feed");
 
-  const nested = await request("/features/older", store);
+  const nested = await request("/api/features/older", store);
   expect(nested.status).toBe(301);
-  expect(nested.headers.get("location")).toBe("/features/alpha");
+  expect(nested.headers.get("location")).toBe("/api/features/alpha");
 });
 
-test("split aliases disambiguate; splits collapsing to one canonical feature redirect", async () => {
+test("ambiguous IDs return a matches list instead of a feature", async () => {
   const store = await seed({
     aliases: {
-      old: { kind: "moved", targets: ["alpha"] },
       both: { kind: "split", targets: ["alpha", "beta"] },
-      collapsed: { kind: "split", targets: ["old", "alpha"] },
     },
   });
-
-  const split = await request("/features/both", store);
-  expect(split.status).toBe(200);
-  const body = await split.text();
-  expect(body).toContain("Feature split");
-  expect(body).toContain('href="/features/alpha"');
-  expect(body).toContain('href="/features/beta"');
-  expect(body).toContain("<code>both</code>");
-
-  const collapsed = await request("/features/collapsed", store);
-  expect(collapsed.status).toBe(301);
-  expect(collapsed.headers.get("location")).toBe("/features/alpha");
+  const response = await request("/api/features/both", store);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe("application/json; charset=utf-8");
+  const payload = (await response.json()) as { matches: Array<{ id: string; name: string }> };
+  expect(payload.matches).toEqual([
+    { id: "alpha", name: "Alpha" },
+    { id: "beta", name: "Beta" },
+  ]);
 });
 
-test("unknown, malformed and empty feature paths return HTML errors without caching", async () => {
+test("invalid or unknown feature paths return JSON 404", async () => {
   const store = await seed();
   for (const path of [
-    "/features",
-    "/features/",
-    "/features/missing",
-    "/features/alpha/extra",
-    "/features/%E0%A4%A",
+    "/api/features/",
+    "/api/features",
+    "/api/features/missing",
+    "/api/features/alpha/extra",
+    "/api/features/%E0%A4%A",
   ]) {
     const response = await request(path, store);
     expect(response.status, path).toBe(404);
-    expect(response.headers.get("content-type"), path).toBe("text/html; charset=utf-8");
+    expect(response.headers.get("content-type"), path).toBe("application/json; charset=utf-8");
     expect(response.headers.get("cache-control"), path).toBe("no-store");
-    expect(await response.text(), path).toContain("Feature not found");
+    const payload = (await response.json()) as { error: string };
+    expect(payload.error, path).toMatch(/not found/i);
   }
+});
 
-  const missing = await request("/features/missing", store);
-  expect(await missing.text()).toContain("<code>missing</code>");
-
-  const empty = await request("/features/alpha", new MemorySnapshotStore<Snapshot>());
-  expect(empty.status).toBe(503);
-  expect(empty.headers.get("content-type")).toBe("text/html; charset=utf-8");
-  expect(await empty.text()).toContain("No snapshots are published yet");
+test("a store without snapshots returns 503", async () => {
+  const empty = new MemorySnapshotStore<Snapshot>();
+  const response = await request("/api/features/alpha", empty);
+  expect(response.status).toBe(503);
+  const payload = (await response.json()) as { error: string };
+  expect(payload.error).toContain("snapshots");
 });
