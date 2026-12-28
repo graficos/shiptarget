@@ -1,13 +1,13 @@
 HTTP/2 200 
-date: Sun, 27 Dec 2026 17:32:57 GMT
+date: Mon, 28 Dec 2026 08:38:48 GMT
 content-type: application/json; charset=utf-8
-content-length: 1619284
+content-length: 1619980
 access-control-allow-origin: *
 cache-control: public, max-age=3600
 x-shiptarget-snapshot: b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3Avnn3x0R1GVCvvmjxx7SnY25N52Mf34OVknDk3x8fzUyFy5K6mtidkJ%2BEmQOUiAS%2B%2FplQtFaKuQ5yuu7MsxwB4uEzAMte4YPXkiwQiQPjMwcLBgdZDOowsrJ1v3%2BP65TTJKUnj%2F%2F3S95QKg%3D%3D"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=v2%3ATrpbv8uqpZ%2BUzWoGA8z672vodmVFlvV67TGAtFVfO6Jx3nBKAlIe6d79NKH%2B0G4USwMLeyT2EIvSdHmnDhN27vm9TvtvfDdedwRPek%2FwF6PoMyAxq4rsFgOtr1eHlVuewVm9ojardnuCDA%3D%3D"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 server: cloudflare
-cf-ray: a70a1148fdc8cfa5-MAD
+cf-ray: a70f40351cf4cfec-MAD
 alt-svc: h3=":443"; ma=86400
 

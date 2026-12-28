@@ -65,6 +65,7 @@
     }
   ],
   "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group (https://github.com/web-platform-dx/web-features) [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (https://caniuse.com/), Alexis Deveria [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/))] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group (https://github.com/web-platform-dx/baseline-browser-mapping) [Apache-2.0]",
+  "disclaimer": "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.",
   "regions": [
     "AD",
     "AE",

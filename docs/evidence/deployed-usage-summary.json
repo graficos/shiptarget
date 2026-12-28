@@ -2,6 +2,7 @@
   "license": "CC-BY-SA-3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
   "attribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)",
+  "disclaimer": "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.",
   "source": {
     "name": "caniuse-lite",
     "version": "1.0.30001835",
