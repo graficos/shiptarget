@@ -72,10 +72,10 @@ function submit(): void {
   <div class="page waitlist-page">
     <section class="waitlist-hero" aria-labelledby="waitlist-title">
       <div class="container">
-        <h1 id="waitlist-title" tabindex="-1">Hosted ShipTarget for companies</h1>
+        <h1 id="waitlist-title" tabindex="-1">Hosted notifications for your team</h1>
         <p class="waitlist-lede">
-          The self-hosted engine is free and open source. We are building a hosted plan for
-          companies that want ShipTarget to run data updates and deliver feeds for them.
+          The engine and the app are free and open source. Run them yourself today. We are building
+          a hosted plan that delivers your watches where you want them.
         </p>
       </div>
     </section>
@@ -87,8 +87,8 @@ function submit(): void {
           <ul class="waitlist-list">
             <li>Managed snapshot updates and monitoring.</li>
             <li>Saved and private watches with higher limits.</li>
-            <li>Instant and weekly delivery by feed, email or webhook.</li>
-            <li>Custom usage data for your own audience.</li>
+            <li>Delivery on your channels: feed, email or webhook.</li>
+            <li>Usage data from your own audience.</li>
             <li>Support from the team that runs ShipTarget.</li>
           </ul>
         </section>
@@ -96,15 +96,15 @@ function submit(): void {
         <section aria-labelledby="for-title">
           <h2 id="for-title" class="section-heading">Who it is for</h2>
           <p>
-            Hosted ShipTarget is for companies and teams that do not want to run a Worker, R2 bucket
-            and schedule themselves.
+            Hosted ShipTarget is for teams that do not want to run a Worker, R2 bucket and schedule
+            themselves.
           </p>
           <ul class="waitlist-list">
             <li>
               Companies with several sites or product teams that need one shared browser support
               policy and saved watches.
             </li>
-            <li>Teams that want feed delivery by email or webhook in place of polling an API.</li>
+            <li>Teams that want delivery by email or webhook in place of polling a feed.</li>
             <li>Organisations that need private feeds or their own usage data.</li>
           </ul>
         </section>
@@ -130,8 +130,8 @@ function submit(): void {
         <section class="waitlist-form-card" aria-labelledby="waitlist-form-title">
           <h2 id="waitlist-form-title">Join the waitlist</h2>
           <p>
-            Paid hosted feeds are not on sale yet. We will email you when hosted access opens. We
-            use your email only for waitlist and launch messages. You can unsubscribe at any time.
+            We will email you when access opens. We use your email only for waitlist and launch
+            messages. You can unsubscribe at any time.
           </p>
 
           <form

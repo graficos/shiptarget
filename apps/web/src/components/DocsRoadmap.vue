@@ -10,6 +10,13 @@ const items = [
     links: [],
   },
   {
+    title: "CLI and static analysis",
+    status: "Planned",
+    tone: "planned",
+    body: "The same checks in your terminal and CI. Scan a codebase to see which features your own code uses, and get the same verdicts and notifications as the app. One engine serves the GUI, the CLI and the feeds.",
+    links: [],
+  },
+  {
     title: "Date-range diff",
     status: "Planned",
     tone: "planned",
@@ -30,7 +37,7 @@ const items = [
     title: "Legal and attribution page",
     status: "Planned, endpoints live today",
     tone: "partial",
-    body: "A rendered sources and licences page linked from feeds, API responses and this site. Until it ships, read the live snapshot metadata and the adapted usage dataset directly.",
+    body: "A sources and licences page rendered by the Worker and linked from feeds and API responses. Until it ships, read the site's legal and data notes page, or the live snapshot metadata and the adapted usage dataset directly.",
     links: [
       { label: "/api/meta", href: siteLinks.apiMeta },
       { label: "/api/usage", href: siteLinks.apiUsage },
@@ -50,8 +57,9 @@ const items = [
   <section id="roadmap" class="docs-section" aria-labelledby="roadmap-title">
     <h2 id="roadmap-title">Roadmap</h2>
     <p>
-      The homepage and inspector are the first part of the web app. The project backlog lists these
-      Phase 2 items for the Nuxt web app. The links below show what exists today.
+      The homepage and the app are the first part of the web app. The app holds the inspector and
+      fallbacks tools today. More tools are planned, next to a CLI and static analysis. The links
+      below show what exists today.
     </p>
     <ul class="docs-roadmap">
       <li v-for="item in items" :key="item.title">

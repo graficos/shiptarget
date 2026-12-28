@@ -59,9 +59,9 @@ const rows = computed(() =>
   <section id="blockers" class="docs-section" aria-labelledby="blockers-title">
     <h2 id="blockers-title">Blockers and unblockers</h2>
     <p>
-      A target can contain a browser version that does not support a feature. ShipTarget calls that
-      version a blocking browser. Each blocker shows its share of the selected audience and the
-      first version that adds support.
+      A target can include a browser that does not support the feature yet. ShipTarget calls that
+      browser a blocker. Each blocker shows its share of the audience and the first version that
+      adds support.
     </p>
     <p>
       Browsers without compatibility data count as blockers. ShipTarget fails closed and does not

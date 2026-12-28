@@ -9,7 +9,7 @@ const route = useRoute();
 
 const links = [
   { label: "Home", to: "/" },
-  { label: "Inspector", to: "/app" },
+  { label: "App", to: "/app" },
   { label: "Docs", to: "/docs" },
 ];
 

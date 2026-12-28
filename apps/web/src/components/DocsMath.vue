@@ -57,9 +57,7 @@ const targetGroups = groupTargets(widely.targets).map(groupSummary);
         <p class="docs-value">{{ formatPct(example.nativeCoveragePct, 2) }}</p>
         <p>
           The share of people in the same region and device whose current browser supports the
-          feature. For {{ popover.name }}, that share is
-          {{ formatPct(example.nativeCoveragePct, 2) }}. A browser can support the feature and still
-          sit outside your target.
+          feature. A browser can support the feature and still sit outside your target.
         </p>
       </div>
     </div>
@@ -123,10 +121,11 @@ const targetGroups = groupTargets(widely.targets).map(groupSummary);
 
     <h3>Audience data</h3>
     <p>
-      Each region and device pair is a usage slice. <code>all</code> slices come from caniuse-lite
-      and credit Statcounter Global Stats. <code>mobile</code> and <code>desktop</code> slices come
-      from RUM Archive sampled traffic on Cloudflare BEACON. Do not add device slices to
-      <code>all</code>. The numbers are estimates and do not measure your own visitors.
+      Each region and device pair is one usage slice, and that slice is your audience.
+      <code>all</code> slices come from caniuse-lite and credit Statcounter Global Stats.
+      <code>mobile</code> and <code>desktop</code> slices come from RUM Archive sampled traffic on
+      Cloudflare BEACON. Do not add device slices to <code>all</code>. The numbers are estimates and
+      do not measure your own visitors.
     </p>
   </section>
 </template>
