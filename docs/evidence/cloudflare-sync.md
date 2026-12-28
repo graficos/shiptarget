@@ -3,7 +3,7 @@
 The snapshot sync moved from a GitHub Actions schedule to a Cloudflare Cron Trigger + Container Worker in `apps/sync` (`shiptarget-sync`). The Worker was deployed to the `Gnet` account on 2026-12-28:
 
 - Worker URL: `https://shiptarget-sync.graficos-net.workers.dev`
-- Cron schedule: `17 3 * * *` (03:17 UTC daily)
+- Cron schedule at this capture: `17 3 * * *` (03:17 UTC daily). **Later 2026-12-28:** moved to `17 13 * * *` (13:17 UTC) for RUM Archive publication timing and hybrid ingestion; see [hybrid-usage.md](hybrid-usage.md).
 - Deployed code version at capture: `fb99333f-dde0-42df-a03c-88f9eef1b7ec` (deployed by Workers Builds from commit `c055d5a`, Build ID `df25b273-6e82-49a9-bf23-d80bc182b5ba`). Earlier manual code version `571872f2-d399-4be3-95fc-81e901be5d1b` includes tail-preserving output.
 - Container: managed `cloudflare/debian-trixie` image, `basic` instance, started for one run and destroyed after it
 - Bindings: `SYNC_CONTAINER` Durable Object, `SNAPSHOTS` R2 bucket, `SYNC_REPO_URL`, `SYNC_BRANCH`

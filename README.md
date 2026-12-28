@@ -26,7 +26,7 @@ Request a weekly feed for three features, and ask for an item when Safari adds s
 curl 'https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&features=subgrid,has,anchor-positioning&browsers=safari&cadence=weekly&format=json'
 ```
 
-The response is a valid JSON Feed 1.1 document. Production has one snapshot today, so `items` is empty. A new item appears when a later snapshot creates a change, such as a feature that becomes ready or a browser that adds support.
+The response is a valid JSON Feed 1.1 document. Production currently has no feature-support transitions between its snapshots, so `items` is empty. A new item appears when a later snapshot creates a change, such as a feature that becomes ready or a browser that adds support.
 
 ## What ShipTarget answers
 
