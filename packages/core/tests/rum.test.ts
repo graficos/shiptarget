@@ -184,6 +184,33 @@ test("maps known RUM user-agent families and leaves unlisted combinations unattr
   ).toEqual({ agent: "ios_saf", version: "18.2" });
   expect(
     mapRumAgent({
+      device: "Mobile",
+      family: "Chrome Mobile",
+      version: "132",
+      os: "iOS",
+      osVersion: "18.2",
+    }),
+  ).toEqual({ agent: "ios_saf", version: "18.2" });
+  expect(
+    mapRumAgent({
+      device: "Mobile",
+      family: "Chrome Mobile Webview",
+      version: "132",
+      os: "Android OS",
+      osVersion: "15",
+    }),
+  ).toEqual({ agent: "android", version: "132" });
+  expect(
+    mapRumAgent({
+      device: "Mobile",
+      family: "Mobile Safari Webview",
+      version: "18.2",
+      os: "iOS",
+      osVersion: "18.2",
+    }),
+  ).toEqual({ agent: "ios_saf", version: "18.2" });
+  expect(
+    mapRumAgent({
       device: "Desktop",
       family: "Safari",
       version: "18.2",

@@ -59,6 +59,20 @@ export const RUM_AGENT_RULES: readonly RumAgentRule[] = [
     versionFrom: "browser",
   },
   {
+    family: "chrome mobile",
+    os: ["ios", "ipados"],
+    devices: ["mobile", "tablet"],
+    agent: "ios_saf",
+    versionFrom: "os",
+  },
+  {
+    family: "chrome mobile webview",
+    os: ["android"],
+    devices: ["mobile", "tablet"],
+    agent: "android",
+    versionFrom: "browser",
+  },
+  {
     family: "chrome",
     os: ["android"],
     devices: ["mobile", "tablet"],
@@ -99,6 +113,13 @@ export const RUM_AGENT_RULES: readonly RumAgentRule[] = [
     devices: ["mobile", "tablet"],
     agent: "ios_saf",
     versionFrom: "browser",
+  },
+  {
+    family: "mobile safari webview",
+    os: ["ios", "ipados"],
+    devices: ["mobile", "tablet"],
+    agent: "ios_saf",
+    versionFrom: "os",
   },
   {
     family: "mobile safari ui/wkwebview",
