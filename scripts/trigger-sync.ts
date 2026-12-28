@@ -92,12 +92,13 @@ async function main(): Promise<void> {
   console.log(
     `sync ${result.trigger}${usageDate ? ` date=${usageDate}` : ""} exit=${result.exitCode} (${result.startedAt} -> ${result.finishedAt})`,
   );
-  const tail = result.stdout.trim().split("\n").slice(-8).join("\n");
+  const stdout = result.stdout.trim();
+  const stderr = result.stderr.trim();
   if (result.exitCode === 0) {
-    console.log(tail);
+    console.log(stdout);
     return;
   }
-  console.error(result.stderr.trim() || tail);
+  console.error([stderr, stdout].filter(Boolean).join("\n"));
   process.exit(result.exitCode);
 }
 
