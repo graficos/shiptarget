@@ -94,7 +94,7 @@ node scripts/fetch-rum-usage.ts --date 2026-12-27
 RUM_USAGE_FILE=data/rum/usage-2026-12-27.json node scripts/sync-data.ts
 ```
 
-Set `RUM_USAGE_DATE` to test a specific date (Cloudflare Worker secret/var or local env). RUM Archive publishes prior-day data during the following day, often around 12:00 UTC, so the daily sync runs at 13:17 UTC. The compiled snapshot records the actual RUM date in `rum-archive` source version and stats; `/api/usage` and `/api/meta` report it. If the query returns no rows, fetch fails and sync stops rather than publishing a snapshot without device slices.
+For a manual test date, run `RUM_USAGE_DATE=YYYY-MM-DD pnpm sync:trigger`; the helper sends it as `POST /run?date=YYYY-MM-DD` and the Container passes it to the fetch script. RUM Archive publishes prior-day data during the following day, often around 12:00 UTC, so the daily sync runs at 13:17 UTC. The compiled snapshot records the actual RUM date in `rum-archive` source version and stats; `/api/usage` and `/api/meta` report it. If the query returns no rows, fetch fails and sync stops rather than publishing a snapshot without device slices.
 
 ### Manual runs and rotating `SYNC_TRIGGER_TOKEN`
 

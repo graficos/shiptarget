@@ -47,16 +47,16 @@ Some browsers in standard Browserslist queries have no compatibility data. Opera
 
 ### Request parameters
 
-| Parameter     | What it does                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`           | Browserslist query for the target. Default: `baseline widely available`.                                                                 |
-| `minCoverage` | Optional number from 0 to 100. The feature must reach this native coverage in the selected region and device.                            |
-| `region`      | `global` or a caniuse region code such as `US`, `ES` or `alt-eu`. Default: `global`.                                                     |
-| `device`      | Only `all` is available today. Other values return a 400 error until a licensed device data source exists.                               |
-| `features`    | Optional comma-separated watchlist. Moved and split feature IDs resolve through the alias table.                                         |
-| `browsers`    | Optional unblocker watchlist. Accepted values: `chrome`, `chrome_android`, `edge`, `firefox`, `firefox_android`, `safari`, `safari_ios`. |
-| `cadence`     | `instant` compares the latest snapshot with the one before it. `weekly` covers the trailing 7 days. Default: `instant`.                  |
-| `format`      | `rss`, `atom` or `json`. JSON uses JSON Feed 1.1. Default: `rss`.                                                                        |
+| Parameter     | What it does                                                                                                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`           | Browserslist query for the target. Default: `baseline widely available`.                                                                                                                           |
+| `minCoverage` | Optional number from 0 to 100. The feature must reach this native coverage in the selected region and device.                                                                                      |
+| `region`      | `global` or a caniuse region code such as `US`, `ES` or `alt-eu`. Default: `global`.                                                                                                               |
+| `device`      | `all` is available for every region. `mobile`, `desktop` and `tablet` come from RUM Archive for `global` and the top 50 RUM countries; other regions return a 400 error listing available devices. |
+| `features`    | Optional comma-separated watchlist. Moved and split feature IDs resolve through the alias table.                                                                                                   |
+| `browsers`    | Optional unblocker watchlist. Accepted values: `chrome`, `chrome_android`, `edge`, `firefox`, `firefox_android`, `safari`, `safari_ios`.                                                           |
+| `cadence`     | `instant` compares the latest snapshot with the one before it. `weekly` covers the trailing 7 days. Default: `instant`.                                                                            |
+| `format`      | `rss`, `atom` or `json`. JSON uses JSON Feed 1.1. Default: `rss`.                                                                                                                                  |
 
 Invalid values and unknown parameters return HTTP 400 with a JSON body that names each bad field:
 
@@ -80,25 +80,25 @@ Feeds use the correct content type for each format. They send a strong `ETag`, a
 
 ### Other endpoints
 
-| Endpoint          | Purpose                                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health` | Liveness check.                                                                                                                                                |
-| `GET /api/meta`   | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                 |
-| `GET /api/usage`  | The adapted usage dataset, published under CC-BY-SA 3.0 with attribution to Statcounter Global Stats and caniuse.com, source metadata and the data disclaimer. |
-| `GET /api/feed`   | RSS, Atom or JSON feed for one watch.                                                                                                                          |
+| Endpoint          | Purpose                                                                                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/health` | Liveness check.                                                                                                                                                                                                                |
+| `GET /api/meta`   | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                                                                                 |
+| `GET /api/usage`  | The adapted usage dataset, published under CC-BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON, source metadata, license notes and the data disclaimer. |
+| `GET /api/feed`   | RSS, Atom or JSON feed for one watch.                                                                                                                                                                                          |
 
 Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use. `/api/meta` and `/api/usage` also return the data disclaimer shown below.
 
 ## How it works
 
-1. The `shiptarget-sync` Worker runs on a Cloudflare Cron Trigger at 03:17 UTC. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main` and runs `node scripts/sync-data.ts`. The script reads pinned versions of four npm data packages and writes one compact snapshot file.
+1. The `shiptarget-sync` Worker runs on a Cloudflare Cron Trigger at 13:17 UTC. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main`, fetches one complete UTC day of RUM Archive (Cloudflare BEACON) usage from BigQuery when GCP credentials are configured, then runs `node scripts/sync-data.ts`. The script reads pinned versions of four npm data packages plus the RUM usage file and writes one compact snapshot file. Without GCP credentials it compiles a caniuse-only snapshot.
 2. The container uploads the snapshot to Cloudflare R2 through a Worker R2 binding gateway, under a key built from its publish time and content hash. It writes a small marker object with the content hash so later runs can skip unchanged data. The container never receives R2 credentials.
 3. The feed Worker reads the newest snapshot from R2. For a feed request, it loads only the snapshots in the requested window.
 4. The Worker compares readiness across those snapshots and renders the result as RSS, Atom or JSON Feed 1.1.
 
 The snapshot compiler never runs in the Worker. The Worker imports only the edge-safe part of the core package. Its bundle is about 64 KiB gzipped, and the build fails if compiler code enters the bundle.
 
-The current snapshot has 1,244 features, 12 aliases for moved or split upstream features, 240 regions and 48,985 usage cells. The global usage total is 97.54%, so 2.46% of users are unattributed and never count as supported.
+The current snapshot has 1,244 features, 12 aliases for moved or split upstream features, 240 regions, 100,267 usage cells and 153 RUM device slices (RUM Archive date 2026-12-26: `mobile`, `desktop` and `tablet` for `global` and the top 50 RUM countries). The global `all` usage total is 97.54%, so 2.46% of users are unattributed and never count as supported.
 
 Part of the Worker returns edge-cached responses keyed by the canonical query and the latest snapshot hash. A new snapshot gets a new cache key, so you do not need to purge the cache after a data update.
 
@@ -108,7 +108,7 @@ Part of the Worker returns edge-cached responses keyed by the canonical query an
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/core` (`@graficos/shiptarget-core`)                        | Edge-safe engine: Browserslist resolution, coverage and readiness checks, alias lookup, feed transitions. The Node-only `/compile` export builds snapshots.                                                   |
 | `apps/worker`                                                        | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage` and `/api/health`.                                                                                                                              |
-| `apps/sync` (`shiptarget-sync`)                                      | Cloudflare Cron Trigger + Container Worker that compiles snapshots and uploads them to R2 through a binding gateway. Runs daily at 03:17 UTC.                                                                 |
+| `apps/sync` (`shiptarget-sync`)                                      | Cloudflare Cron Trigger + Container Worker that compiles snapshots and uploads them to R2 through a binding gateway. Runs daily at 13:17 UTC.                                                                 |
 | [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald) | Separate npm package from the [`graficos/herald`](https://github.com/graficos/herald) repo. It provides the snapshot envelope, store contract, feed model, RSS/Atom/JSON Feed 1.1 renderers and ETag helpers. |
 
 The core package is not on npm yet. The Worker uses it as a workspace package.
@@ -117,18 +117,19 @@ The core package is not on npm yet. The Worker uses it as a workspace package.
 
 The code is Apache-2.0. Data keeps its own license and attribution. Every snapshot records the source name, version, URL, license and attribution in its metadata.
 
-| Data                       | What it provides                                                               | License                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `web-features`             | Feature catalog, Baseline status, support versions and moved or split aliases. | Apache-2.0                                                                   |
-| `@mdn/browser-compat-data` | Browser release dates, engines and compatibility keys.                         | CC0-1.0                                                                      |
-| `caniuse-lite`             | Feature crosswalk and browser usage shares.                                    | CC-BY-4.0 for the compilation. Usage shares credit Statcounter Global Stats. |
-| `baseline-browser-mapping` | Engine versions for downstream browsers.                                       | Apache-2.0                                                                   |
+| Data                            | What it provides                                                                         | License                                                                                                                    |
+| ------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `web-features`                  | Feature catalog, Baseline status, support versions and moved or split aliases.           | Apache-2.0                                                                                                                 |
+| `@mdn/browser-compat-data`      | Browser release dates, engines and compatibility keys.                                   | CC0-1.0                                                                                                                    |
+| `caniuse-lite`                  | Feature crosswalk and `all` browser usage shares.                                        | CC-BY-4.0 for the compilation. Usage shares credit Statcounter Global Stats (CC-BY-SA-3.0); combined dataset CC-BY-SA-4.0. |
+| RUM Archive (Cloudflare BEACON) | `mobile`, `desktop` and `tablet` usage slices for `global` and the top 50 RUM countries. | CC-BY-SA-4.0                                                                                                               |
+| `baseline-browser-mapping`      | Engine versions for downstream browsers.                                                 | Apache-2.0                                                                                                                 |
 
-The usage shares in `caniuse-lite` come from Statcounter Global Stats, which publishes its data under CC BY-SA 3.0. ShipTarget takes the conservative route and treats the adapted usage dataset as CC BY-SA 3.0. `/api/usage` publishes that dataset with the source, changes and attribution. This is an engineering record, not legal advice. Confirm the license position before you charge for feeds that use this data.
+The `all` usage slices come from `caniuse-lite`, which credits Statcounter Global Stats under CC BY-SA 3.0. The `mobile`, `desktop` and `tablet` slices come from RUM Archive (Cloudflare BEACON) under CC BY-SA 4.0. ShipTarget publishes the combined adapted usage dataset at `/api/usage` under CC BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON; the CC BY-SA 3.0 and CC BY-SA 4.0 source terms each apply to their portions. No slice mixes sources, and slices from different sources are not added together. This is an engineering record, not legal advice. Confirm the license position before you charge for feeds that use this data.
 
-**Data disclaimer.** Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at `/api/usage`; source versions and licences are listed at `/api/meta`. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.
+**Data disclaimer.** Browser share and version data are estimates, not measurements of your own visitors. Usage data combines caniuse-lite (caniuse.com, CC-BY-4.0; Statcounter Global Stats, CC-BY-SA-3.0) and RUM Archive (CC-BY-SA-4.0, data from Cloudflare RUM / Cloudflare BEACON) and is published as an adapted dataset under CC-BY-SA-4.0 at `/api/usage`, which lists the sources, changes and attribution. Device slices come from RUM Archive's sampled traffic and are not a global census. `all` slices come from caniuse-lite with a different sample; do not add them to device slices. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.
 
-The full review is in [docs/research/data-license-review.md](docs/research/data-license-review.md). It covers the checked sources, how each obligation is met, the packages bundled in the Worker and the open questions for counsel. The plan to add RUM Archive device slices is in [docs/research/hybrid-usage-plan.md](docs/research/hybrid-usage-plan.md). Required copyright and license notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The build checks that every package bundled into the Worker has a notice entry.
+The full review is in [docs/research/data-license-review.md](docs/research/data-license-review.md). It covers the checked sources, how each obligation is met, the packages bundled in the Worker and the open questions for counsel. The RUM Archive hybrid design and implementation notes are in [docs/research/hybrid-usage-plan.md](docs/research/hybrid-usage-plan.md). Required copyright and license notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The build checks that every package bundled into the Worker has a notice entry.
 
 Read [docs/research/data-sources.md](docs/research/data-sources.md) for the original curl checks and source details.
 
@@ -136,7 +137,7 @@ Read [docs/research/data-sources.md](docs/research/data-sources.md) for the orig
 
 Data packages are pinned for reproducible snapshots. GitHub's built-in Dependabot checks daily and groups `web-features`, `@mdn/browser-compat-data`, `caniuse-lite`, `browserslist` and `baseline-browser-mapping` into one pull request. CI runs the tests and the real snapshot compile on that pull request.
 
-The `shiptarget-sync` Worker runs every day at 03:17 UTC from a Cloudflare Cron Trigger. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main`, runs `node scripts/sync-data.ts` and compares the content hash with the R2 marker. If the hash matches, it skips the upload. If the hash differs, it uploads a new snapshot and marker. The feed Worker picks up the newest snapshot without a redeploy. The container writes to R2 through a `WorkerEntrypoint` gateway binding; it never receives R2 credentials. A run on the `basic` instance (1/4 vCPU, 1 GiB memory) takes about 30 seconds and fits inside the included Workers Paid container usage.
+The `shiptarget-sync` Worker runs every day at 13:17 UTC from a Cloudflare Cron Trigger. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main`, fetches the previous UTC day of RUM Archive usage when `GCP_SERVICE_ACCOUNT_JSON` and `GCP_PROJECT_ID` secrets are configured, runs `node scripts/sync-data.ts` and compares the content hash with the R2 marker. If the hash matches, it skips the upload. If the hash differs, it uploads a new snapshot and marker. The feed Worker picks up the newest snapshot without a redeploy. The container writes to R2 through a `WorkerEntrypoint` gateway binding; it never receives R2 credentials. A run on the `basic` instance (1/4 vCPU, 1 GiB memory) takes about one to two minutes with RUM fetch and compile and fits inside the included Workers Paid container usage. The 13:17 UTC schedule leaves time for RUM Archive to publish the previous day's data. See [docs/self-hosting.md](docs/self-hosting.md#hybrid-rum-archive-usage-optional) for the optional BigQuery Sandbox setup.
 
 The GitHub `Sync data` workflow is now a manual fallback (`workflow_dispatch`) only. It still needs the `CLOUDFLARE_API_TOKEN` (R2 edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets. GitHub Actions does not deploy either Worker.
 
@@ -213,7 +214,6 @@ The foundation covers the engine, the Worker and the data pipeline. These parts 
 - Source scanning and an Oxlint plugin.
 - Open polyfill catalog and the `ship-with-fallback` verdict.
 - Hosted accounts, billing, private feeds, webhooks and custom usage data.
-- Device-level usage data. Only `device=all` exists today; the RUM Archive hybrid in [docs/research/hybrid-usage-plan.md](docs/research/hybrid-usage-plan.md) is planned but not built.
 
 ## License
 

@@ -1,6 +1,6 @@
 # Hybrid usage data plan: caniuse-lite + RUM Archive
 
-Date: 2026-12-27. Status: implemented in code 2026-12-28; live BigQuery fetch/publish verification pending (tracked in `docs/evidence/hybrid-usage.md`).
+Date: 2026-12-27. Status: implemented and live 2026-12-28 (first RUM data date 2026-12-26; evidence in `docs/evidence/hybrid-usage.md`).
 
 Related: [data-license-review.md](data-license-review.md) (licences and open counsel questions),
 [data-sources.md](data-sources.md) (Phase 0 source checks), [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
@@ -290,3 +290,10 @@ Phase C, before paid feeds:
 - **Cron moved to 13:17 UTC (`17 13 * * *`).** RUM Archive publishes prior-day data during the following day, often around 12:00 UTC; the old 03:17 UTC run would query an empty `DATE` partition and fail (the plan requires failing when configured RUM has no rows). 13:17 UTC leaves buffer after publication.
 - **Worker:** `/api/usage` adds `licenseNotes`, `sources` (all usage sources) and switches to CC-BY-SA-4.0 + combined attribution + hybrid disclaimer when the snapshot has a `rum-archive` source; old snapshots fall back to caniuse-only metadata and disclaimer. `/api/meta` returns the matching disclaimer; feeds already include all sources in attribution. README/copy switch to the hybrid disclaimer when the hybrid snapshot is live.
 - **GCP setup** for self-hosters is documented in `docs/self-hosting.md` (BigQuery Sandbox project, BigQuery API, service account with `roles/bigquery.jobUser`, JSON key as Worker secret, never in repo/vault).
+
+### Live verification (2026-12-28)
+
+- First real fetch of RUM Archive Cloudflare BEACON for 2026-12-26: 617,978 aggregated rows, 4,028,140,687 beacons; Mobile 70.31%, Desktop 27.87%, Tablet 1.82%. Repeat fetch hit BigQuery cache (`bytesProcessed=0`, `bytesBilled=0`); `maximumBytesBilled` guard 20 GiB.
+- Actual Cloudflare BEACON family names required three mapping rules beyond the initial table: `Chrome Mobile` on iOS/iPadOS -> `ios_saf` using `OSVERSION`; `Chrome Mobile Webview` on Android -> `android`; `Mobile Safari Webview` on iOS/iPadOS -> `ios_saf` using `OSVERSION`. Global unmapped share dropped from 25.5% to 11.09%; remaining unattributed is `(empty)` 8.64%, Chrome Derivative 0.91%, UCBrowser Mobile 0.63%, Instagram 0.33%, Facebook 0.29%.
+- Live hybrid snapshot `52205fb0…` (2026-12-28T09:44:28.423Z): 2,941,580 bytes, 100,267 usage cells, 153 device slices (global + 50 countries), 50 RUM countries, RUM date 2026-12-26. `/api/meta` devices `all`/`mobile`/`desktop`/`tablet`; `/api/usage` CC-BY-SA-4.0 with `sources`, `licenseNotes`, combined attribution and hybrid disclaimer; device feed HTTP 200; `alt-eu` remains `all` only.
+- RUM Archive prior-day data for 2026-12-27 was not yet available at 09:29 UTC; the fetch guard failed cleanly without uploading. The next 13:17 UTC Cron run publishes the next day's hybrid snapshot.

@@ -20,8 +20,8 @@ Semantics:
 - Feature IDs keep the upstream web-features ID; `moved`/`split` entries are stored as aliases and resolved in watchlists.
 - Feed events are anchored to the first snapshot where the transition is true. IDs contain the feature, criteria hash and snapshot hash, so instant and weekly feeds agree on existing events.
 
-Data licences and attribution are carried on snapshots; see the repository's `docs/research/data-sources.md`.
+Data licences and attribution are carried on snapshots; see the repository's `docs/research/data-sources.md`, `docs/research/hybrid-usage-plan.md` and `THIRD_PARTY_NOTICES.md`.
 
-ShipTarget is an independent project and is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse or Statcounter. Baseline and the Baseline logos are trademarks of Google.
+ShipTarget is an independent project and is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are trademarks of Google.
 
 Apache-2.0.

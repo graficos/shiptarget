@@ -1,6 +1,6 @@
 # Questions for counsel: data licensing before paid feeds
 
-Status: open. Date: 2026-12-27.
+Status: open. Date: 2026-12-27 (hybrid implementation update 2026-12-28).
 
 This is a briefing for legal counsel. It is not legal advice. The engineering record is in [data-license-review.md](data-license-review.md) and the notices are in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
@@ -15,24 +15,28 @@ Current data sources:
 - web-features 3.51.0: Apache-2.0.
 - MDN browser-compat-data 8.1.14: CC0-1.0.
 - caniuse-lite 1.0.30001835: CC-BY-4.0. Its usage values are the subject of this brief.
+- RUM Archive (Cloudflare BEACON): CC-BY-SA-4.0, used for `mobile`/`desktop`/`tablet` slices from 2026-12-28 (first data date 2026-12-26).
 - baseline-browser-mapping 2.11.46: Apache-2.0.
 
-**Update 2026-12-27 — planned hybrid.** The founder chose to keep caniuse-lite usage for `all` slices
-and add RUM Archive usage (Cloudflare BEACON, CC-BY-SA-4.0) for `mobile`, `desktop` and `tablet`
-slices, published together under CC-BY-SA-4.0 with all attributions. See
-[hybrid-usage-plan.md](hybrid-usage-plan.md). CC's compatible-licenses page allows BY-SA 3.0
-adaptations under a later BY-SA version (4.0), and both source licences apply to their portions. The
-device slices would not use caniuse's extrapolated mobile figures; `all` keeps them. The Statcounter
-EU/UK database-right question (Question 3) still applies to the caniuse-derived `all` slices; it does
-not apply to the RUM-only device slices. Please review the hybrid attribution, share-alike and
-disclaimer plan.
+**Update 2026-12-27 — planned hybrid; implemented and live 2026-12-28.** The founder chose to keep
+caniuse-lite usage for `all` slices and add RUM Archive usage (Cloudflare BEACON, CC-BY-SA-4.0) for
+`mobile`, `desktop` and `tablet` slices, published together under CC-BY-SA-4.0 with all
+attributions. See [hybrid-usage-plan.md](hybrid-usage-plan.md) and `docs/evidence/hybrid-usage.md`.
+CC's compatible-licenses page allows BY-SA 3.0 adaptations under a later BY-SA version (4.0), and
+both source licences apply to their portions. The device slices do not use caniuse's extrapolated
+mobile figures; `all` keeps them. The Statcounter EU/UK database-right question (Question 3) still
+applies to the caniuse-derived `all` slices; it does not apply to the RUM-only device slices. The
+live `/api/usage` publishes the combined adapted dataset under CC-BY-SA-4.0 with attribution to
+Statcounter Global Stats, caniuse.com, RUM Archive (link back) and Cloudflare RUM / Cloudflare
+BEACON, both source-licence notes, change notes and the hybrid disclaimer. Please review the hybrid
+attribution, share-alike and disclaimer plan.
 
 caniuse's usage table says: "Browser usage table, based on data from StatCounter GlobalStats" and "Information for mobile versions is extrapolated from other sources." caniuse publishes its repository data under CC-BY-4.0 with attribution to caniuse.com. Statcounter's FAQ says its Global Stats work is licensed under Creative Commons Attribution-ShareAlike 3.0 Unported and asks users to credit Statcounter with a link. ShipTarget does not download Statcounter data directly. It receives usage shares through caniuse-lite.
 
 What ShipTarget does today:
 
-- Treats the adapted usage dataset conservatively as CC-BY-SA-3.0 and publishes it without authentication at `https://shiptarget.graficos.net/api/usage`.
-- Includes the license name and URL, attribution to Statcounter Global Stats and caniuse.com with links, source package and version, a list of changes, and the snapshot hash in that response.
+- Publishes the combined adapted usage dataset under CC-BY-SA-4.0 (with CC-BY-SA-3.0 terms on the caniuse-derived `all` portion and CC-BY-SA-4.0 terms on the RUM Archive device slices and combined dataset) without authentication at `https://shiptarget.graficos.net/api/usage`.
+- Includes the license name and URL, combined attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON with links, all usage sources with versions, `licenseNotes`, change notes, data disclaimer and the snapshot hash in that response.
 - Includes attribution and license details in `/api/meta` and in feed metadata for RSS, Atom and JSON feed requests.
 - Keeps usage data separate from Apache-2.0 code and CC0 data. Customer-uploaded usage data, when added later, would stay tenant-scoped and would not merge into the public adapted dataset.
 - Ships `THIRD_PARTY_NOTICES.md` in the public repository. The deployed Worker bundles several third-party npm packages, including caniuse-lite and Browserslist.

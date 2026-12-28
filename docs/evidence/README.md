@@ -1,6 +1,6 @@
-# Evidence captures — 2026-12-27
+# Evidence captures — 2026-12-27 (refreshed 2026-12-28)
 
-All captures were taken on 2026-12-27 against the code in this repo. Code in the repository is Apache-2.0. Data values in these captures, including coverage percentages, remain under the source data licenses listed in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
+The local demo captures were taken on 2026-12-27 against the code in this repo. The deployed Worker captures were refreshed on 2026-12-28 against the first hybrid snapshot. Code in the repository is Apache-2.0. Data values in these captures, including coverage percentages, remain under the source data licenses listed in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
 ## Local Worker with demo history (`http://127.0.0.1:8787`)
 
@@ -19,14 +19,14 @@ To re-check an ETag: `ETAG` in `feed-instant.headers.txt` equals `"sha256-" + fi
 
 ## Deployed Worker (`https://shiptarget.graficos.net`)
 
-Deployed to the Cloudflare account `Gnet` with the `shiptarget-snapshots` R2 bucket. Only the real snapshot is in remote R2, so the change feed correctly has zero items until a second distinct snapshot exists. Captures:
+Deployed to the Cloudflare account `Gnet` with the `shiptarget-snapshots` R2 bucket. Captures reflect the first hybrid snapshot `52205fb0…` (RUM date `2026-12-26`):
 
-- `deployed-health.json`, `deployed-meta.json`
-- `deployed-usage.headers.txt`, `deployed-usage-summary.json` — `/api/usage` returns 200, CC-BY-SA-3.0 licence, attribution, data disclaimer, source package/modifications, snapshot and 240 regions. The full 1.5 MB response is not committed; the summary is extracted from it.
-
-**2026-12-28 update (commit `3fc4b84`, Worker version `5d5c064e-d2c9-4ded-946b-49e7ad2753bb`):** `/api/meta` and `/api/usage` now return the same data disclaimer as README in a `disclaimer` field. The snapshot is unchanged (`b1c80084…`); `deployed-meta.json`, `deployed-usage-summary.json` and `deployed-usage.headers.txt` were refreshed from the live Worker.
-- `deployed-feed.headers.txt`, `deployed-feed.json` — 200, `application/feed+json; charset=utf-8`, ETag, snapshot header, 0 items, full licence attribution.
+- `deployed-health.json`, `deployed-meta.json` — hybrid snapshot `52205fb0…` (RUM date `2026-12-26`), devices `all`/`mobile`/`desktop`/`tablet`, sources including `rum-archive`, hybrid disclaimer, stats (`usageCells=100267`, `deviceSliceCount=153`, `rumCountryCount=50`, `rumUnmappedSharePct=11.09`).
+- `deployed-usage.headers.txt`, `deployed-usage-summary.json` — `/api/usage` returns 200, CC-BY-SA-4.0 licence, combined attribution, `licenseNotes`, `sources` (`caniuse-lite`, `rum-archive`), hybrid data disclaimer, snapshot and 240 regions. The full ~3.2 MB response is not committed; the summary is extracted from it.
+- `deployed-feed.headers.txt`, `deployed-feed.json` — 200, `application/feed+json; charset=utf-8`, ETag, snapshot header, 0 items, full licence attribution including caniuse, Statcounter, RUM Archive and Cloudflare.
 - `deployed-feed-304.headers.txt` — 304 for the matching ETag.
+
+The full hybrid ingestion evidence (BigQuery fetch, timing guard, UA mapping diagnostics, live statistics) is in [hybrid-usage.md](hybrid-usage.md).
 
 Note: Cloudflare rewrote the browser `max-age` on the deployed response (`max-age=14400, s-maxage=300`); the Worker's origin value (`max-age=60, s-maxage=300`) is visible in the local captures.
 
@@ -38,4 +38,4 @@ After the license metadata update (commit `3989254`), Workers Builds deployed ve
 
 ## Cloudflare scheduled sync (`shiptarget-sync`)
 
-On 2026-12-28 the daily sync moved to a Cloudflare Cron Trigger + Container Worker in `apps/sync`. Deploy, manual run and R2 gateway upload evidence is in [cloudflare-sync.md](cloudflare-sync.md). The GitHub Actions `Sync data` workflow is now a manual fallback.
+On 2026-12-28 the daily sync moved to a Cloudflare Cron Trigger + Container Worker in `apps/sync`. Deploy, manual run and R2 gateway upload evidence is in [cloudflare-sync.md](cloudflare-sync.md); hybrid RUM fetch evidence is in [hybrid-usage.md](hybrid-usage.md). Cron moved to 13:17 UTC (`17 13 * * *`) for RUM Archive publication timing. The GitHub Actions `Sync data` workflow is now a manual fallback.

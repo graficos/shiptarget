@@ -145,6 +145,12 @@ replacing caniuse usage. The implementation plan is in [hybrid-usage-plan.md](hy
   on the `DATE` partition over six columns should be well inside that. No new npm dependency is
   planned (BigQuery REST with a service-account JWT from `node:crypto`, or a console export).
 
+### Implementation status (2026-12-28)
+
+The hybrid is implemented and live. First hybrid snapshot `52205fb0…` (2026-12-28T09:44:28.423Z) uses RUM Archive Cloudflare BEACON data for 2026-12-26 for `mobile`/`desktop`/`tablet` slices in `global` + top 50 RUM countries (153 device slices, 2,941,580 bytes) while `all` remains caniuse-lite. `/api/usage` publishes the combined adapted dataset under CC-BY-SA-4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive (link back) and Cloudflare RUM / Cloudflare BEACON, both source-licence notes and the hybrid disclaimer; `/api/meta`, README and feeds carry the matching notices/attribution. `THIRD_PARTY_NOTICES.md` has the RUM Archive row. Evidence: `docs/evidence/hybrid-usage.md`.
+
+The residual risks are unchanged: the Statcounter EU/UK database-right question applies only to the caniuse-derived `all` slices, and caniuse's extrapolated mobile estimates remain in `all` under the accepted reliance on caniuse CC-BY-4.0. RUM-only device slices use real mobile UA versions and avoid both questions. Counsel review of this implementation, the final notices/disclaimer and CC-BY-SA-4.0 share-alike plan is still required before charging for paid feeds.
+
 ## Baseline name and logos: commercial use
 
 ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C or the WebDX Community Group.

@@ -430,17 +430,9 @@ test("hybrid snapshots expose combined usage metadata, hybrid disclaimer and dev
   expect(feed._herald.legal.attribution).toContain("caniuse.com");
   expect(feed._herald.legal.attribution).toContain("RUM Archive");
   expect(feed._herald.legal.attribution).toContain("Cloudflare RUM / Cloudflare BEACON");
-});
 
-test("README and both API endpoints publish the same data disclaimer", async () => {
-  const { store } = await seedHistory();
-  const meta = await readJson<MetaBody>(await request("/api/meta", undefined, store));
-  const usage = await readJson<{ disclaimer: string }>(
-    await request("/api/usage", undefined, store),
-  );
   const readme = readFileSync(resolve(import.meta.dirname, "../../../README.md"), "utf8");
-  expect(usage.disclaimer).toBe(meta.disclaimer);
-  expect(readme.replaceAll("`", "")).toContain(meta.disclaimer);
+  expect(readme.replaceAll("`", "")).toContain(usage.disclaimer);
 });
 
 test("edge cache uses the canonical key and is bypassed safely on failures", async () => {

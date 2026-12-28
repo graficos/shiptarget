@@ -1,17 +1,21 @@
 {
   "service": "shiptarget",
   "snapshot": {
-    "key": "snapshots/v1/20261227-173211989Z-b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332.json",
-    "contentHash": "b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332",
-    "publishedAt": "2026-12-27T17:32:11.989Z",
+    "key": "snapshots/v1/20261228-094428423Z-52205fb051ad1673970599b30eb96deb7df63402d2f66acb6ee2651c2e1d1175.json",
+    "contentHash": "52205fb051ad1673970599b30eb96deb7df63402d2f66acb6ee2651c2e1d1175",
+    "publishedAt": "2026-12-28T09:44:28.423Z",
     "schemaVersion": 1
   },
   "stats": {
     "featureCount": 1244,
     "aliasCount": 12,
     "regionCount": 240,
-    "usageCells": 48985,
-    "usageTotalGlobalPct": 97.54
+    "usageCells": 100267,
+    "usageTotalGlobalPct": 97.54,
+    "rumDate": "2026-12-26",
+    "rumCountryCount": 50,
+    "rumUnmappedSharePct": 11.09,
+    "deviceSliceCount": 153
   },
   "resolver": {
     "browserslist": "4.30.0",
@@ -48,10 +52,24 @@
       "license": "CC-BY-4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "caniuse.com (https://caniuse.com/), Alexis Deveria",
-      "notes": "Usage shares are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. The adapted usage dataset is published at /api/usage under CC-BY-SA-3.0.",
-      "usageLicense": "CC-BY-SA-3.0",
-      "usageLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "usageAttribution": "Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/)"
+      "notes": "Usage shares for all slices are derived from Statcounter Global Stats via caniuse and adapted for ShipTarget: version keys normalized, null and zero shares removed, region files unpacked into compact maps, shares rounded to 5 decimal places, agent names kept as published. RUM Archive device slices are merged separately in regions[global+top].devices.mobile/desktop/tablet; no slice mixes sources. The combined adapted usage dataset is published at /api/usage under CC-BY-SA-4.0; CC-BY-SA-3.0 source terms apply to the caniuse-derived portion and CC-BY-SA-4.0 terms apply to the combined dataset.",
+      "usageLicense": "CC-BY-SA-4.0",
+      "usageLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "usageAttribution": "Statcounter Global Stats (https://gs.statcounter.com/), caniuse.com (https://caniuse.com/), RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)",
+      "usageLicenseNotes": "The combined adapted usage dataset is published under CC-BY-SA-4.0. CC-BY-SA-3.0 source terms apply to the caniuse-lite/Statcounter-derived all slices; CC-BY-SA-4.0 source terms apply to the RUM Archive device slices and the combined dataset."
+    },
+    {
+      "id": "rum-archive",
+      "name": "RUM Archive (Cloudflare BEACON)",
+      "version": "2026-12-26",
+      "url": "https://rumarchive.com/",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attribution": "RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)",
+      "notes": "Cloudflare BEACON schema 1.6. Device slices (mobile, desktop, tablet) for global and top 50 countries are aggregated from Cloudflare BEACON page-load rows: beacons summed by country, device, user-agent family and version; shares = mapped agent/version beacons / all beacons in the region+device slice * 100 (unmapped families and versions remain unattributed, no renormalisation); user-agent families mapped to caniuse-compatible agents with version keys normalized; shares rounded to 5 decimal places; top 50 countries by beacons restricted to caniuse region keys; no source mixing. Published at /api/usage under CC-BY-SA-4.0.",
+      "usageLicense": "CC-BY-SA-4.0",
+      "usageLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "usageAttribution": "RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/)"
     },
     {
       "id": "baseline-browser-mapping",
@@ -64,8 +82,8 @@
       "notes": "Engine versions for downstream browsers."
     }
   ],
-  "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group (https://github.com/web-platform-dx/web-features) [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (https://caniuse.com/), Alexis Deveria [CC-BY-4.0; usage data CC-BY-SA-3.0 (Statcounter Global Stats (https://gs.statcounter.com/) and caniuse.com (https://caniuse.com/))] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group (https://github.com/web-platform-dx/baseline-browser-mapping) [Apache-2.0]",
-  "disclaimer": "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.",
+  "attribution": "web-features 3.51.0: web-features, W3C WebDX Community Group (https://github.com/web-platform-dx/web-features) [Apache-2.0] · MDN browser-compat-data 8.1.14: MDN browser-compat-data contributors [CC0-1.0] · caniuse-lite 1.0.30001835: caniuse.com (https://caniuse.com/), Alexis Deveria [CC-BY-4.0; usage data CC-BY-SA-4.0 (Statcounter Global Stats (https://gs.statcounter.com/), caniuse.com (https://caniuse.com/), RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/))] · RUM Archive (Cloudflare BEACON) 2026-12-26: RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/) [CC-BY-SA-4.0; usage data CC-BY-SA-4.0 (RUM Archive (https://rumarchive.com/) and Cloudflare RUM / Cloudflare BEACON (https://developers.cloudflare.com/web-analytics/))] · baseline-browser-mapping 2.11.46: baseline-browser-mapping, W3C WebDX Community Group (https://github.com/web-platform-dx/baseline-browser-mapping) [Apache-2.0]",
+  "disclaimer": "Browser share and version data are estimates, not measurements of your own visitors. Usage data combines caniuse-lite (caniuse.com, CC-BY-4.0; Statcounter Global Stats, CC-BY-SA-3.0) and RUM Archive (CC-BY-SA-4.0, data from Cloudflare RUM / Cloudflare BEACON) and is published as an adapted dataset under CC-BY-SA-4.0 at /api/usage, which lists the sources, changes and attribution. Device slices come from RUM Archive's sampled traffic and are not a global census. all slices come from caniuse-lite with a different sample; do not add them to device slices. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.",
   "regions": [
     "AD",
     "AE",
@@ -309,6 +327,9 @@
     "global"
   ],
   "devices": [
-    "all"
+    "all",
+    "mobile",
+    "desktop",
+    "tablet"
   ]
 }
