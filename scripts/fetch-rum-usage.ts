@@ -364,12 +364,13 @@ async function main(): Promise<void> {
   const totalBeacons = result.rows.reduce((sum, row) => sum + row.beacons, 0);
   const byDevice = new Map<string, number>();
   const byFamily = new Map<string, number>();
+  const byCombination = new Map<string, number>();
   for (const row of result.rows) {
     byDevice.set(row.device, (byDevice.get(row.device) ?? 0) + row.beacons);
-    byFamily.set(
-      row.family || "(empty)",
-      (byFamily.get(row.family || "(empty)") ?? 0) + row.beacons,
-    );
+    const family = row.family || "(empty)";
+    byFamily.set(family, (byFamily.get(family) ?? 0) + row.beacons);
+    const combination = `${family} / ${row.os || "(empty)"} / ${row.device}`;
+    byCombination.set(combination, (byCombination.get(combination) ?? 0) + row.beacons);
   }
   const topFamilies = [...byFamily.entries()]
     .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
@@ -379,6 +380,13 @@ async function main(): Promise<void> {
   const devices = [...byDevice.entries()]
     .sort((left, right) => right[1] - left[1])
     .map(([device, beacons]) => `${device}=${((beacons / totalBeacons) * 100).toFixed(2)}%`)
+    .join(", ");
+  const topCombinations = [...byCombination.entries()]
+    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
+    .slice(0, 25)
+    .map(
+      ([combination, beacons]) => `${combination}=${((beacons / totalBeacons) * 100).toFixed(2)}%`,
+    )
     .join(", ");
 
   const contract = {
@@ -395,6 +403,7 @@ async function main(): Promise<void> {
   );
   console.log(`rum fetch: devices ${devices}`);
   console.log(`rum fetch: top families ${topFamilies}`);
+  console.log(`rum fetch: top family/os/device ${topCombinations}`);
   console.log(
     `rum fetch: bytesProcessed=${result.totalBytesProcessed ?? "unknown"} bytesBilled=${result.totalBytesBilled ?? "unknown"} maxBytesBilled=${maxBytesBilled}`,
   );
