@@ -1,5 +1,6 @@
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import { MARKER_KEY, R2_VIRTUAL_HOST, allowedR2Key } from "./r2-paths.ts";
+import { pruneSnapshots, type RetentionResult } from "./retention.ts";
 
 export interface Env {
   SNAPSHOTS: R2Bucket;
@@ -19,6 +20,7 @@ export interface SyncRunResult {
   exitCode: number;
   stdout: string;
   stderr: string;
+  retention?: RetentionResult;
 }
 
 const SYNC_SCRIPT = `
@@ -125,6 +127,14 @@ export class SyncContainer extends DurableObject<Env> {
         const details = [stderr.trim(), stdout.trim()].filter(Boolean).join("\n");
         throw new Error(`Sync command failed with exit code ${output.exitCode}:\n${details}`);
       }
+      try {
+        result.retention = await pruneSnapshots(this.env.SNAPSHOTS);
+      } catch (error) {
+        // Old snapshots are housekeeping; a prune failure must not fail an uploaded sync.
+        console.error(
+          `snapshot retention failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       return result;
     } finally {
       try {
@@ -173,7 +183,7 @@ export default {
     try {
       const result = await env.SYNC_CONTAINER.getByName("daily").run(`cron:${controller.cron}`);
       console.log(
-        `sync run ${result.trigger} exit=${result.exitCode} at ${result.finishedAt}\n${result.stdout.slice(-2000)}`,
+        `sync run ${result.trigger} exit=${result.exitCode} retention_deleted=${result.retention?.deleted ?? 0} at ${result.finishedAt}\n${result.stdout.slice(-2000)}`,
       );
     } catch (error) {
       console.error(

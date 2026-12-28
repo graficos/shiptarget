@@ -140,9 +140,13 @@ Containers require the Workers Paid plan. A daily `basic` instance run is short 
 
 Run `node scripts/sync-data.ts` (optionally `--rum-file data/rum/usage-<date>.json`) and upload the new key, use the Cloudflare sync Worker above, or trigger the manual `Sync data` GitHub Actions workflow (it needs `CLOUDFLARE_API_TOKEN` with R2 edit and `CLOUDFLARE_ACCOUNT_ID`; it fetches RUM Archive only when `GCP_PROJECT_ID` variable and `GCP_SERVICE_ACCOUNT_JSON` secret are also set). A snapshot whose content hash is unchanged is skipped; the Worker keeps serving it. New content gets a new key, which becomes the newest snapshot automatically and bypasses old cache entries. To roll back, see below.
 
+## Snapshot retention
+
+After a successful sync run, `shiptarget-sync` deletes snapshots older than the feed window. It keeps the latest snapshots from the trailing 7 days plus the newest snapshot at or before that boundary, which is the baseline the weekly feed compares against; instant feeds need only the latest two, which are always included. Only valid `snapshots/vN/<publishedAt>-<hash>.json` objects are pruned. The marker and other R2 objects are untouched. Manual uploads do not prune automatically, so prune them with the same rule if you do not use the sync Worker.
+
 ## Roll back a snapshot
 
-Snapshots are immutable objects named `snapshots/v1/<publishedAt>-<contentHash>.json`; the Worker serves the newest valid key. To roll back:
+Snapshots are immutable objects named `snapshots/v1/<publishedAt>-<contentHash>.json`; the Worker serves the newest valid key. Retention keeps only the feed window plus its boundary snapshot, so rollback is limited to retained history. To roll back:
 
 1. Delete the newer snapshot objects under `snapshots/v1/` in R2 (Cloudflare dashboard or R2 API; `wrangler r2 object` has no list command).
 2. Update `state/latest-content-hash` to the content hash of the snapshot that should now be latest (the 64-hex part of its key), or delete the marker so the next sync compares from scratch and re-uploads. A stale marker can make the next sync skip an upload.

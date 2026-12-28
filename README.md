@@ -93,7 +93,7 @@ Feeds, `/api/meta` and `/api/usage` include the license and attribution details 
 ## How it works
 
 1. The `shiptarget-sync` Worker runs on a Cloudflare Cron Trigger at 13:17 UTC. It starts a Container from the managed `cloudflare/debian-trixie` image, checks out `main`, fetches one complete UTC day of RUM Archive (Cloudflare BEACON) usage from BigQuery when GCP credentials are configured, then runs `node scripts/sync-data.ts`. The script reads pinned versions of four npm data packages plus the RUM usage file and writes one compact snapshot file. Without GCP credentials it compiles a caniuse-only snapshot.
-2. The container uploads the snapshot to Cloudflare R2 through a Worker R2 binding gateway, under a key built from its publish time and content hash. It writes a small marker object with the content hash so later runs can skip unchanged data. The container never receives R2 credentials.
+2. The container uploads the snapshot to Cloudflare R2 through a Worker R2 binding gateway, under a key built from its publish time and content hash. It writes a small marker object with the content hash so later runs can skip unchanged data. The container never receives R2 credentials. After a successful run, the sync Worker prunes snapshots older than the trailing 7-day feed window, keeping the boundary snapshot the weekly feed compares against.
 3. The feed Worker reads the newest snapshot from R2. For a feed request, it loads only the snapshots in the requested window.
 4. The Worker compares readiness across those snapshots and renders the result as RSS, Atom or JSON Feed 1.1.
 
