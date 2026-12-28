@@ -5,10 +5,14 @@ packages:
 catalogMode: prefer
 
 catalog:
+  "@iconify-json/fluent": ^1.2.63
+  "@iconify-vue/fluent": gitlab:iconify-icons/vue#fluent
   "@types/node": ^26.6.5
   typescript: ^7.0.2
+  unplugin-icons: ^24.0.1
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
+  vue-router: 4.6.5
 overrides:
   vite@*: "catalog:"
 allowBuilds:
@@ -16,3 +20,6 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - "@graficos/herald@0.1.1"
+  - "@graficos/g-tag@0.2.0"
+  - "@graficos/g-theme-switcher@0.3.0"
+  - "@graficos/g-theme@0.2.0"

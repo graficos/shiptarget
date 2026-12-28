@@ -30,8 +30,13 @@ dist-ssr
 *.sln
 *.sw?
 
-# AI agent worktrees
+# AI agent worktrees and local state
 .claude/worktrees/
+.opencode/
+.impeccable/review/
+.impeccable/shots/
+.impeccable/reference/
+*.local.json
 
 # Generated snapshots and local Worker state
 /data/

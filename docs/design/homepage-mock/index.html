@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShipTarget — Can you ship it yet?</title>
+    <meta
+      name="description"
+      content="Answer one question for every web feature: does every browser in your Browserslist target support it? See blockers, unblockers, and calm change feeds."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Montserrat:ital,wght@1,900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./homepage.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Icon sprite: authored for this design comp, 20px grid, 1.8px stroke -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-chevron" viewBox="0 0 20 20">
+        <path d="M4.5 7.5 10 13l5.5-5.5" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 20 20">
+        <path d="M3 10h13M11.5 5.5 16 10l-4.5 4.5" />
+      </symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 20 20">
+        <path d="M10 3v13M5.5 11.5 10 16l4.5-4.5" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 20 20">
+        <path d="M11 3h6v6M17 3l-8 8M8 4H4v12h12v-4" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 20 20">
+        <path d="M7 7h9v10H7zM13 7V3H4v10h3" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 20 20">
+        <path d="M4 10.5 8 14.5 16 5.5" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="7.5" />
+        <path d="M10 9.2v4.3" />
+        <circle cx="10" cy="6.1" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 20 20">
+        <path
+          d="M10 1.9l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="i-lifebuoy" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="7.5" />
+        <circle cx="10" cy="10" r="3.2" />
+        <path d="M4.7 4.7l3 3M15.3 4.7l-3 3M4.7 15.3l3-3M15.3 15.3l-3-3" />
+      </symbol>
+      <symbol id="i-steam" viewBox="0 0 20 20">
+        <path d="M3.5 9.5h13a6.5 6.5 0 0 1-13 0Z" />
+        <path d="M8 6.5c0-1.5 1.2-1.6 1.2-3.2M12 6.5c0-1.5 1.2-1.6 1.2-3.2" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14.2A8.4 8.4 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.8" />
+        <path
+          d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"
+        />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4.5" width="18" height="12.5" rx="1.4" />
+        <path d="M9 20.5h6M12 17v3.5" />
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="#main" aria-label="ShipTarget home">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="12.5" fill="none" stroke="#FF714E" stroke-width="5" />
+            <circle
+              cx="16"
+              cy="16"
+              r="12.5"
+              fill="none"
+              stroke="#F0EEEE"
+              stroke-width="5"
+              stroke-dasharray="7 12.63"
+              stroke-linecap="butt"
+            />
+            <circle cx="16" cy="16" r="4.2" fill="#13131c" stroke="#F0EEEE" stroke-width="2.2" />
+          </svg>
+          <span class="brand__word">ShipTarget</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#how-it-works">How it works</a>
+          <a href="#blockers">Blockers</a>
+          <a href="#feeds">Calm feeds</a>
+          <a href="#sources">Open data</a>
+          <a
+            href="https://github.com/graficos/shiptarget"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+          </a>
+        </nav>
+
+        <div class="site-header__actions">
+          <div class="theme-switcher" role="group" aria-label="Color theme" data-active="1">
+            <span class="theme-switcher__indicator" aria-hidden="true"></span>
+            <button
+              class="theme-switcher__button"
+              type="button"
+              data-theme="dark"
+              aria-label="Switch to dark mode"
+              aria-pressed="false"
+              title="Dark mode"
+            >
+              <svg class="theme-switcher__icon icon" aria-hidden="true"><use href="#i-moon" /></svg>
+            </button>
+            <button
+              class="theme-switcher__button is-active"
+              type="button"
+              data-theme="light"
+              aria-label="Mode light"
+              aria-pressed="true"
+              title="Mode light"
+            >
+              <svg class="theme-switcher__icon icon" aria-hidden="true"><use href="#i-sun" /></svg>
+            </button>
+            <button
+              class="theme-switcher__button"
+              type="button"
+              data-theme="system"
+              aria-label="Switch to system mode"
+              aria-pressed="false"
+              title="System mode"
+            >
+              <svg class="theme-switcher__icon icon" aria-hidden="true">
+                <use href="#i-monitor" />
+              </svg>
+            </button>
+          </div>
+          <a class="header-cta" href="#check">Check a feature</a>
+          <button
+            class="burger"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile" hidden>
+        <a href="#how-it-works">How it works</a>
+        <a href="#blockers">Blockers</a>
+        <a href="#feeds">Calm feeds</a>
+        <a href="#sources">Open data</a>
+        <a href="https://github.com/graficos/shiptarget" target="_blank" rel="noopener noreferrer"
+          >GitHub</a
+        >
+        <a class="g-button g-button--solid mobile-menu__cta" href="#check">Check a feature</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="hatch-strip" aria-hidden="true"></div>
+
+      <!-- FIRST VIEWPORT: the fill-in-the-blank question and its report card -->
+      <section class="hero" id="check" aria-labelledby="ask-title">
+        <div class="container">
+          <div class="worksheet-meta">
+            <span class="worksheet-meta__name">Readiness check</span>
+            <span class="worksheet-meta__date">Live snapshot · 1,244 features · 28 Dec 2026</span>
+          </div>
+
+          <h1 class="ask" id="ask-title">
+            Can everyone in
+            <label class="ask__field ask__field--target">
+              <span class="sr-only">Browser target (Browserslist query)</span>
+              <input
+                id="target-input"
+                name="target"
+                type="text"
+                value="baseline widely available"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ask-hint"
+              />
+              <svg class="icon ask__chevron" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </label>
+            use
+            <label class="ask__field ask__field--feature">
+              <span class="sr-only">Web feature</span>
+              <input
+                id="feature-input"
+                name="feature"
+                type="text"
+                value="Popover"
+                list="feature-list"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ask-hint"
+              />
+              <svg class="icon ask__chevron" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </label>
+            ?
+          </h1>
+          <datalist id="feature-list">
+            <option value="Popover"></option>
+            <option value="Subgrid"></option>
+            <option value="View transitions"></option>
+            <option value="Anchor positioning"></option>
+          </datalist>
+          <p class="sr-only" id="ask-hint">
+            Pick a Browserslist target and a feature, then press Check this feature. This design
+            comp previews Popover, Subgrid, View transitions and Anchor positioning.
+          </p>
+
+          <div class="ask__actions">
+            <button
+              class="g-button g-button--solid g-button--md ask__submit"
+              id="check-button"
+              type="button"
+            >
+              Check this feature
+              <svg class="icon" aria-hidden="true"><use href="#i-star" /></svg>
+            </button>
+            <div class="try-chips" role="group" aria-label="Sample features">
+              <span class="try-chips__label" id="try-label">or try</span>
+              <button
+                class="chip is-active"
+                type="button"
+                data-sample="popover-widely"
+                aria-pressed="true"
+              >
+                Popover
+              </button>
+              <button class="chip" type="button" data-sample="subgrid-widely" aria-pressed="false">
+                Subgrid
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-sample="view-transitions-widely"
+                aria-pressed="false"
+              >
+                View transitions
+              </button>
+              <button
+                class="chip"
+                type="button"
+                data-sample="anchor-positioning-widely"
+                aria-pressed="false"
+              >
+                Anchor positioning
+              </button>
+            </div>
+          </div>
+
+          <div class="report-wrap">
+            <article class="report" id="report" data-status="lifejacket" aria-live="polite">
+              <header class="report__top">
+                <div class="report__meta">
+                  <p class="report__label">Readiness report</p>
+                  <p class="report__scope" id="report-scope">Popover · baseline widely available</p>
+                </div>
+                <div class="verdict-wrap">
+                  <div class="mascot" aria-hidden="true">
+                    <!-- Dot, the ShipTarget lifebuoy mascot -->
+                    <svg viewBox="0 0 128 128" focusable="false">
+                      <circle
+                        cx="64"
+                        cy="64"
+                        r="56"
+                        fill="#fff"
+                        stroke="#13131c"
+                        stroke-width="3"
+                      />
+                      <circle
+                        cx="64"
+                        cy="62"
+                        r="35"
+                        fill="none"
+                        stroke="#FF714E"
+                        stroke-width="17"
+                      />
+                      <circle
+                        cx="64"
+                        cy="62"
+                        r="35"
+                        fill="none"
+                        stroke="#F0EEEE"
+                        stroke-width="17"
+                        stroke-dasharray="20 34.98"
+                        stroke-dashoffset="10"
+                      />
+                      <circle
+                        cx="64"
+                        cy="62"
+                        r="43.5"
+                        fill="none"
+                        stroke="#13131c"
+                        stroke-width="3"
+                      />
+                      <circle
+                        cx="64"
+                        cy="62"
+                        r="26.5"
+                        fill="#F0EEEE"
+                        stroke="#13131c"
+                        stroke-width="3"
+                      />
+                      <ellipse cx="55.5" cy="59" rx="2.7" ry="3.8" fill="#13131c" />
+                      <ellipse cx="72.5" cy="59" rx="2.7" ry="3.8" fill="#13131c" />
+                      <circle cx="47.5" cy="67" r="4.2" fill="#FFB09E" />
+                      <circle cx="80.5" cy="67" r="4.2" fill="#FFB09E" />
+                      <path
+                        d="M58 67c1.8 4 10.2 4 12 0"
+                        fill="none"
+                        stroke="#13131c"
+                        stroke-width="2.8"
+                        stroke-linecap="round"
+                      />
+                      <circle
+                        cx="20"
+                        cy="68"
+                        r="7.5"
+                        fill="#F0EEEE"
+                        stroke="#13131c"
+                        stroke-width="3"
+                      />
+                      <circle
+                        cx="108"
+                        cy="68"
+                        r="7.5"
+                        fill="#F0EEEE"
+                        stroke="#13131c"
+                        stroke-width="3"
+                      />
+                    </svg>
+                  </div>
+
+                  <div class="verdict" id="verdict">
+                    <span class="badge badge--lifejacket" id="verdict-badge">
+                      <svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg>
+                      <span id="verdict-label">Needs a lifejacket</span>
+                    </span>
+                    <span class="verdict__sub" id="verdict-sub">Use a fallback for now.</span>
+                  </div>
+                </div>
+              </header>
+
+              <p class="report__lead" id="report-lead">
+                Almost ready — one older iOS Safari range is still catching up. A fallback keeps
+                everyone covered until it does.
+              </p>
+
+              <div class="report__numbers">
+                <div class="metric metric--target">
+                  <div class="metric__head">
+                    <span class="metric__name">Target coverage</span>
+                    <span class="metric__q">Who's in your target?</span>
+                  </div>
+                  <p class="metric__value">
+                    <span id="target-value">88.78</span><span class="metric__pct">%</span>
+                  </p>
+                  <div
+                    class="meter"
+                    id="target-meter"
+                    role="img"
+                    aria-label="Target coverage: 88.78 percent"
+                  >
+                    <span class="meter__fill" id="target-fill" style="width: 88.78%"></span>
+                  </div>
+                  <div class="meter__scale" aria-hidden="true">
+                    <span>0</span><span>50</span><span>100</span>
+                  </div>
+                  <p class="metric__desc" id="target-desc">
+                    of web users are in <code>baseline widely available</code>
+                  </p>
+                  <p class="metric__foot" id="target-foot">
+                    146 browser versions · global · all devices
+                  </p>
+                </div>
+
+                <div class="metric metric--native">
+                  <div class="metric__head">
+                    <span class="metric__name">Native coverage</span>
+                    <span class="metric__q">Who can use this feature?</span>
+                  </div>
+                  <p class="metric__value">
+                    <span id="native-value">93.43</span><span class="metric__pct">%</span>
+                  </p>
+                  <div
+                    class="meter"
+                    id="native-meter"
+                    role="img"
+                    aria-label="Native coverage: 93.43 percent"
+                  >
+                    <span class="meter__fill" id="native-fill" style="width: 93.43%"></span>
+                  </div>
+                  <div class="meter__scale" aria-hidden="true">
+                    <span>0</span><span>50</span><span>100</span>
+                  </div>
+                  <p class="metric__desc" id="native-desc">
+                    of web users already have a browser that supports Popover
+                  </p>
+                  <p class="metric__foot" id="native-foot">
+                    every current browser · global · all devices
+                  </p>
+                </div>
+              </div>
+
+              <p class="report__rule">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info" /></svg>
+                <span
+                  >Two different questions: native coverage can be higher than target coverage, and
+                  they are never added together.</span
+                >
+              </p>
+
+              <div class="report__blockers" id="report-blockers">
+                <div class="blockers__head">
+                  <span class="blockers__title" id="blockers-title">Blocking browsers</span>
+                  <span class="blockers__count" id="blockers-count">1</span>
+                </div>
+                <ul class="blocker-list" id="blocker-list">
+                  <li class="blocker">
+                    <span class="blocker__icon"
+                      ><svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg
+                    ></span>
+                    <div class="blocker__who">
+                      <strong>iOS Safari 17.5–18.2</strong>
+                      <span>0.42% of your audience</span>
+                    </div>
+                    <svg class="icon blocker__arrow" aria-hidden="true">
+                      <use href="#i-arrow-right" />
+                    </svg>
+                    <div class="blocker__fix">
+                      <span>Unblocks with</span>
+                      <strong>iOS Safari 18.3</strong>
+                    </div>
+                  </li>
+                </ul>
+                <a class="report__math" href="#how-it-works">
+                  Show the math
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-down" /></svg>
+                </a>
+              </div>
+
+              <footer class="report__foot">
+                Design comp preview · sample results from the 28 Dec 2026 snapshot · estimates,
+                never measurements of your own visitors
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SNAPSHOT STRIP -->
+      <section class="snapshot" aria-label="Current snapshot">
+        <div class="container snapshot__inner">
+          <p class="snapshot__title">
+            <span class="snapshot__badge"
+              ><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check" /></svg
+            ></span>
+            <span><strong>Today's snapshot</strong><small>Published 28 Dec 2026</small></span>
+          </p>
+          <dl class="snapshot__stats">
+            <div>
+              <dt>Features</dt>
+              <dd>1,244</dd>
+            </div>
+            <div>
+              <dt>Regions</dt>
+              <dd>240</dd>
+            </div>
+            <div>
+              <dt>Device slices</dt>
+              <dd>153</dd>
+            </div>
+            <div>
+              <dt>Open data sources</dt>
+              <dd>5</dd>
+            </div>
+          </dl>
+          <a
+            class="text-link snapshot__link"
+            href="https://shiptarget.graficos.net/api/meta"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Inspect the snapshot
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- SECTION 1: the two numbers -->
+      <section class="section how" id="how-it-works" aria-labelledby="how-title">
+        <div class="container">
+          <header class="lesson lesson--how">
+            <span class="lesson__sticker" aria-hidden="true">Show your work</span>
+            <h2 class="lesson__title" id="how-title">Two numbers.<br />Never mixed.</h2>
+            <p class="lesson__sub">
+              Most readiness scores blur two different questions into one. ShipTarget keeps them
+              apart, so you can see exactly who is in your target and exactly who can use the
+              feature.
+            </p>
+            <div class="hatch-strip hatch-strip--inset" aria-hidden="true"></div>
+          </header>
+
+          <div class="how__grid">
+            <div class="defs">
+              <article class="def def--target">
+                <div class="def__head">
+                  <span class="def__swatch" aria-hidden="true"></span>
+                  <h3 class="def__name">Target coverage</h3>
+                  <span class="def__q">Who's in your target?</span>
+                </div>
+                <p class="def__value">88.78<span>%</span></p>
+                <div class="meter meter--lg" aria-hidden="true">
+                  <span class="meter__fill" style="width: 88.78%"></span>
+                </div>
+                <p class="def__body">
+                  The share of web users on browsers that match your Browserslist query. For
+                  <code>baseline widely available</code>, that's
+                  <strong>146 browser versions</strong> and 88.78% of global users.
+                </p>
+              </article>
+
+              <article class="def def--native">
+                <div class="def__head">
+                  <span class="def__swatch" aria-hidden="true"></span>
+                  <h3 class="def__name">Native coverage</h3>
+                  <span class="def__q">Who can use this feature?</span>
+                </div>
+                <p class="def__value">93.43<span>%</span></p>
+                <div class="meter meter--lg" aria-hidden="true">
+                  <span class="meter__fill" style="width: 93.43%"></span>
+                </div>
+                <p class="def__body">
+                  The share of web users whose current browser supports the feature, inside or
+                  outside your target. For
+                  <strong>Popover</strong>, that's 93.43% of global users. That's why native
+                  coverage can be higher than target coverage.
+                </p>
+              </article>
+            </div>
+
+            <aside class="ledger" aria-labelledby="ledger-title">
+              <header class="ledger__head">
+                <h3 class="ledger__title" id="ledger-title">Popover</h3>
+                <p class="ledger__meta">
+                  <strong>Worked example</strong> · <code>baseline widely available</code> · global
+                  · all devices
+                </p>
+              </header>
+              <dl class="ledger__rows">
+                <div>
+                  <dt>Target coverage</dt>
+                  <dd><span class="dot dot--target" aria-hidden="true"></span>88.78%</dd>
+                </div>
+                <div>
+                  <dt>Target browsers</dt>
+                  <dd>146 versions</dd>
+                </div>
+                <div>
+                  <dt>Native coverage</dt>
+                  <dd><span class="dot dot--native" aria-hidden="true"></span>93.43%</dd>
+                </div>
+                <div>
+                  <dt>Audience blocked</dt>
+                  <dd>0.42%</dd>
+                </div>
+                <div>
+                  <dt>Can you ship it?</dt>
+                  <dd class="ledger__no">Not yet</dd>
+                </div>
+                <div>
+                  <dt>Unblocked by</dt>
+                  <dd>iOS Safari 18.3</dd>
+                </div>
+              </dl>
+              <p class="ledger__note">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info" /></svg>
+                <span
+                  >Different denominators: target coverage measures your target's reach; native
+                  coverage measures the feature's support. Neither counts the 2.46% of users with
+                  unattributed browsers.</span
+                >
+              </p>
+            </aside>
+          </div>
+
+          <aside class="goal" aria-labelledby="goal-title">
+            <div class="goal__copy">
+              <h3 class="goal__title" id="goal-title">
+                Want a higher bar? Add a native-coverage goal.
+              </h3>
+              <p>
+                Set <code>minCoverage</code> and a feature must also reach that share of real users
+                — even when every target browser supports it.
+              </p>
+            </div>
+            <div class="goal__example">
+              <p class="goal__case">
+                <code>Subgrid</code> + <code>baseline widely available</code> +
+                <code>minCoverage: 95</code>
+              </p>
+              <p class="goal__result">
+                <span class="badge badge--pending"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-steam" /></svg
+                  ><span>Below your 95% goal</span></span
+                >
+                <span
+                  >All target browsers support it, but only <strong>94.74%</strong> of users can use
+                  it natively — 0.26 points short.</span
+                >
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SECTION 2: blockers and unblockers -->
+      <section class="section blockers" id="blockers" aria-labelledby="blockers-title">
+        <div class="container blockers__grid">
+          <div class="blockers__intro">
+            <header class="lesson lesson--blockers">
+              <h2 class="lesson__title" id="blockers-title">Every blocker<br />has a due date.</h2>
+              <p class="lesson__sub">
+                A blocker is a browser version inside your target that can't run the feature yet.
+                Every blocker shows its share of your audience and the first version that unblocks
+                it.
+              </p>
+              <div class="hatch-strip hatch-strip--inset" aria-hidden="true"></div>
+            </header>
+
+            <div class="note note--coral">
+              <span class="note__icon"
+                ><svg class="icon" aria-hidden="true"><use href="#i-steam" /></svg
+              ></span>
+              <div>
+                <h3>Missing data fails closed.</h3>
+                <p>
+                  Niche or unmapped browsers count as blockers instead of guesses. The 2.46% of
+                  users on unattributed browsers never count as supported.
+                </p>
+              </div>
+            </div>
+            <p class="blockers__reassure">
+              Not ready yet isn't a verdict on your idea. Ship the feature with a fallback, or wait
+              for one browser update. Either way, you'll know who's affected and how many.
+            </p>
+          </div>
+
+          <div class="gradebook" role="region" aria-labelledby="gradebook-title" tabindex="0">
+            <header class="gradebook__head">
+              <h3 id="gradebook-title">Class of 28 Dec 2026</h3>
+              <p>Real results from the current snapshot</p>
+            </header>
+            <table class="gradebook__table">
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Your target</th>
+                  <th scope="col">Verdict</th>
+                  <th scope="col">Blockers &amp; unblockers</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <a
+                      href="https://shiptarget.graficos.net/features/subgrid"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Subgrid</a
+                    >
+                  </th>
+                  <td><code>baseline widely available</code></td>
+                  <td>
+                    <span class="badge badge--ready"
+                      ><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg
+                      ><span>Ship it!</span></span
+                    >
+                  </td>
+                  <td>
+                    <p class="gradebook__ok">No blockers — every target browser supports it.</p>
+                    <p class="gradebook__numbers">88.78% target · 94.74% native</p>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a
+                      href="https://shiptarget.graficos.net/features/popover"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Popover</a
+                    >
+                  </th>
+                  <td><code>baseline widely available</code></td>
+                  <td>
+                    <span class="badge badge--lifejacket"
+                      ><svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg
+                      ><span>Needs a lifejacket</span></span
+                    >
+                  </td>
+                  <td>
+                    <p class="gradebook__blocker">
+                      <strong>iOS Safari 17.5–18.2</strong> (0.42%)
+                      <span class="gradebook__to">unblocks with</span>
+                      <strong>iOS Safari 18.3</strong>
+                    </p>
+                    <p class="gradebook__numbers">88.78% target · 93.43% native</p>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a
+                      href="https://shiptarget.graficos.net/features/view-transitions"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >View transitions</a
+                    >
+                  </th>
+                  <td><code>baseline widely available</code></td>
+                  <td>
+                    <span class="badge badge--lifejacket"
+                      ><svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg
+                      ><span>Needs a lifejacket</span></span
+                    >
+                  </td>
+                  <td>
+                    <p class="gradebook__blocker">
+                      <strong>Firefox 144</strong> (0.03%) · <strong>Safari 18</strong> (0.31%) ·
+                      <strong>iOS Safari 18</strong> (0.17%)
+                    </p>
+                    <p class="gradebook__numbers">88.78% target · 93.33% native</p>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a
+                      href="https://shiptarget.graficos.net/features/anchor-positioning"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Anchor positioning</a
+                    >
+                  </th>
+                  <td><code>baseline newly available</code></td>
+                  <td>
+                    <span class="badge badge--ready"
+                      ><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg
+                      ><span>Ship it!</span></span
+                    >
+                  </td>
+                  <td>
+                    <p class="gradebook__ok">No blockers for this target.</p>
+                    <p class="gradebook__numbers">45.70% target · 64.56% native</p>
+                    <p class="gradebook__aside">
+                      Change the target to <code>baseline widely available</code> and it needs a
+                      lifejacket: Chrome 157 · Firefox 162 · Safari 27.
+                    </p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <footer class="gradebook__foot">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info" /></svg>
+              <span
+                >Same feature, different target, different answer. That's why the target comes
+                first.</span
+              >
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: calm feeds, on a chalkboard band -->
+      <div class="chalk-wrap">
+        <div class="hatch-strip hatch-strip--chalk" aria-hidden="true"></div>
+        <section class="section feeds" id="feeds" aria-labelledby="feeds-title">
+          <div class="container feeds__grid">
+            <div class="feeds__copy">
+              <h2 class="feeds__title" id="feeds-title">
+                Calm alerts for the day the answer changes.
+              </h2>
+              <p class="feeds__lead">
+                Pick a target, the features you're waiting on, and the browsers you're watching.
+                ShipTarget tells you when the answer changes — and stays quiet the rest of the time.
+              </p>
+              <ul class="event-list">
+                <li>
+                  <span class="badge badge--ready"
+                    ><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg
+                    ><span>ready</span></span
+                  >
+                  <p>A feature now meets your target and coverage goal.</p>
+                </li>
+                <li>
+                  <span class="badge badge--lifejacket"
+                    ><svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg
+                    ><span>unblocked</span></span
+                  >
+                  <p>A browser you're watching adds support for a feature.</p>
+                </li>
+              </ul>
+              <p class="feeds__quiet">That's the whole vocabulary — no release notes, no noise.</p>
+
+              <dl class="feed-facts">
+                <div>
+                  <dt>Cadence</dt>
+                  <dd>
+                    <code>instant</code> compares the latest two snapshots ·
+                    <code>weekly</code> covers the trailing 7 days
+                  </dd>
+                </div>
+                <div>
+                  <dt>Formats</dt>
+                  <dd>
+                    <span class="pill">RSS</span> <span class="pill">Atom</span>
+                    <span class="pill">JSON Feed 1.1</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Polite by default</dt>
+                  <dd>
+                    Event IDs stay stable across cadences. Strong ETag, cache-friendly, 304-ready.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="feeds__demo">
+              <article class="digest" aria-labelledby="digest-title">
+                <header class="digest__head">
+                  <h3 class="digest__title" id="digest-title">
+                    ShipTarget — <code>baseline widely available</code>
+                  </h3>
+                  <div class="digest__pills">
+                    <span class="pill pill--paper">weekly</span>
+                    <span class="pill pill--paper">JSON Feed</span>
+                  </div>
+                </header>
+
+                <ol class="digest__items">
+                  <li>
+                    <div class="digest__item-top">
+                      <span class="badge badge--ready"
+                        ><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg
+                        ><span>ready</span></span
+                      >
+                      <time datetime="2026-12-27T16:00:00Z">27 Dec 2026</time>
+                    </div>
+                    <h4>
+                      <a
+                        href="https://shiptarget.graficos.net/features/subgrid"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >"Subgrid" is now ready</a
+                      >
+                    </h4>
+                    <p>
+                      Meets <code>baseline widely available</code> for global/all: 94.74% native
+                      coverage, 88.78% of the audience inside the target. No blocking target
+                      runtimes.
+                    </p>
+                  </li>
+                  <li>
+                    <div class="digest__item-top">
+                      <span class="badge badge--lifejacket"
+                        ><svg class="icon" aria-hidden="true"><use href="#i-lifebuoy" /></svg
+                        ><span>unblocked</span></span
+                      >
+                      <time datetime="2026-12-27T16:00:00Z">27 Dec 2026</time>
+                    </div>
+                    <h4>
+                      <a
+                        href="https://shiptarget.graficos.net/features/anchor-positioning"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Safari 27 adds support for "Anchor positioning"</a
+                      >
+                    </h4>
+                    <p>
+                      Safari 27 now supports Anchor positioning. It is still blocked for
+                      <code>baseline widely available</code>
+                      by older Chrome, Edge, Firefox and Safari ranges.
+                    </p>
+                  </li>
+                </ol>
+                <footer class="digest__foot">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info" /></svg>
+                  <span
+                    >Sample digest from demo history (synthetic events). Live feeds show events when
+                    a new snapshot creates a change.</span
+                  >
+                </footer>
+              </article>
+
+              <div class="feed-url">
+                <div class="feed-url__bar">
+                  <span class="feed-url__label">Live feed URL</span>
+                  <button
+                    class="copy-button"
+                    type="button"
+                    id="copy-feed"
+                    data-url="https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&amp;features=subgrid,has&amp;browsers=safari&amp;cadence=weekly&amp;format=json"
+                  >
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy" /></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <code
+                  class="feed-url__code"
+                  aria-label="/api/feed?q=baseline+widely+available&amp;features=subgrid,has&amp;browsers=safari&amp;cadence=weekly&amp;format=json"
+                >
+                  <span>/api/feed?q=baseline+widely+available</span>
+                  <span>&amp;features=subgrid,has&amp;browsers=safari</span>
+                  <span>&amp;cadence=weekly&amp;format=json</span>
+                </code>
+                <div class="feed-url__actions">
+                  <a
+                    class="g-button g-button--solid g-button--sm"
+                    href="https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&amp;features=subgrid,has&amp;browsers=safari&amp;cadence=weekly&amp;format=json"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open the live feed
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+                  </a>
+                  <a
+                    class="g-button g-button--dashed g-button--sm feed-url__docs"
+                    href="https://github.com/graficos/shiptarget#feed-api"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Read the feed docs
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="hatch-strip hatch-strip--chalk" aria-hidden="true"></div>
+      </div>
+
+      <!-- SECTION 4: sources cited -->
+      <section class="section sources" id="sources" aria-labelledby="sources-title">
+        <div class="container sources__grid">
+          <div class="sources__copy">
+            <header class="lesson lesson--sources">
+              <h2 class="lesson__title" id="sources-title">Built to be checked.</h2>
+              <p class="lesson__sub">
+                ShipTarget is an independent, open-source project (Apache-2.0). It speaks standard
+                Browserslist syntax and publishes feeds in open formats, so nothing here locks you
+                in.
+              </p>
+              <div class="hatch-strip hatch-strip--inset" aria-hidden="true"></div>
+            </header>
+
+            <p class="sources__body">
+              Coverage percentages are estimates built from the open datasets below — never
+              measurements of your own visitors. Every snapshot records its source versions,
+              licences and attribution, and publishes the adapted usage dataset for anyone to
+              inspect.
+            </p>
+
+            <div class="note note--plain">
+              <span class="note__icon"
+                ><svg class="icon" aria-hidden="true"><use href="#i-info" /></svg
+              ></span>
+              <div>
+                <h3>Independent by design</h3>
+                <p>
+                  ShipTarget is not affiliated with or endorsed by Google, W3C, the WebDX Community
+                  Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline
+                  and the Baseline logos are trademarks of Google; other names belong to their
+                  owners.
+                </p>
+              </div>
+            </div>
+
+            <div class="sources__links">
+              <a
+                class="g-button g-button--solid g-button--md"
+                href="https://shiptarget.graficos.net/api/meta"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Snapshot &amp; licences
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+              </a>
+              <a
+                class="g-button g-button--dashed g-button--md"
+                href="https://shiptarget.graficos.net/api/usage"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Usage dataset
+              </a>
+              <a
+                class="text-link"
+                href="https://github.com/graficos/shiptarget"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Source on GitHub
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <aside class="biblio" aria-labelledby="biblio-title">
+            <header class="biblio__head">
+              <h3 id="biblio-title">Works cited</h3>
+              <span class="biblio__stamp">checked &amp; cited</span>
+            </header>
+            <ol class="biblio__list">
+              <li>
+                <span class="biblio__num">01</span>
+                <div class="biblio__entry">
+                  <p class="biblio__name">web-features <span>3.51.0</span></p>
+                  <p class="biblio__role">
+                    Feature catalogue, Baseline status, browser support versions, moved and split
+                    aliases.
+                  </p>
+                </div>
+                <span class="pill pill--outline">Apache-2.0</span>
+              </li>
+              <li>
+                <span class="biblio__num">02</span>
+                <div class="biblio__entry">
+                  <p class="biblio__name">MDN browser-compat-data <span>8.1.14</span></p>
+                  <p class="biblio__role">Browser release dates, engines and compatibility keys.</p>
+                </div>
+                <span class="pill pill--outline">CC0-1.0</span>
+              </li>
+              <li>
+                <span class="biblio__num">03</span>
+                <div class="biblio__entry">
+                  <p class="biblio__name">caniuse-lite <span>1.0.30001835</span></p>
+                  <p class="biblio__role">
+                    Feature crosswalk and <code>all</code> usage shares, crediting Statcounter
+                    Global Stats.
+                  </p>
+                </div>
+                <span class="pill pill--outline">CC-BY-4.0</span>
+              </li>
+              <li>
+                <span class="biblio__num">04</span>
+                <div class="biblio__entry">
+                  <p class="biblio__name">
+                    RUM Archive <span>Cloudflare BEACON · 2026-12-26</span>
+                  </p>
+                  <p class="biblio__role">
+                    Sampled <code>mobile</code>, <code>desktop</code> and <code>tablet</code> slices
+                    for global and the top 50 countries.
+                  </p>
+                </div>
+                <span class="pill pill--outline">CC-BY-SA-4.0</span>
+              </li>
+              <li>
+                <span class="biblio__num">05</span>
+                <div class="biblio__entry">
+                  <p class="biblio__name">baseline-browser-mapping <span>2.11.46</span></p>
+                  <p class="biblio__role">
+                    Engine versions for browsers that share a rendering engine.
+                  </p>
+                </div>
+                <span class="pill pill--outline">Apache-2.0</span>
+              </li>
+            </ol>
+            <footer class="biblio__foot">
+              <span>Adapted usage dataset: <strong>CC-BY-SA-4.0</strong></span>
+              <a
+                class="text-link"
+                href="https://shiptarget.graficos.net/api/usage"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the attribution &amp; changes
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+              </a>
+            </footer>
+          </aside>
+        </div>
+      </section>
+
+      <!-- CLOSING CTA -->
+      <section class="cta-band" aria-labelledby="cta-title">
+        <div class="container cta-band__inner">
+          <div class="cta-band__copy">
+            <h2 id="cta-title">Is your next feature ready to ship?</h2>
+            <p>Ask ShipTarget before the release checklist asks you.</p>
+            <div class="cta-band__actions">
+              <a class="g-button g-button--solid g-button--dark g-button--md" href="#check">
+                Check a feature
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-down" /></svg>
+              </a>
+              <a
+                class="g-button g-button--dashed g-button--on-accent g-button--md"
+                href="https://github.com/graficos/shiptarget#feed-api"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the API docs
+              </a>
+            </div>
+          </div>
+          <div class="seal seal--cta" aria-hidden="true">
+            <span class="seal__ring">
+              <svg class="icon"><use href="#i-star" /></svg>
+              <span>Ship<br />it!</span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__top">
+          <div class="site-footer__brand">
+            <a class="brand brand--footer" href="#main" aria-label="ShipTarget home">
+              <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="12.5" fill="none" stroke="#FF714E" stroke-width="5" />
+                <circle
+                  cx="16"
+                  cy="16"
+                  r="12.5"
+                  fill="none"
+                  stroke="#F0EEEE"
+                  stroke-width="5"
+                  stroke-dasharray="7 12.63"
+                  stroke-linecap="butt"
+                />
+                <circle
+                  cx="16"
+                  cy="16"
+                  r="4.2"
+                  fill="#13131c"
+                  stroke="#F0EEEE"
+                  stroke-width="2.2"
+                />
+              </svg>
+              <span class="brand__word">ShipTarget</span>
+            </a>
+            <p>A straight answer for every web feature.</p>
+            <p class="site-footer__by">Open source · created by graficos</p>
+          </div>
+
+          <nav class="site-footer__nav" aria-label="Footer">
+            <div>
+              <h2>Product</h2>
+              <a href="#check">Readiness check</a>
+              <a href="#how-it-works">How the math works</a>
+              <a href="#feeds">Calm change feeds</a>
+            </div>
+            <div>
+              <h2>Build with it</h2>
+              <a
+                href="https://shiptarget.graficos.net/api/meta"
+                target="_blank"
+                rel="noopener noreferrer"
+                >API &amp; snapshot</a
+              >
+              <a
+                href="https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&amp;format=json"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Live JSON feed</a
+              >
+              <a
+                href="https://github.com/graficos/shiptarget"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub repository</a
+              >
+            </div>
+            <div>
+              <h2>Data &amp; trust</h2>
+              <a
+                href="https://shiptarget.graficos.net/api/meta"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Sources &amp; licences</a
+              >
+              <a
+                href="https://shiptarget.graficos.net/api/usage"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Adapted usage dataset</a
+              >
+              <a
+                href="https://github.com/graficos/shiptarget#data-and-licenses"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Data disclaimer</a
+              >
+            </div>
+          </nav>
+        </div>
+
+        <div class="site-footer__legal">
+          <p>
+            <strong>Data:</strong> web-features 3.51.0 (W3C WebDX Community Group, Apache-2.0) · MDN
+            browser-compat-data 8.1.14 (contributors, CC0-1.0) · caniuse-lite 1.0.30001835
+            (caniuse.com, CC-BY-4.0; usage shares credit Statcounter Global Stats, CC-BY-SA-3.0) ·
+            RUM Archive (Cloudflare BEACON) 2026-12-26 (CC-BY-SA-4.0) · baseline-browser-mapping
+            2.11.46 (W3C WebDX Community Group, Apache-2.0). The combined adapted usage dataset is
+            published at
+            <a
+              href="https://shiptarget.graficos.net/api/usage"
+              target="_blank"
+              rel="noopener noreferrer"
+              >/api/usage</a
+            >
+            under CC-BY-SA-4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM
+            Archive and Cloudflare RUM / Cloudflare BEACON. Source versions and licences:
+            <a
+              href="https://shiptarget.graficos.net/api/meta"
+              target="_blank"
+              rel="noopener noreferrer"
+              >/api/meta</a
+            >.
+          </p>
+          <p>
+            Browser share and version data are estimates, not measurements of your own visitors.
+            Device slices come from RUM Archive's sampled traffic and are not a global census;
+            <code>all</code> slices come from caniuse-lite with a different sample and are not added
+            to device slices. Coverage percentages may be wrong or incomplete; data is provided
+            as-is, without warranty. ShipTarget is independent and not affiliated with, sponsored by
+            or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter,
+            Cloudflare, Akamai or RUM Archive.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./homepage.js"></script>
+  </body>
+</html>

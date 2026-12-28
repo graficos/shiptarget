@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T19:30:00.000Z",
+  "title": "Design System: ShipTarget",
+  "extensions": {
+    "colorMeta": {
+      "corbeau": {
+        "role": "primary",
+        "displayName": "Corbeau",
+        "canonical": "oklab(19.12% 0.0046 -0.0175)",
+        "tonalRamp": [
+          "#0d0d13",
+          "#13131c",
+          "#1d1d28",
+          "#2d2d39",
+          "#4a4a58",
+          "#747482",
+          "#a5a5b1",
+          "#e8e8ee"
+        ]
+      },
+      "blue-graphite": {
+        "role": "neutral",
+        "displayName": "Blue Graphite",
+        "canonical": "oklab(34.54% 0.0059 -0.0108)",
+        "tonalRamp": [
+          "#1f1f24",
+          "#2a2a30",
+          "#3a383f",
+          "#4b4952",
+          "#63616b",
+          "#83818c",
+          "#b0aeb8",
+          "#e9e8ec"
+        ]
+      },
+      "often-orange": {
+        "role": "primary",
+        "displayName": "Often Orange",
+        "canonical": "oklab(71.5% 0.1481 0.1039)",
+        "tonalRamp": [
+          "#4c1c0e",
+          "#7d2f18",
+          "#b54823",
+          "#ff714e",
+          "#ff8f72",
+          "#ffad97",
+          "#ffcfc1",
+          "#fff1ec"
+        ]
+      },
+      "lush-aqua": {
+        "role": "secondary",
+        "displayName": "Lush Aqua",
+        "canonical": "oklab(36.8% -0.0426 -0.0715)",
+        "tonalRamp": [
+          "#06262e",
+          "#0a3a43",
+          "#004466",
+          "#0b5d76",
+          "#2f7c95",
+          "#5a9cb3",
+          "#9ac6d5",
+          "#d9eff5"
+        ]
+      },
+      "perfect-white": {
+        "role": "neutral",
+        "displayName": "Perfect White",
+        "canonical": "oklab(95.07% 0.0021 0.0006)",
+        "tonalRamp": [
+          "#6f6f77",
+          "#8a8a91",
+          "#adadb3",
+          "#c7c7cb",
+          "#dedee0",
+          "#f0eeee",
+          "#f8f7f7",
+          "#ffffff"
+        ]
+      },
+      "ready-bg": {
+        "role": "tertiary",
+        "displayName": "Kelp Mint",
+        "canonical": "#d5f0e3",
+        "tonalRamp": [
+          "#0b3d2f",
+          "#0b5a45",
+          "#0f7259",
+          "#13805f",
+          "#46a487",
+          "#7cc6ad",
+          "#b0e0d0",
+          "#d5f0e3"
+        ]
+      },
+      "fallback-bg": {
+        "role": "tertiary",
+        "displayName": "Buoy Amber",
+        "canonical": "#ffe2b8",
+        "tonalRamp": [
+          "#4c2a00",
+          "#7a4400",
+          "#9a5700",
+          "#c46a00",
+          "#e4952c",
+          "#f6b95a",
+          "#ffd490",
+          "#ffe2b8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Montserrat 900 Italic",
+        "purpose": "Rulings, section lessons, stamps and seals only."
+      },
+      "headline": {
+        "displayName": "Montserrat 900 Italic Small",
+        "purpose": "Card and ledger headlines, stamps."
+      },
+      "body": {
+        "displayName": "IBM Plex Sans",
+        "purpose": "Prose, controls and explanatory copy."
+      },
+      "label": {
+        "displayName": "IBM Plex Mono Label",
+        "purpose": "Uppercase field captions, table headers, chips."
+      },
+      "data": {
+        "displayName": "IBM Plex Mono Data",
+        "purpose": "Queries, coverage figures, URLs, timestamps and code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-sheet",
+        "value": "0 18px 36px -26px rgb(19 19 28 / 0.5), 0 1px 2px rgb(19 19 28 / 0.06)",
+        "purpose": "Ledger, gradebook, paper digest and notification builder surfaces."
+      },
+      {
+        "name": "workbench-panel",
+        "value": "0 1px 0 color-mix(in oklab, var(--g-color-blue-graphite) 14%, transparent), 0 28px 50px -30px color-mix(in oklab, var(--g-color-corbeau) 52%, transparent)",
+        "purpose": "Query inspector and notification builder panels."
+      },
+      {
+        "name": "badge-lift",
+        "value": "drop-shadow(0 2px 2px rgb(19 19 28 / 0.22))",
+        "purpose": "Status badges and sticker labels."
+      },
+      {
+        "name": "stamp-lift",
+        "value": "0 3px 0 color-mix(in oklab, var(--st-ready-line) 45%, transparent)",
+        "purpose": "Tactile verdict stamps."
+      },
+      {
+        "name": "seal",
+        "value": "0 8px 14px -8px rgb(19 19 28 / 0.5)",
+        "purpose": "Gold Ship it seal on the orange waitlist band."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Meter width and reveal transitions."
+      },
+      {
+        "name": "stamp-in",
+        "value": "0.34s cubic-bezier(0.2, 0.9, 0.25, 1)",
+        "purpose": "Verdict stamp lands with a slight overshoot."
+      },
+      {
+        "name": "theme-reveal",
+        "value": "0.56s cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "GThemeSwitcher view-transition wipe."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xl",
+        "value": "1080px"
+      },
+      {
+        "name": "lg",
+        "value": "960px"
+      },
+      {
+        "name": "nav",
+        "value": "880px"
+      },
+      {
+        "name": "md",
+        "value": "760px"
+      },
+      {
+        "name": "sm",
+        "value": "520px"
+      },
+      {
+        "name": "xs",
+        "value": "420px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid orange action for the main task on a surface.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#waitlist\">Join the waitlist</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem 1.75rem; border-radius: .25rem; background: #ff714e; color: #13131c; font-family: \"IBM Plex Sans\", sans-serif; font-weight: 700; text-decoration: none; transition: background-color .15s, color .15s; } .ds-btn-primary:hover { background: #13131c; color: #f0eeee; } .ds-btn-primary:focus-visible { outline: 2px solid #004466; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Dashed Button",
+      "kind": "button",
+      "refersTo": "button-dashed",
+      "description": "Secondary action with a dashed orange frame and low tint fill.",
+      "html": "<button class=\"ds-btn-dashed\" type=\"button\">Clear bar</button>",
+      "css": ".ds-btn-dashed { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1.1rem; border: 1px dashed #ff714e; border-radius: .25rem; background: color-mix(in oklab, #ff714e 10%, transparent); color: #13131c; font-family: \"IBM Plex Sans\", sans-serif; font-weight: 700; cursor: pointer; } .ds-btn-dashed:hover { background: color-mix(in oklab, #ff714e 20%, transparent); } .ds-btn-dashed:focus-visible { outline: 2px solid #004466; outline-offset: 2px; } .ds-btn-dashed:disabled { cursor: not-allowed; opacity: .5; }"
+    },
+    {
+      "name": "Ready Badge",
+      "kind": "chip",
+      "refersTo": "badge-ready",
+      "description": "Kelp-mint pill with star icon and explicit Ship it! label.",
+      "html": "<span class=\"ds-badge-ready\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 1.9l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z\" fill=\"currentColor\"/></svg>Ship it!</span>",
+      "css": ".ds-badge-ready { display: inline-flex; align-items: center; gap: .38rem; width: fit-content; padding: .42rem .8rem .4rem; border: 1.5px solid #0b4a36; border-radius: 9999px; background: #cdefd9; color: #0b4a36; font-family: \"IBM Plex Sans\", sans-serif; font-size: .875rem; font-weight: 700; line-height: 1.2; filter: drop-shadow(0 2px 2px rgb(19 19 28 / .22)); }"
+    },
+    {
+      "name": "Lifejacket Badge",
+      "kind": "chip",
+      "refersTo": "badge-lifejacket",
+      "description": "Buoy-yellow rectangular badge with lifebuoy icon for fallback-needed states.",
+      "html": "<span class=\"ds-badge-lifejacket\">Needs a lifejacket</span>",
+      "css": ".ds-badge-lifejacket { display: inline-flex; align-items: center; gap: .38rem; width: fit-content; padding: .42rem .8rem .4rem; border: 1.5px solid #3d2a00; border-radius: .25rem; background: #ffe08a; color: #3d2a00; font-family: \"IBM Plex Sans\", sans-serif; font-size: .875rem; font-weight: 700; line-height: 1.2; filter: drop-shadow(0 2px 2px rgb(19 19 28 / .22)); }"
+    },
+    {
+      "name": "Verdict Stamp",
+      "kind": "custom",
+      "refersTo": "stamp-fallback",
+      "description": "Rotated tactile stamp that lands when a readiness verdict changes.",
+      "html": "<span class=\"ds-stamp\">Use a fallback</span>",
+      "css": ".ds-stamp { display: inline-flex; align-items: center; gap: .42rem; padding: .38rem .68rem .4rem; border: 2px solid #7a4400; border-radius: .25rem; background: #ffe2b8; color: #7a4400; font-family: Montserrat, sans-serif; font-size: 1.22rem; font-style: italic; font-weight: 900; line-height: 1; white-space: nowrap; rotate: -2.5deg; box-shadow: 0 3px 0 color-mix(in oklab, #c46a00 45%, transparent); animation: ds-stamp-in .34s cubic-bezier(.2, .9, .25, 1) both; } @keyframes ds-stamp-in { 0% { opacity: 0; scale: 1.28; rotate: -8deg; } 100% { opacity: 1; scale: 1; rotate: -2.5deg; } }"
+    },
+    {
+      "name": "Notify Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Monospace natural-language request field in the notification builder.",
+      "html": "<label class=\"ds-label\" for=\"ds-notify\">Notify me when…</label><input id=\"ds-notify\" class=\"ds-input\" placeholder=\"Subgrid is widely available in Germany on mobile\" />",
+      "css": ".ds-label { display: block; margin-bottom: .3rem; color: #5c5a62; font-family: \"IBM Plex Mono\", monospace; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; } .ds-input { box-sizing: border-box; width: 100%; padding: .5rem .65rem; border: 1px solid #8f8b96; border-radius: .25rem; background: #ffffff; color: #13131c; font-family: \"IBM Plex Mono\", monospace; font-size: .78rem; line-height: 1.4; } .ds-input::placeholder { color: #6a6770; } .ds-input:focus-visible { border-color: #ff714e; outline: 2px solid #004466; outline-offset: 1px; }"
+    },
+    {
+      "name": "Query Pill",
+      "kind": "chip",
+      "refersTo": "button-dashed",
+      "description": "Radio pill carrying a Browserslist query string; active state uses the orange action ground.",
+      "html": "<label class=\"ds-query-pill ds-query-pill--active\"><span>baseline widely available</span></label><label class=\"ds-query-pill\"><span>baseline 2025</span></label>",
+      "css": ".ds-query-pill { display: inline-flex; align-items: center; padding: .42rem .65rem; border: 1px solid #c8c5cc; border-radius: .25rem; background: transparent; color: #13131c; font-family: \"IBM Plex Mono\", monospace; font-size: .78rem; font-weight: 500; line-height: 1.25; cursor: pointer; } .ds-query-pill:hover { background: #eceaea; } .ds-query-pill--active { border-color: #ff714e; background: #ff714e; color: #13131c; } .ds-query-pill:focus-within { outline: 2px solid #004466; outline-offset: 2px; }"
+    },
+    {
+      "name": "Paper Card",
+      "kind": "card",
+      "refersTo": "input",
+      "description": "White paper sheet with a hairline border and soft downward sheet shadow.",
+      "html": "<article class=\"ds-paper-card\"><p class=\"ds-label\">Worked example · live</p><h3>Popover</h3><p>baseline widely available · Global · All devices</p></article>",
+      "css": ".ds-paper-card { padding: 1.3rem 1.35rem 1.15rem; border: 1px solid rgb(58 56 63 / .25); border-radius: .25rem; background: #ffffff; color: #13131c; box-shadow: 0 18px 36px -26px rgb(19 19 28 / .5), 0 1px 2px rgb(19 19 28 / .06); font-family: \"IBM Plex Sans\", sans-serif; } .ds-paper-card h3 { margin: .3rem 0 .2rem; font-family: Montserrat, sans-serif; font-size: 2rem; font-style: italic; font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }"
+    },
+    {
+      "name": "Dark URL Well",
+      "kind": "custom",
+      "refersTo": "input",
+      "description": "Night inset panel for live feed URLs and code with white monospace text in both themes.",
+      "html": "<div class=\"ds-url-well\"><span class=\"ds-url-label\">Generated feed URL · live</span><code>https://shiptarget.graficos.net/api/feed?q=baseline+widely+available</code></div>",
+      "css": ".ds-url-well { display: grid; gap: .45rem; padding: .6rem .7rem; border-radius: .25rem; background: #24222a; color: #f0eeee; } .ds-url-label { color: rgb(240 238 238 / .78); font-family: \"IBM Plex Mono\", monospace; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; } .ds-url-well code { display: block; padding: .42rem .5rem; border-radius: 3px; background: rgb(0 0 0 / .28); color: #f0eeee; font-family: \"IBM Plex Mono\", monospace; font-size: .7rem; line-height: 1.5; overflow-wrap: anywhere; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Readiness Desk",
+    "overview": "ShipTarget keeps the graficos.net g-* system and trims it to the working parts. The public pages use a dark graphite header, one orange action, Montserrat 900 italic titles, IBM Plex Sans prose and IBM Plex Mono data. The app pages use a separate VS Code-style shell with an activity rail, top bar, scrollable tool canvas, side panel and status bar, so tools can grow without crowding the public pages.\n\nThe app has two tools today: a calm readiness inspector with clear target controls, a searchable feature list and a readable result, and a static Fallbacks and polyfills reference. Notifications open in a side panel from the activity rail or top bar and share the inspector watch state. Fluent UI System Icons carry the tool actions, search, verdicts and blockers under unplugin-icons. The public pages keep paper example and form cards, a dark company band and small pastel status marks.\n\nThe visual authority is the graficos.net design system (@graficos/g-theme, g-tag, g-theme-switcher), extended here with ShipTarget status tones, night surfaces, app chrome, documentation tables and accessible form fields. Tokens live in src/styles/theme.css and src/styles/home.css.",
+    "keyCharacteristics": [
+      "Graphite and warm-white grounds with Often Orange reserved for actions and active states.",
+      "Montserrat 900 italic titles, IBM Plex Sans prose and IBM Plex Mono data and labels.",
+      "Separate app shell with activity rail, top bar, side panel and status bar for tools.",
+      "Inspector and Notifications never share one packed view: Notifications lives in a side panel.",
+      "Fluent UI System Icons via unplugin-icons, plus a static Fallbacks and polyfills reference.",
+      "Status badges pair shape, icon and text. Forms use visible labels, 48px controls and clear error text."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Ink Rule",
+        "body": "Pastel status grounds never use white or grey text. Pair each soft background with its deep ink and a matching line, and add a shape, icon and text label so status never relies on colour alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Orange-Reserve Rule",
+        "body": "Often Orange marks primary actions, active selections, the nav underline and the waitlist highlight. Wide surfaces stay graphite, paper or a status tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Estimate-Honesty Rule",
+        "body": "Any sample coverage figure carries a nearby line that says it is an estimate from the snapshot and does not measure your own visitors. Synthetic examples stay labelled.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-Is-For-Math Rule",
+        "body": "Use IBM Plex Mono for queries, coverage numbers, code, URLs, timestamps and labels. Use IBM Plex Sans for sentences. Montserrat italic sets page titles and stamps, never body copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Twelve-Pixel Floor Rule",
+        "body": "Functional UI text stays at 11px or larger. Body and meta copy stays at 12px or larger.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep the g-* base palette and type tokens (corbeau, blue-graphite, often-orange, lush-aqua, perfect-white; Montserrat 900 italic; IBM Plex Sans and Mono) and add ShipTarget tokens with the --st- prefix.",
+      "Do separate the public pages (Home, Docs, Waitlist) from the app shell (Inspector, Fallbacks, Notifications side panel).",
+      "Do keep the inspector to one tool per view and put Notifications in a side panel instead of beside it.",
+      "Do use Fluent UI System Icons from unplugin-icons for tool actions and data state, with aria-hidden on decorative icons and aria-label or title on icon-only controls.",
+      "Do pair status colours with shape, icon and text, and keep deep ink on pastel grounds.",
+      "Do show sample estimates with a nearby note and keep the two coverage numbers separate.",
+      "Do mark the current page and current tool with aria-current or aria-expanded plus a visual indicator beyond colour.",
+      "Do respect prefers-reduced-motion and keep focus-visible rings on every interactive control."
+    ],
+    "donts": [
+      "Don't place the query inspector and the notifications builder in the same view.",
+      "Don't add stickers, repeated hatch strips, decorative labels or layers of small details to fill space.",
+      "Don't use white or pale text on pastel status backgrounds.",
+      "Don't use Often Orange as a page wash.",
+      "Don't use Montserrat italic for body copy, tables or code.",
+      "Don't use em dashes, semicolons, decorative emojis or 'it is X, not Y' phrasing in UI copy.",
+      "Don't merge all and device slices or call estimates measurements of a visitor's own audience.",
+      "Don't present the static fallback list as engine-tested or as a complete polyfill catalogue."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "5a4212e69796d30b026dc609c059151e8746cc3927972845629ae28f20735ee4"
+  }
+}
