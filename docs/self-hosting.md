@@ -134,7 +134,7 @@ pnpm exec wrangler secret delete SYNC_TRIGGER_TOKEN
 
 The daily Cron Trigger does not use this secret and keeps running.
 
-Containers require the Workers Paid plan. A daily `basic` instance run is short (about 30 seconds) and fits inside the included container usage. In the hosted repo, Workers Builds auto-deploys both `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`) on push to `main`; self-hosters should connect `apps/sync` as its own Workers Builds project (root directory `apps/sync`) or deploy it with `pnpm deploy`.
+Containers require the Workers Paid plan. A daily `basic` instance run is short (about 30 seconds) and fits inside the included container usage. In the hosted repo, Workers Builds auto-deploys both `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`) on push to `main`; self-hosters should connect `apps/sync` as its own Workers Builds project (root directory `apps/sync`) or deploy it with `pnpm deploy`. Build previews are not needed: `shiptarget-sync` has previews off, and previews must not point at production R2 or scheduled jobs. If you enable Worker Previews later (`npx wrangler preview`), add a `previews` block with preview-only bindings and resources.
 
 ## Refresh data manually
 
