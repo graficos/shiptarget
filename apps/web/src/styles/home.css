@@ -4524,6 +4524,85 @@ main:focus {
   color: var(--g-text-muted);
 }
 
+/* ---------- Home scholastic motifs ----------
+   Old-map notes taken from docs/design/mascot/README.md: a delicate dashed
+   shipping track, a compass rose and a postal date stamp. Decoration only:
+   aria-hidden, behind section content (motifs stay z:auto and paint before
+   the relatively positioned container), hidden once sections stack. */
+
+.home-hero,
+.home-section,
+.home-data {
+  position: relative;
+}
+
+.home-hero > .container,
+.home-section > .container,
+.home-data > .container {
+  position: relative;
+}
+
+.home-motif {
+  position: absolute;
+  pointer-events: none;
+}
+
+.home-motif--route {
+  top: 0.5rem;
+  right: clamp(1.125rem, 4vw, 3rem);
+  width: clamp(16rem, 26vw, 24rem);
+  height: auto;
+  color: var(--g-accent);
+  opacity: 0.45;
+}
+
+/* The corner compass bleeds off the section edge; clip it there. */
+.home-section {
+  overflow: clip;
+}
+
+.home-motif--compass {
+  bottom: -10.5rem;
+  right: -10.5rem;
+  width: 21rem;
+  height: auto;
+  color: var(--st-data-target);
+  opacity: 0.2;
+  transform: rotate(-14deg);
+}
+
+.home-motif--compass text {
+  font-family: var(--g-font-mono);
+}
+
+.home-motif--stamp {
+  top: 2.6rem;
+  right: clamp(1.125rem, 4vw, 3rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.4rem 0.62rem;
+  border: 1.5px dashed var(--g-color-corbeau);
+  border-radius: 3px;
+  background-color: var(--st-gold-star);
+  color: var(--g-color-corbeau);
+  font-family: var(--g-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transform: rotate(3deg);
+  box-shadow: var(--st-sticker-shadow);
+  user-select: none;
+}
+
+.home-motif--stamp .icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
 /* ---------- App ---------- */
 
 .page-head {
@@ -5198,6 +5277,11 @@ main:focus {
   .docs-layout,
   .waitlist-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Decorative chart notes leave once sections stack. */
+  .home-motif {
+    display: none;
   }
 
   .home-steps__grid {
