@@ -93,7 +93,15 @@ Containers require the Workers Paid plan. A daily `basic` instance run is short 
 
 ## Refresh data manually
 
-Run `node scripts/sync-data.ts` and upload the new key, use the Cloudflare sync Worker above, or trigger the manual `Sync data` GitHub Actions workflow (it needs `CLOUDFLARE_API_TOKEN` with R2 edit and `CLOUDFLARE_ACCOUNT_ID` secrets). A snapshot whose content hash is unchanged is skipped; the Worker keeps serving it. New content gets a new key, which becomes the newest snapshot automatically and bypasses old cache entries. To roll back, delete the newer objects under `snapshots/v1/` in R2.
+Run `node scripts/sync-data.ts` and upload the new key, use the Cloudflare sync Worker above, or trigger the manual `Sync data` GitHub Actions workflow (it needs `CLOUDFLARE_API_TOKEN` with R2 edit and `CLOUDFLARE_ACCOUNT_ID` secrets). A snapshot whose content hash is unchanged is skipped; the Worker keeps serving it. New content gets a new key, which becomes the newest snapshot automatically and bypasses old cache entries. To roll back, see below.
+
+## Roll back a snapshot
+
+Snapshots are immutable objects named `snapshots/v1/<publishedAt>-<contentHash>.json`; the Worker serves the newest valid key. To roll back:
+
+1. Delete the newer snapshot objects under `snapshots/v1/` in R2 (Cloudflare dashboard or R2 API; `wrangler r2 object` has no list command).
+2. Update `state/latest-content-hash` to the content hash of the snapshot that should now be latest (the 64-hex part of its key), or delete the marker so the next sync compares from scratch and re-uploads. A stale marker can make the next sync skip an upload.
+3. Cache keys include the snapshot hash, so snapshots are cached separately; no cache purge is normally needed.
 
 ## Licence duties when you publish
 
