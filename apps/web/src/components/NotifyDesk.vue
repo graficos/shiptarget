@@ -1,0 +1,275 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import IconSparkle from "~icons/fluent/sparkle-24-regular";
+import IconCopy from "~icons/fluent/copy-24-regular";
+import IconOpen from "~icons/fluent/open-24-regular";
+import { readinessData } from "../data/readiness.ts";
+import { desk, watchState } from "../lib/desk.ts";
+import { BROWSER_LABELS, feedUrl, type SupportBrowser } from "../lib/readiness.ts";
+import { parseWatchText, type ParsedWatch } from "../lib/nlp.ts";
+
+const prompt = ref("");
+const lastParsed = ref<ParsedWatch | null>(null);
+const copied = ref(false);
+const preview = ref<{ kind: "idle" | "loading" | "ok" | "error"; text: string }>({
+  kind: "idle",
+  text: "",
+});
+
+const examples = [
+  {
+    label: "Subgrid in Germany on mobile",
+    text: "Notify me when Subgrid is widely available in Germany on mobile",
+  },
+  {
+    label: "Safari and Anchor positioning",
+    text: "Tell me when Safari supports Anchor positioning",
+  },
+  {
+    label: ":has() at 95% in the US",
+    text: "Ping me when :has() hits 95% in the US",
+  },
+];
+
+const url = computed(() => feedUrl(readinessData, watchState.value));
+const barLabel = computed(() => (desk.minCoverage > 0 ? `${desk.minCoverage}% minimum` : "Off"));
+const browserOptions = Object.entries(BROWSER_LABELS) as Array<[SupportBrowser, string]>;
+
+function applyPrompt(): void {
+  const text = prompt.value.trim();
+  if (text === "") {
+    lastParsed.value = null;
+    return;
+  }
+  const parsed = parseWatchText(text, readinessData);
+  if (parsed.queryId) desk.queryId = parsed.queryId;
+  if (parsed.featureId) desk.featureId = parsed.featureId;
+  if (parsed.region) desk.region = parsed.region;
+  if (parsed.device) desk.device = parsed.device;
+  if (parsed.minCoverage !== undefined) desk.minCoverage = parsed.minCoverage;
+  if (parsed.browser) desk.browser = parsed.browser;
+  if (parsed.cadence) desk.cadence = parsed.cadence;
+  if (parsed.format) desk.format = parsed.format;
+  lastParsed.value = parsed;
+}
+
+function useExample(text: string): void {
+  prompt.value = text;
+  applyPrompt();
+}
+
+async function copyUrl(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(url.value);
+    copied.value = true;
+    window.setTimeout(() => (copied.value = false), 1800);
+  } catch {
+    preview.value = {
+      kind: "error",
+      text: "Could not access the clipboard. Select the URL and copy it.",
+    };
+  }
+}
+
+async function checkLive(): Promise<void> {
+  preview.value = { kind: "loading", text: "Checking the live feed..." };
+  try {
+    const response = await fetch(url.value);
+    if (!response.ok) {
+      preview.value = {
+        kind: "error",
+        text: `The live feed returned ${response.status}. Check the query or slice.`,
+      };
+      return;
+    }
+    const type = (response.headers.get("content-type") ?? "unknown type").split(";")[0];
+    if (type.includes("json")) {
+      const payload = (await response.json()) as { items?: unknown[] };
+      const count = Array.isArray(payload.items) ? payload.items.length : 0;
+      preview.value = {
+        kind: "ok",
+        text: `200 OK. ${type}. ${count} ${count === 1 ? "event" : "events"} in the current snapshot. Live feeds stay empty until a new snapshot changes an answer.`,
+      };
+    } else {
+      preview.value = { kind: "ok", text: `200 OK. ${type}. The feed answers live.` };
+    }
+  } catch (error) {
+    preview.value = {
+      kind: "error",
+      text:
+        error instanceof Error
+          ? `Could not reach the live feed. ${error.message}`
+          : "Could not reach the live feed.",
+    };
+  }
+}
+</script>
+
+<template>
+  <div class="notify">
+    <form class="notify__form" @submit.prevent="applyPrompt">
+      <label class="st-label notify__label" for="notify-prompt">Notify me when</label>
+      <div class="notify__input-row">
+        <input
+          id="notify-prompt"
+          v-model="prompt"
+          class="notify__input"
+          type="text"
+          name="notify"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Subgrid is widely available in Germany on mobile"
+          aria-describedby="notify-hint"
+        />
+        <button class="g-button g-button--solid g-button--sm notify__read" type="submit">
+          Read request
+        </button>
+      </div>
+      <p id="notify-hint" class="notify__hint">
+        This preview reads simple phrases with local rules. Hosted natural-language watches are
+        planned.
+      </p>
+    </form>
+
+    <div class="notify__examples" role="group" aria-label="Sample notification requests">
+      <span class="st-label">Sample</span>
+      <button
+        v-for="example in examples"
+        :key="example.text"
+        class="chip"
+        type="button"
+        :class="{ 'is-active': prompt === example.text }"
+        :aria-pressed="prompt === example.text"
+        @click="useExample(example.text)"
+      >
+        {{ example.label }}
+      </button>
+    </div>
+
+    <div v-if="lastParsed" class="notify__parsed" aria-live="polite">
+      <template v-if="lastParsed.recognized.length > 0">
+        <p class="notify__parsed-title"><IconSparkle aria-hidden="true" /> Applied settings</p>
+        <ul class="notify__chips">
+          <li v-for="item in lastParsed.recognized" :key="item" class="notify__chip">
+            {{ item }}
+          </li>
+        </ul>
+      </template>
+      <p v-else class="notify__parsed-title notify__parsed-title--miss">No matching settings</p>
+      <p v-if="lastParsed.notes.length" class="notify__notes">{{ lastParsed.notes.join(" ") }}</p>
+    </div>
+
+    <fieldset class="notify__audience">
+      <legend class="st-label">Watch settings</legend>
+      <div class="notify__grid">
+        <label class="notify__field">
+          <span class="st-label">Target</span>
+          <select v-model="desk.queryId" class="notify__control">
+            <option v-for="query in readinessData.queries" :key="query.id" :value="query.id">
+              {{ query.q }}
+            </option>
+          </select>
+        </label>
+        <label class="notify__field">
+          <span class="st-label">Region</span>
+          <select v-model="desk.region" class="notify__control">
+            <option v-for="region in readinessData.regions" :key="region.id" :value="region.id">
+              {{ region.label }}
+            </option>
+          </select>
+        </label>
+        <label class="notify__field">
+          <span class="st-label">Device</span>
+          <select v-model="desk.device" class="notify__control">
+            <option v-for="device in readinessData.devices" :key="device.id" :value="device.id">
+              {{ device.label }}
+            </option>
+          </select>
+        </label>
+        <label class="notify__field">
+          <span class="st-label">Watched browser</span>
+          <select v-model="desk.browser" class="notify__control">
+            <option value="">Any browser</option>
+            <option v-for="[value, label] in browserOptions" :key="value" :value="value">
+              {{ label }}
+            </option>
+          </select>
+        </label>
+        <label class="notify__field">
+          <span class="st-label">Cadence</span>
+          <select v-model="desk.cadence" class="notify__control">
+            <option value="weekly">Weekly (last 7 days)</option>
+            <option value="instant">Instant (latest change)</option>
+          </select>
+        </label>
+        <label class="notify__field">
+          <span class="st-label">Format</span>
+          <select v-model="desk.format" class="notify__control">
+            <option value="atom">Atom</option>
+            <option value="rss">RSS</option>
+            <option value="json">JSON Feed</option>
+          </select>
+        </label>
+        <label class="notify__field notify__field--range">
+          <span class="tune__head">
+            <span class="st-label">Coverage bar</span>
+            <output class="tune__output st-mono" :class="{ 'is-set': desk.minCoverage > 0 }">
+              {{ barLabel }}
+            </output>
+          </span>
+          <input
+            v-model.number="desk.minCoverage"
+            class="range"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            aria-label="Optional minimum native coverage bar. Zero turns it off."
+          />
+        </label>
+      </div>
+      <p class="notify__device-note">
+        Device slices use sampled RUM Archive traffic. They are not a global census.
+        <code>all</code> slices use caniuse-lite. Do not add them together.
+      </p>
+    </fieldset>
+
+    <div class="notify__url">
+      <div class="notify__url-bar">
+        <span class="st-label">Feed URL</span>
+        <button class="copy-button" type="button" @click="copyUrl">
+          <IconCopy aria-hidden="true" />
+          <span>{{ copied ? "Copied" : "Copy" }}</span>
+        </button>
+      </div>
+      <code class="notify__url-code">{{ url }}</code>
+      <div class="notify__actions">
+        <a
+          class="g-button g-button--solid g-button--sm"
+          :href="url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open feed
+          <IconOpen aria-hidden="true" />
+        </a>
+        <button
+          class="g-button g-button--dashed g-button--sm"
+          type="button"
+          :disabled="preview.kind === 'loading'"
+          @click="checkLive"
+        >
+          {{ preview.kind === "loading" ? "Checking..." : "Check response" }}
+        </button>
+      </div>
+      <p
+        v-if="preview.kind !== 'idle'"
+        class="notify__status"
+        :class="`notify__status--${preview.kind}`"
+        role="status"
+      >
+        {{ preview.text }}
+      </p>
+    </div>
+  </div>
+</template>

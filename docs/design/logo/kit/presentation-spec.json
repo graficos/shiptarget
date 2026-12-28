@@ -1,0 +1,45 @@
+{
+  "brand": "ShipTarget",
+  "tagline": "Browser feature readiness and change feeds",
+  "brief": "An independent readiness desk for front-end teams: check whether every browser in your Browserslist target supports a web feature, see what blocks it, and subscribe to calm notification feeds when status changes.",
+  "adjectives": ["calm", "scholastic", "precise", "friendly", "reliable"],
+  "criteria": "Success: 100% solid mono performance at 16 px, zero stroke or multi-color degradation, independent of product renaming, and harmonizes with the Utopian Scholastic visual world.",
+  "industry": "developer-tools",
+  "mockups": ["favicon-tab", "app-icon", "readme", "terminal", "website", "sticker"],
+  "nav": ["Inspector", "Docs", "Waitlist"],
+  "brand_color": "#FF714E",
+  "tile_color": "#13131C",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "Ready Stamp · logo kit",
+  "designer": "graficos",
+  "concepts": [
+    {
+      "name": "Ready Stamp",
+      "symbol": "masters/shiptarget-symbol-orange.svg",
+      "lockup": "masters/shiptarget-horizontal-orange.svg",
+      "stacked": "masters/shiptarget-stacked-orange.svg",
+      "avatar": "masters/shiptarget-app-icon.svg",
+      "symbol_on_tile": "masters/shiptarget-symbol-orange.svg",
+      "symbol_on_dark": "masters/shiptarget-symbol-orange.svg",
+      "lockup_on_dark": "masters/shiptarget-horizontal-on-dark.svg",
+      "stacked_on_dark": "masters/shiptarget-stacked-on-dark.svg",
+      "idea": "A tilted verdict tile (-6°) with a bold check cut out in negative space: stamped ready.",
+      "rationale": [
+        "Pure solid geometry: zero stroke degradation, scales down to 16 px with 100% clarity.",
+        "Direct tie-in to the 'Ship it!' verdict stamp and animated stamp-in interaction.",
+        "Works in solid mono (black on white, white on dark, or Often Orange tile).",
+        "Decoupled from naming: remains 100% valid if the working title evolves.",
+        "Logotype set in Lexend 700, converted to outlines; pairs with IBM Plex Sans and Mono.",
+        "Frees the brand mascot to be developed independently for illustrations and badge accessories."
+      ]
+    }
+  ],
+  "recommendation": "The Ready Stamp kit: symbol, wordmark, lockups, web icons and guidelines.",
+  "next_steps": [
+    "Apply the Ready Stamp to the header brand mark and favicon.",
+    "Adopt Lexend 700 for display headings across the design system.",
+    "Develop the brand mascot independently for illustrations, empty states and badges (maps, museum tags, archival plates).",
+    "Strokes are completely eliminated in the symbol; the mark is 100% vector boolean geometry."
+  ]
+}
