@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { GSelect } from "@graficos/g-select";
 import { GTag } from "@graficos/g-tag";
 import IconSearch from "~icons/fluent/search-24-regular";
 import IconCheck from "~icons/fluent/checkmark-circle-24-filled";
@@ -38,6 +39,14 @@ const featureLink = computed(() =>
 const barActive = computed(() => desk.minCoverage > 0);
 const barLabel = computed(() => (barActive.value ? `${desk.minCoverage}% minimum` : "Off"));
 const defaultQueryId = readinessData.queries[0]!.id;
+const regionItems = readinessData.regions.map((entry) => ({
+  value: entry.id,
+  label: entry.label,
+}));
+const deviceItems = readinessData.devices.map((entry) => ({
+  value: entry.id,
+  label: entry.label,
+}));
 const quickPicks = computed(() =>
   ["popover", "subgrid", "view-transitions", "anchor-positioning"]
     .map((id) => readinessData.features.find((entry) => entry.id === id))
@@ -225,20 +234,12 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
 
       <label class="control-field">
         <span class="control-label">Region</span>
-        <select v-model="desk.region" class="control-select">
-          <option v-for="region in readinessData.regions" :key="region.id" :value="region.id">
-            {{ region.label }}
-          </option>
-        </select>
+        <GSelect v-model="desk.region" class="control-select" :items="regionItems" />
       </label>
 
       <label class="control-field">
         <span class="control-label">Device</span>
-        <select v-model="desk.device" class="control-select">
-          <option v-for="device in readinessData.devices" :key="device.id" :value="device.id">
-            {{ device.label }}
-          </option>
-        </select>
+        <GSelect v-model="desk.device" class="control-select" :items="deviceItems" />
       </label>
 
       <label class="control-field control-field--range">

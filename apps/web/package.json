@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@graficos/g-card": "catalog:",
+    "@graficos/g-select": "^0.1.1",
     "@graficos/g-tag": "^0.2.0",
     "@graficos/g-theme": "^0.2.0",
     "@graficos/g-theme-switcher": "^0.3.0",

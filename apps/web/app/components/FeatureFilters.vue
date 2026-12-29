@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { GSelect } from "@graficos/g-select";
 
 const props = defineProps<{
   topics: Array<{ id: string; title: string }>;
@@ -17,37 +18,39 @@ const emit = defineEmits<{
   clear: [];
 }>();
 
-const topicOptions = computed(() =>
-  props.lockedTopic ? props.topics.filter((item) => item.id === props.topic) : props.topics,
-);
+const topicItems = computed(() => [
+  ...(props.lockedTopic ? [] : [{ value: "all", label: "All areas" }]),
+  ...props.topics
+    .filter((item) => !props.lockedTopic || item.id === props.topic)
+    .map((item) => ({ value: item.id, label: item.title })),
+]);
+
+const baselineItems = [
+  { value: "all", label: "Any status" },
+  { value: "widely", label: "Widely available" },
+  { value: "newly", label: "Newly available" },
+  { value: "limited", label: "Limited availability" },
+];
 </script>
 
 <template>
   <div class="catalog-filters">
     <label>
       <span>Area</span>
-      <select
-        :value="topic"
+      <GSelect
+        :model-value="topic"
+        :items="topicItems"
         :disabled="lockedTopic"
-        @change="emit('update:topic', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-if="!lockedTopic" value="all">All areas</option>
-        <option v-for="item in topicOptions" :key="item.id" :value="item.id">
-          {{ item.title }}
-        </option>
-      </select>
+        @update:model-value="emit('update:topic', $event)"
+      />
     </label>
     <label>
       <span>Baseline</span>
-      <select
-        :value="baseline"
-        @change="emit('update:baseline', ($event.target as HTMLSelectElement).value)"
-      >
-        <option value="all">Any status</option>
-        <option value="widely">Widely available</option>
-        <option value="newly">Newly available</option>
-        <option value="limited">Limited availability</option>
-      </select>
+      <GSelect
+        :model-value="baseline"
+        :items="baselineItems"
+        @update:model-value="emit('update:baseline', $event)"
+      />
     </label>
     <label class="catalog-check">
       <input

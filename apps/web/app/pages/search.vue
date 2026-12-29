@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
+import { GSelect } from "@graficos/g-select";
 import IconSearch from "~icons/fluent/search-24-regular";
 import {
   searchContextMeta,
@@ -17,6 +18,21 @@ const topic = ref("all");
 const baseline = ref("all");
 const fallbackOnly = ref(false);
 const hits = ref<SearchHit[]>([]);
+const typeItems = [
+  { value: "all", label: "Everything" },
+  { value: "feature", label: "Features" },
+  { value: "docs", label: "Docs" },
+];
+const topicItems = computed(() => [
+  { value: "all", label: "All areas" },
+  ...allTopics().map((item) => ({ value: item.id, label: item.title })),
+]);
+const baselineItems = [
+  { value: "all", label: "Any status" },
+  { value: "widely", label: "Widely available" },
+  { value: "newly", label: "Newly available" },
+  { value: "limited", label: "Limited availability" },
+];
 const loading = ref(false);
 const limited = ref(false);
 const searched = ref(false);
@@ -120,29 +136,25 @@ useSeoMeta({
       <div class="catalog-filters">
         <label>
           <span>Type</span>
-          <select v-model="type" @change="apply">
-            <option value="all">Everything</option>
-            <option value="feature">Features</option>
-            <option value="docs">Docs</option>
-          </select>
+          <GSelect v-model="type" :items="typeItems" @change="apply" />
         </label>
         <label>
           <span>Area</span>
-          <select v-model="topic" :disabled="type === 'docs'" @change="apply">
-            <option value="all">All areas</option>
-            <option v-for="item in allTopics()" :key="item.id" :value="item.id">
-              {{ item.title }}
-            </option>
-          </select>
+          <GSelect
+            v-model="topic"
+            :items="topicItems"
+            :disabled="type === 'docs'"
+            @change="apply"
+          />
         </label>
         <label>
           <span>Baseline</span>
-          <select v-model="baseline" :disabled="type === 'docs'" @change="apply">
-            <option value="all">Any status</option>
-            <option value="widely">Widely available</option>
-            <option value="newly">Newly available</option>
-            <option value="limited">Limited availability</option>
-          </select>
+          <GSelect
+            v-model="baseline"
+            :items="baselineItems"
+            :disabled="type === 'docs'"
+            @change="apply"
+          />
         </label>
         <label class="catalog-check">
           <input

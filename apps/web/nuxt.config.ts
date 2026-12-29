@@ -58,6 +58,7 @@ export default defineNuxtConfig({
   modules: ["@nuxt/content", "@nuxt/fonts", "nuxt-llms", "nuxt-agent-discovery"],
   css: [
     "@graficos/g-theme/style.css",
+    "@graficos/g-select/style.css",
     "@graficos/g-tag/style.css",
     "@graficos/g-theme-switcher/style.css",
     "@graficos/g-card/style.css",
