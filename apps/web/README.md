@@ -59,8 +59,9 @@ font stacks, and uses the Latin subset only.
 
 Fluent UI System Icons come from `@iconify-json/fluent` through `unplugin-icons/vite`
 (`~icons/fluent/<name>`). Browser favicons in `public/browsers/` come from
-[browser-logos](https://github.com/alrra/browser-logos) (`src/<browser>/<browser>.svg`). The
-logos and trademarks belong to their respective owners.
+[browser-logos](https://github.com/alrra/browser-logos) (`src/<browser>/<browser>.svg`). They
+identify browsers in support tables only, and the logos and trademarks belong to their respective
+owners. See `THIRD_PARTY_NOTICES.md` and `/legal#legal-logos` for the full disclaimer.
 
 ## Build output and hosting
 

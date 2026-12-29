@@ -19,6 +19,14 @@ The full Apache-2.0 licence text is in [LICENSE](LICENSE). The upstream web-feat
 
 caniuse's usage table states that its browser usage data is based on Statcounter GlobalStats and that mobile version information is extrapolated from other sources. When RUM Archive device slices are configured, ShipTarget publishes the combined adapted usage dataset at `/api/usage` under CC-BY-SA-4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON; both CC-BY-SA-3.0 and CC-BY-SA-4.0 source terms apply to their portions of the dataset. Without RUM data, the adapted caniuse-only dataset remains under CC-BY-SA-3.0. `/api/meta` and feed metadata repeat the attribution and licence information, and README, `/api/meta` and `/api/usage` include the data disclaimer. Source material links: https://caniuse.com/usage-table (caniuse usage table), https://gs.statcounter.com/ (Statcounter Global Stats), https://rumarchive.com/datasets/ (RUM Archive datasets). Data and usage-derived values are provided as-is, without warranty, under the source licences; the live notice is returned by `/api/usage` and `/api/meta`.
 
+## Browser logos and trademarks
+
+The web app ships browser logo SVG files from the [browser-logos](https://github.com/alrra/browser-logos) project under `apps/web/public/browsers/`: `chrome.svg`, `edge.svg`, `firefox.svg` and `safari.svg`. Everything in that project other than logos and trademarks is available under the [MIT License](https://github.com/alrra/browser-logos/blob/main/LICENSE.txt).
+
+Chrome and Chrome Android are trademarks of Google LLC. Microsoft Edge is a trademark of Microsoft Corporation. Firefox and Firefox Android are trademarks of the Mozilla Foundation. Safari and Safari iOS are trademarks of Apple Inc. All logos and trademarks are the property of their respective owners.
+
+ShipTarget uses these logos only to identify browsers in support tables. ShipTarget claims no ownership of the logos or names, and their use does not imply affiliation, sponsorship or endorsement by their owners. The site's full notice is on the legal and data notes page at `/legal`.
+
 ## Software bundled in the deployed Worker
 
 These packages appear in the Worker build and are redistributed as part of the deployed Worker service. Versions are from the build source map on 2026-12-27.

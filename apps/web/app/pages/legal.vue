@@ -67,6 +67,28 @@ const noticesUrl = `${siteLinks.github}/blob/main/THIRD_PARTY_NOTICES.md`;
           </p>
         </section>
 
+        <section id="legal-logos" class="docs-section" aria-labelledby="legal-logos-title">
+          <h2 id="legal-logos-title">Browser logos and trademarks</h2>
+          <p>
+            Feature pages show browser logos from the
+            <a
+              href="https://github.com/alrra/browser-logos"
+              target="_blank"
+              rel="noopener noreferrer"
+              >browser-logos</a
+            >
+            project next to browser names. Chrome and Chrome Android are trademarks of Google LLC.
+            Microsoft Edge is a trademark of Microsoft Corporation. Firefox and Firefox Android are
+            trademarks of the Mozilla Foundation. Safari and Safari iOS are trademarks of Apple Inc.
+            All logos and trademarks belong to their respective owners.
+          </p>
+          <p>
+            ShipTarget uses these logos only to identify the browsers in support tables. It claims
+            no ownership of the logos or names, and their use does not imply sponsorship,
+            endorsement or affiliation with their owners.
+          </p>
+        </section>
+
         <section
           id="legal-independence"
           class="docs-section"
@@ -75,9 +97,10 @@ const noticesUrl = `${siteLinks.github}/blob/main/THIRD_PARTY_NOTICES.md`;
           <h2 id="legal-independence-title">Independence</h2>
           <p>
             ShipTarget is an independent open-source project. It is not affiliated with, sponsored
-            by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse,
-            Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are
-            trademarks of Google; other names belong to their owners.
+            by or endorsed by Google, Mozilla Foundation, Microsoft, Apple, W3C, the WebDX Community
+            Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and
+            the Baseline logos are trademarks of Google; other names and logos belong to their
+            owners.
           </p>
           <p>
             ShipTarget uses the term Baseline as a factual label for feature status. It does not use
