@@ -129,7 +129,7 @@ Feeds, `/api/meta` and `/api/usage` include the license and attribution details 
 
 The snapshot compiler never runs in the Worker. The Worker imports only the edge-safe part of the core package. Its bundle is about 64 KiB gzipped, and the build fails if compiler code enters the bundle.
 
-The current snapshot has 1,244 features, 12 aliases for moved or split upstream features, 240 regions, 100,267 usage cells and 153 RUM device slices (RUM Archive date 2026-12-26: `mobile`, `desktop` and `tablet` for `global` and the top 50 RUM countries). The global `all` usage total is 97.54%, so 2.46% of users are unattributed and never count as supported.
+Each snapshot records its feature, alias, region, usage-cell and RUM device-slice counts, plus its RUM Archive date; <https://shiptarget.graficos.net/api/meta> reports the current snapshot's figures. RUM Archive supplies `mobile`, `desktop` and `tablet` slices for `global` and the top 50 RUM countries, while `all` slices come from caniuse-lite. Users without attribution never count as supported.
 
 Part of the Worker returns edge-cached responses keyed by the canonical query and the latest snapshot hash. A new snapshot gets a new cache key, so you do not need to purge the cache after a data update.
 
