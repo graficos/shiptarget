@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "check": "vp check",
+    "check": "node apps/web/scripts/build-catalog.ts --if-missing && vp check",
     "test": "vp run -r test",
     "build": "vp run -r build",
     "dev": "pnpm --filter @graficos/shiptarget-web dev",

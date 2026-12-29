@@ -246,6 +246,39 @@ async function handleFeature(url: URL, options: HandlerOptions): Promise<Respons
   );
 }
 
+async function handleCatalog(options: HandlerOptions): Promise<Response> {
+  const refs = sortRefs(await options.store.list());
+  if (refs.length === 0) {
+    return errorResponse(503, "No snapshots published", []);
+  }
+  const latestRef = refs[0]!;
+  const latest = await options.store.get(latestRef);
+  if (!latest) {
+    return errorResponse(503, "Latest snapshot data is unavailable", []);
+  }
+  const snapshot = latest.payload;
+  return json(
+    200,
+    {
+      snapshot: { hash: latestRef.contentHash, publishedAt: latestRef.publishedAt },
+      features: Object.values(snapshot.features)
+        .map((feature) => ({
+          id: feature.id,
+          name: feature.name,
+          description: feature.description,
+          baseline: feature.baseline,
+          support: feature.support,
+          spec: feature.spec,
+          ...(feature.group ? { group: feature.group } : {}),
+          ...(feature.discouraged ? { discouraged: true } : {}),
+        }))
+        .sort((left, right) => left.id.localeCompare(right.id)),
+      aliases: snapshot.aliases,
+    },
+    featureJsonHeaders(latestRef),
+  );
+}
+
 async function handleFeed(request: Request, url: URL, options: HandlerOptions): Promise<Response> {
   const parsed = parseWatchParams(url.searchParams);
   if (!parsed.ok) return errorResponse(400, "Invalid feed parameters", parsed.errors);
@@ -392,6 +425,7 @@ export async function handleRequest(request: Request, options: HandlerOptions): 
     return json(200, { ok: true, service: "shiptarget" }, { "cache-control": "no-store" });
   }
   if (url.pathname === "/api/meta") return handleMeta(options);
+  if (url.pathname === "/api/catalog") return handleCatalog(options);
   if (url.pathname === "/api/usage") return handleUsage(options);
   if (url.pathname === "/api/feed") return handleFeed(request, url, options);
   if (url.pathname.startsWith("/api/features/")) return handleFeature(url, options);

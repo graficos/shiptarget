@@ -255,7 +255,7 @@ Full-bleed Often Orange band with subtle concentric dashed target rings at right
 
 Dark graphite (Corbeau in dark mode). Top row:
 
-- Brand: mark + `ShipTarget`; mono tagline `A straight answer for every web feature.`; `Open source · created by graficos`.
+- Brand: mark + `ShipTarget`; mono tagline `A straight answer for every web feature.`; `Open source · created by graficos.net`.
 - Link groups:
   - **Product:** Readiness check · How the math works · Calm change feeds
   - **Build with it:** API & snapshot · Live JSON feed · GitHub repository

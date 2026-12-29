@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { readinessData } from "../src/data/readiness.ts";
-import expected from "./fixtures/evaluations.json";
+import { readinessData } from "../app/data/readiness.ts";
+import expected from "./fixtures/evaluations.json" with { type: "json" };
 import {
   evaluateReadiness,
   feedParams,
@@ -10,7 +10,7 @@ import {
   groupTargets,
   usageFor,
   type Evaluation,
-} from "../src/lib/readiness.ts";
+} from "../app/lib/readiness.ts";
 
 function comparable(evaluation: Evaluation) {
   return {

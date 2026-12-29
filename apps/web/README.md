@@ -1,53 +1,121 @@
 # ShipTarget web app (`apps/web`)
 
-Public site and tools for ShipTarget. It has four site pages and two app tools:
+Public site and tools for ShipTarget. Nuxt generates the content pages as static HTML. The
+Inspector stays a client-side tool and the API Worker stays the runtime API.
 
-- `/` Home: what ShipTarget does, one real example result, and links to the app, docs and company waitlist.
-- `/app` Inspector: an app-style tool with an activity rail, a Baseline target bar, a searchable feature list and a clear readiness result.
-- `/app/fallbacks` Fallbacks and polyfills: a static reference of approaches and packages for the 12 curated features. It is not tested by the engine and does not promise to cover every blocker.
-- `/docs` Docs: how coverage math works, blockers, change feeds and API parameters, roadmap, data sources and independence.
-- `/waitlist` Company waitlist: what the hosted plan will include, who it is for, how the waitlist works, the signup form and the free self-host path.
+## Pages
 
-Notifications open in a VS Code-style side panel from the app activity rail or top bar. The inspector and the panel share one watch state, so a target, region, device or coverage bar changes both views.
+- `/` Home.
+- `/features` Search-first feature hub with URL-backed filters and area links.
+- `/topics/[area]` Every feature in an area, A to Z. These pages are the browse and no-JavaScript
+  path through the catalog.
+- `/features/[id]` Browser support, fallback guidance, editorial notes and sources. One canonical
+  page per feature.
+- `/fallbacks` Discovery view over reviewed fallback guidance. Entries link to the fallback section
+  on the feature page.
+- `/docs/...` Markdown docs with generated sidebar, on-this-page links and previous/next links.
+- `/search` Pagefind search with filters and shareable query parameters. The header search dialog
+  uses the same index.
+- `/app` Inspector and notification panel.
+- `/legal`, `/waitlist` Company and data notes.
+
+The site Worker redirects moved feature IDs with a `301` and sends `/app/fallbacks` to `/fallbacks`.
+Unknown paths return the generated 404 page with a 404 status.
+
+## Content model
+
+Feature facts are generated; editorial guidance is authored.
+
+- `app/data/catalog.json` is generated from the live [`/api/catalog`](https://shiptarget.graficos.net/api/catalog)
+  endpoint, or from the pinned data packages when the API is unavailable. It contains every feature,
+  alias and snapshot hash. Do not edit it, and do not copy support facts into Markdown.
+- `content/features/<feature-id>.md` adds editorial notes and reviewed fallback guidance to a
+  generated feature page. Frontmatter carries `featureId`, optional `reviewed` date, optional
+  `related` IDs and a `fallbacks` list with strategies and packages. The body is Markdown.
+- `content/docs/**/*.md` is docs. Frontmatter needs `title`, `description`, `section` and `order`.
+  The sidebar and pager come from this metadata.
+- `content/topics/**/*.md` adds an introduction to each generated area page.
+- `app/data/redirects.json` is generated from moved aliases for the site Worker.
+
+`content.config.ts` validates the frontmatter schema. `scripts/validate-content.ts` checks feature
+IDs, related IDs, docs metadata and internal Markdown links against the catalog before a build.
+A typo fails the build.
 
 ## Run
 
 ```bash
-pnpm --filter @graficos/shiptarget-web dev      # local dev server
-pnpm --filter @graficos/shiptarget-web build    # production build
-pnpm --filter @graficos/shiptarget-web test     # 12 tests (evaluator + NLP preview)
-pnpm --filter @graficos/shiptarget-web check    # format, lint, type-aware checks
+pnpm --filter @graficos/shiptarget-web dev      # sync catalog, validate, start Nuxt
+pnpm --filter @graficos/shiptarget-web build    # catalog + validate + generate + search index + sitemaps
+pnpm --filter @graficos/shiptarget-web test     # evaluator, NLP, catalog, search fallback and redirect tests
+pnpm --filter @graficos/shiptarget-web check    # validation, Nuxt typecheck and Vite+ checks
 ```
 
-Routing uses `vue-router` with browser history. Production hosting must send unknown paths to `index.html`.
+The development server has no Pagefind index, so search shows feature matches from the catalog
+only and says so. A production build writes the full index to `.output/public/pagefind`.
 
-## Icons
+Fonts are self-hosted with [`@nuxt/fonts`](https://github.com/nuxt/fonts). The three families are
+declared in `nuxt.config.ts` with `global: true` because the site uses CSS custom properties for
+font stacks, and uses the Latin subset only.
 
-- Fluent UI System Icons come from `@iconify-json/fluent` through `unplugin-icons/vite` (`~icons/fluent/<name>`), configured in `vite.config.ts` with the `vue3` compiler.
-- The requested `@iconify-vue/fluent` package (`gitlab:iconify-icons/vue#fluent`) is installed in dependencies.
-- The app rail, top bar, inspector search, verdicts, blockers and fallbacks use Fluent icons. The public site keeps its own small inline symbols for the brand mark and status badges.
-- Browser favicons in `public/browsers/` come from [browser-logos](https://github.com/alrra/browser-logos) (`src/<browser>/<browser>.svg`). The logos and trademarks belong to their respective owners.
+Fluent UI System Icons come from `@iconify-json/fluent` through `unplugin-icons/vite`
+(`~icons/fluent/<name>`). Browser favicons in `public/browsers/` come from
+[browser-logos](https://github.com/alrra/browser-logos) (`src/<browser>/<browser>.svg`). The
+logos and trademarks belong to their respective owners.
+
+## Build output and hosting
+
+`nuxt generate` writes static HTML and payloads to `.output/public`. The build then:
+
+1. runs Pagefind over the generated HTML. Only pages with `data-pagefind-body` (feature and docs
+   pages) are indexed. Feature pages expose `type`, `topic`, `baseline` and `fallback` filters.
+2. writes `sitemap-pages.xml`, `sitemap-topics.xml`, `sitemap-features.xml`, `sitemap-docs.xml` and
+   the `sitemap.xml` index from the same records. Search, filtered views, alias disambiguation
+   pages and `/app` stay out of the sitemaps.
+
+`worker.ts` sits in front of the static assets. It reads the generated redirect map, redirects
+moved feature IDs with `301`, and otherwise delegates to the `ASSETS` binding. Wrangler serves the
+output with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`.
+
+```bash
+cd apps/web
+pnpm build
+pnpm deploy
+```
 
 ## What is real and what is a preview
 
-- The inspector evaluates 12 curated features against three resolved Baseline targets in four regions and three devices using `src/lib/readiness.ts`. Tests compare all 432 query x region x device x feature results with `packages/core/src/evaluate.ts`.
-- The notification panel composes a real canonical `/api/feed` URL from the shared watch state and can check the live response. The public API currently has one snapshot, so live feeds stay quiet until a new snapshot changes an answer.
-- The "Notify me when" parser is a labelled local preview in `src/lib/nlp.ts`. It uses simple rules over the bundled features and slices. It is not an LLM or a hosted watch service.
-- Fallback and polyfill entries live in `src/data/fallbacks.ts`. Package names, links and licences were checked on 28 Dec 2026. The engine does not test or endorse them.
-- The waitlist form performs accessible client validation and shows a preview result. It sends and stores nothing until a privacy notice and double opt-in exist. It asks for a work email and company name because the hosted plan is aimed at companies.
-- The site footer renders the live `disclaimer` from `/api/meta` with a canonical fallback. The app status bar carries the same live disclaimer inside its legal notes.
+- The inspector evaluates 12 curated features against three resolved Baseline targets in four
+  regions and three devices using `app/lib/readiness.ts`. Tests compare all 432 query x region x
+  device x feature results with `packages/core/src/evaluate.ts`.
+- The notification panel composes a real canonical `/api/feed` URL from the shared watch state and
+  can check the live response. The public API currently has one snapshot, so live feeds stay quiet
+  until a new snapshot changes an answer.
+- The "Notify me when" parser is a labelled local preview in `app/lib/nlp.ts`. It is not an LLM or
+  a hosted watch service.
+- Fallback guidance in Markdown was checked on 28 Dec 2026. The engine does not test or endorse
+  packages. A feature without a reviewed fallback shows an explicit empty state.
+- The waitlist form performs accessible client validation and shows a preview result. It sends and
+  stores nothing until a privacy notice and double opt-in exist.
 
 ## Data refresh
 
-`src/data/readiness.json` and `tests/fixtures/evaluations.json` come from the live snapshot and pinned core packages:
+`app/data/readiness.json` and `tests/fixtures/evaluations.json` come from the live snapshot and
+pinned core packages:
 
 ```bash
 node scripts/build-readiness-data.ts
 ```
 
+The catalog is refreshed by `scripts/build-catalog.ts` on every dev run, test run (when missing),
+check and build. Snapshot changes need a site rebuild so pages, search and sitemaps stay on the
+same catalog hash.
+
 ## Design system
 
-The site uses `@graficos/g-theme`, `@graficos/g-tag` and `@graficos/g-theme-switcher` as its base. ShipTarget extensions live in `src/styles/theme.css` and `src/styles/home.css`. The app layout has a dark activity rail, dark top bar, scrollable tool canvas, side panel and status bar. `DESIGN.md` documents tokens, layouts and components, and `.impeccable/design.json` holds the sidecar tokens and snippets.
+The site uses `@graficos/g-theme`, `@graficos/g-tag` and `@graficos/g-theme-switcher` as its base.
+ShipTarget extensions live in `app/styles/theme.css`, `app/styles/home.css` and
+`app/styles/content.css`. `DESIGN.md` documents tokens, layouts and components, and
+`.impeccable/design.json` holds the sidecar tokens and snippets.
 
 ## Copy rules
 

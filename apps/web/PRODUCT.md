@@ -20,7 +20,7 @@ An independent, open-source readiness answer engine built on standard Browsersli
 
 ## Operating Context
 
-Used during front-end development, release planning and CI workflows. Users write Browserslist queries such as `baseline widely available`, `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module`, optionally set minimum native coverage, region and device, and subscribe to RSS, Atom or JSON Feed 1.1 watches. Data comes from web-features, `@mdn/browser-compat-data`, caniuse-lite, RUM Archive (Cloudflare BEACON) and baseline-browser-mapping. The repo uses pnpm, TypeScript and Vite+; the framework for `apps/web` is not chosen yet.
+Used during front-end development, release planning and CI workflows. Users write Browserslist queries such as `baseline widely available`, `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module`, optionally set minimum native coverage, region and device, and subscribe to RSS, Atom or JSON Feed 1.1 watches. Data comes from web-features, `@mdn/browser-compat-data`, caniuse-lite, RUM Archive (Cloudflare BEACON) and baseline-browser-mapping. The repo uses pnpm, TypeScript and Vite+. `apps/web` uses Nuxt with Nuxt Content and generates its content pages as static HTML.
 
 ## Capabilities and Constraints
 
@@ -29,14 +29,14 @@ Used during front-end development, release planning and CI workflows. Users writ
 - Full browser Browserslist query language is accepted; Node and other non-browser runtimes are rejected; Electron queries resolve to a Chrome version.
 - Browsers without compatibility data fail closed as unknown blockers (Opera, Opera Mobile, Samsung Internet and Android WebView use Blink engine versions; older or niche agents such as IE, Opera Mini, UC Browser, QQ Browser, Baidu and KaiOS fail closed).
 - Feed events are `ready` and `unblocked`; instant compares the latest two snapshots, weekly covers the trailing 7 days. Weekly feeds can be cached longer than instant feeds.
-- The Worker serves `/api/health`, `/api/meta`, `/api/usage`, `/api/feed` and HTML `/features/<id>` pages. The API is live at https://shiptarget.graficos.net.
+- The API Worker serves `/api/health`, `/api/meta`, `/api/usage`, `/api/catalog`, `/api/feed` and `/api/features/<id>`. The site Worker serves static `/features/<id>`, `/topics/<area>`, `/fallbacks`, `/docs/...` and `/search` pages. The API is live at https://shiptarget.graficos.net.
 - Data licensing and attribution are product constraints: the adapted usage dataset is published at `/api/usage` under CC-BY-SA-4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON; `/api/meta` lists source versions and licences; every snapshot records attribution and disclaimer text.
-- Not built yet: full web app with release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools; CLI; source scanning and Oxlint plugin; polyfill catalog and `ship-with-fallback` verdict; hosted accounts, billing, private feeds, webhooks and custom usage data.
+- Not built yet: full web app with release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools; CLI; source scanning and Oxlint plugin; engine-tested fallback results and `ship-with-fallback` verdict; hosted accounts, billing, private feeds, webhooks and custom usage data.
 - Terminology: target coverage, native coverage, ready vs blocked, blocking browsers, unblocker, instant vs weekly cadence, watchlist, Baseline widely available / newly available / limited availability.
 
 ## Brand Commitments
 
-- **Name:** ShipTarget (working title). Created by graficos; independent open-source project.
+- **Name:** ShipTarget (working title). Created by graficos.net; independent open-source project.
 - **Brand principles:** curious, never intimidating; warmth with precision; audience-first over spec-first; opinionated defaults with open doors; distinctively crafted, not sterile. Avoid generic gray-and-blue enterprise SaaS flatness. Conceived as a SaaS from the start, starting freemium with developer tools.
 - **Core commitments:** zero fear-mongering; transparent math; calm alerts; open tooling compatibility (Browserslist, RSS/Atom/JSON Feed, Oxlint/ESLint, WebMCP) with no proprietary lock-in.
 - **Voice and tone:** friendly, encouraging, knowledgeable and lightly playful, like a helpful librarian or senior teammate who loves the web and keeps cute stickers on their laptop. Translate versions and Baseline labels into human terms. GUI and badges may be playful and celebratory ("Ship it!", "Needs a lifejacket / Use a fallback", "Still baking"); digests are warm, crisp and scannable; CLI and Oxlint errors are concise, polite and immediately actionable with no cute fluff; docs and empty states are scholastic, curious and reassuring. Avoid militaristic and dry policy-spec language.

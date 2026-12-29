@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
-import { readinessData } from "../src/data/readiness.ts";
-import { parseWatchText } from "../src/lib/nlp.ts";
+import { readinessData } from "../app/data/readiness.ts";
+import { parseWatchText } from "../app/lib/nlp.ts";
 
 test("parses feature, Baseline target, region and device from plain language", () => {
   const parsed = parseWatchText(
