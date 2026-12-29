@@ -1,6 +1,6 @@
 # ShipTarget — Ready Stamp logo guidelines
 
-> Working title: ShipTarget. The mark does not depend on the name and can ship unchanged if the product is renamed.
+> Product name: ShipTarget. The mark does not depend on the name and can ship unchanged if the product is renamed.
 
 ## 1. The logo
 

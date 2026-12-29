@@ -62,7 +62,7 @@ The waitlist stays disabled when Turnstile is not configured: `GET /api/waitlist
 
 ## Scheduled sync in Cloudflare
 
-`apps/sync` is a separate Worker (`shiptarget-sync`) with a Cron Trigger at **13:17 UTC** (`17 13 * * *`) and a Durable Object Container. Each run starts the managed `cloudflare/debian-trixie` image, clones `SYNC_REPO_URL` at `SYNC_BRANCH`, runs `node scripts/fetch-rum-usage.ts` then `node scripts/sync-data.ts` when GCP secrets are configured (otherwise compiles caniuse-only), then uploads the snapshot and marker to R2 through a `WorkerEntrypoint` gateway. The container gets no R2 credentials. Edit `apps/sync/wrangler.jsonc` first if your bucket, repo or branch differ. Deploy it from the repo root:
+`apps/sync` is a separate Worker (`shiptarget-sync`) with a Cron Trigger at **18:17 UTC** (`17 18 * * *`) and a Durable Object Container. Each run starts the managed `cloudflare/debian-trixie` image, clones `SYNC_REPO_URL` at `SYNC_BRANCH`, runs `node scripts/fetch-rum-usage.ts` then `node scripts/sync-data.ts` when GCP secrets are configured (otherwise compiles caniuse-only), then uploads the snapshot and marker to R2 through a `WorkerEntrypoint` gateway. The container gets no R2 credentials. Edit `apps/sync/wrangler.jsonc` first if your bucket, repo or branch differ. Deploy it from the repo root:
 
 ```sh
 cd apps/sync
@@ -112,7 +112,7 @@ node scripts/fetch-rum-usage.ts --date 2026-12-27
 RUM_USAGE_FILE=data/rum/usage-2026-12-27.json node scripts/sync-data.ts
 ```
 
-For a manual test date, run `RUM_USAGE_DATE=YYYY-MM-DD pnpm sync:trigger`; the helper sends it as `POST /run?date=YYYY-MM-DD` and the Container passes it to the fetch script. RUM Archive publishes prior-day data during the following day, often around 12:00 UTC, so the daily sync runs at 13:17 UTC. The compiled snapshot records the actual RUM date in `rum-archive` source version and stats; `/api/usage` and `/api/meta` report it. If the query returns no rows, fetch fails and sync stops rather than publishing a snapshot without device slices.
+For a manual test date, run `RUM_USAGE_DATE=YYYY-MM-DD pnpm sync:trigger`; the helper sends it as `POST /run?date=YYYY-MM-DD` and the Container passes it to the fetch script. RUM Archive publishes prior-day data during the following afternoon (observed partition updates about 14:30–18:00 UTC), so the daily sync runs at 18:17 UTC. The compiled snapshot records the actual RUM date in `rum-archive` source version and stats; `/api/usage` and `/api/meta` report it. If the query returns no rows, fetch fails and sync stops rather than publishing a snapshot without device slices.
 
 ### Manual runs and rotating `SYNC_TRIGGER_TOKEN`
 

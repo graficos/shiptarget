@@ -81,6 +81,7 @@ const pages: Entry[] = [
   { path: "/docs" },
   { path: "/legal" },
   { path: "/privacy" },
+  { path: "/terms" },
   { path: "/waitlist" },
 ];
 

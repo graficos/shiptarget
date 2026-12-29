@@ -18,8 +18,11 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
   OpenAPI 3.1 document.
 - `/search` Pagefind search with filters and shareable query parameters. The header search dialog
   uses the same index.
-- `/app` Inspector and notification panel.
-- `/legal`, `/privacy`, `/waitlist` Company and data notes, waitlist privacy notice and waitlist.
+- `/app` Inspector preview and Notifications preview panel.
+- `/legal` Legal and data notes.
+- `/privacy` Privacy notice.
+- `/terms` Terms of use.
+- `/waitlist` Waitlist signup.
 
 The site Worker redirects moved feature IDs with a `301` and sends `/app/fallbacks` to `/fallbacks`.
 Unknown paths return the generated 404 page with a 404 status.
@@ -53,7 +56,7 @@ the area pages, the fallback reference and index pages. The homepage Markdown co
 against the static assets, adds the `Link`, `Vary` and content type headers, and returns a Markdown
 404 for agents. `app/lib/agent.ts` holds the shared path and negotiation rules and
 `AGENT_USER_AGENTS`; it is also passed to `nuxt-agent-discovery` so `robots.txt` matches the
-Worker. `/search`, `/app`, `/legal`, `/privacy` and `/waitlist` stay HTML-only.
+Worker. `/search`, `/app`, `/legal`, `/privacy`, `/terms` and `/waitlist` stay HTML-only.
 
 ## Content model
 
@@ -120,16 +123,21 @@ pnpm build
 pnpm deploy
 ```
 
+Cloudflare Workers Builds auto-deploys `shiptarget-web` on push to `main`. The build forces the
+static Nitro preset so the Worker in `worker.ts` is not replaced by Nuxt's automatic Cloudflare
+preset.
+
 ## What is real and what is a preview
 
-- The inspector evaluates 12 curated features against three resolved Baseline targets in four
-  regions and three devices using `app/lib/readiness.ts`. Tests compare all 432 query x region x
-  device x feature results with `packages/core/src/evaluate.ts`.
-- The notification panel composes a real canonical `/api/feed` URL from the shared watch state and
-  can check the live response. The public API currently has one snapshot, so live feeds stay quiet
-  until a new snapshot changes an answer.
+- The Inspector is a preview. It evaluates 12 curated features against three resolved Baseline
+  targets in four regions and three devices using `app/lib/readiness.ts`. Tests compare all 432
+  query x region x device x feature results with `packages/core/src/evaluate.ts`. The API accepts
+  any Browserslist query and every feature, region and device slice in the snapshot.
+- The notification panel is a preview. It composes a real canonical `/api/feed` URL from the shared
+  watch state and can check the live response. Recent snapshots differ only in usage data, so live
+  feeds stay quiet until a snapshot changes an answer for the watch.
 - The "Notify me when" parser is a labelled local preview in `app/lib/nlp.ts`. It is not an LLM or
-  a hosted watch service.
+  a hosted watch service and covers the same curated features, regions and devices as the panel.
 - Fallback guidance in Markdown was checked on 28 Dec 2026. The engine does not test or endorse
   packages. A feature without a reviewed fallback shows an explicit empty state.
 - The waitlist form performs accessible client validation, renders Cloudflare Turnstile using the

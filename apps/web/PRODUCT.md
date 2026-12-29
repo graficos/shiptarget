@@ -29,28 +29,29 @@ Used during front-end development, release planning and CI workflows. Users writ
 - Full browser Browserslist query language is accepted; Node and other non-browser runtimes are rejected; Electron queries resolve to a Chrome version.
 - Browsers without compatibility data fail closed as unknown blockers (Opera, Opera Mobile, Samsung Internet and Android WebView use Blink engine versions; older or niche agents such as IE, Opera Mini, UC Browser, QQ Browser, Baidu and KaiOS fail closed).
 - Feed events are `ready` and `unblocked`; instant compares the latest two snapshots, weekly covers the trailing 7 days. Weekly feeds can be cached longer than instant feeds.
-- The API Worker serves `/api/health`, `/api/meta`, `/api/usage`, `/api/catalog`, `/api/feed` and `/api/features/<id>`. The site Worker serves static `/features/<id>`, `/topics/<area>`, `/fallbacks`, `/docs/...` and `/search` pages. The API is live at https://shiptarget.graficos.net.
+- The API Worker serves `/api/health`, `/api/meta`, `/api/usage`, `/api/catalog`, `/api/feed`, `/api/waitlist` and `/api/features/<id>`. The site Worker serves the static Nuxt site with `/features/<id>`, `/topics/<area>`, `/fallbacks`, `/docs/...`, `/search`, `/legal`, `/waitlist` and Markdown/LLM routes. The API and site are live at https://shiptarget.graficos.net.
 - Data licensing and attribution are product constraints: the adapted usage dataset is published at `/api/usage` under CC-BY-SA-4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON; `/api/meta` lists source versions and licences; every snapshot records attribution and disclaimer text.
-- Not built yet: full web app with release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools; CLI; source scanning and Oxlint plugin; engine-tested fallback results and `ship-with-fallback` verdict; hosted accounts, billing, private feeds, webhooks and custom usage data.
+- Live today: public site, feature reference for all 1,244 snapshot features, reviewed fallback guidance for 12 features, docs, API reference, search, Markdown/LLM routes, change feeds and the waitlist form. Previews: the Inspector covers 12 curated features, three preset Baseline targets, four regions and `all`/`mobile`/`desktop` slices; the Notifications panel uses local phrase rules and builds real feed URLs. Snapshots have not published a feature support change yet, so live feeds are empty.
+- Not built yet: release timeline, date-range diff, full Browserslist query debugger, complete feed builder and WebMCP tools; CLI; source scanning and Oxlint plugin; engine-tested fallback results and `ship-with-fallback` verdict; hosted accounts, billing, private feeds, email and webhook delivery, custom usage data.
 - Terminology: target coverage, native coverage, ready vs blocked, blocking browsers, unblocker, instant vs weekly cadence, watchlist, Baseline widely available / newly available / limited availability.
 
 ## Brand Commitments
 
-- **Name:** ShipTarget (working title). Created by graficos.net; independent open-source project.
+- **Name:** ShipTarget. Created by graficos.net; independent open-source project.
 - **Brand principles:** curious, never intimidating; warmth with precision; audience-first over spec-first; opinionated defaults with open doors; distinctively crafted, not sterile. Avoid generic gray-and-blue enterprise SaaS flatness. Conceived as a SaaS from the start, starting freemium with developer tools.
 - **Core commitments:** zero fear-mongering; transparent math; calm alerts; open tooling compatibility (Browserslist, RSS/Atom/JSON Feed, Oxlint/ESLint, WebMCP) with no proprietary lock-in.
 - **Voice and tone:** friendly, encouraging, knowledgeable and lightly playful, like a helpful librarian or senior teammate who loves the web and keeps cute stickers on their laptop. Translate versions and Baseline labels into human terms. GUI and badges may be playful and celebratory ("Ship it!", "Needs a lifejacket / Use a fallback", "Still baking"); digests are warm, crisp and scannable; CLI and Oxlint errors are concise, polite and immediately actionable with no cute fluff; docs and empty states are scholastic, curious and reassuring. Avoid militaristic and dry policy-spec language.
-- **Visual direction (volunteered constraint, not yet expanded):** "Utopian Scholastic" with kawaii charm, optimistic scholastic visuals, tactile badges, soft scholastic accents and characterful illustrations. Respect trademark rules for Baseline and other names.
-- No logo, palette, typography, mood board or other visual assets exist yet.
+- **Visual direction:** "Utopian Scholastic" with kawaii charm, optimistic scholastic visuals, tactile badges, soft scholastic accents and characterful illustrations. Respect trademark rules for Baseline and other names.
+- **Brand assets:** Ready Stamp logo, Paper Boat mascot, palette, Lexend / IBM Plex Sans / IBM Plex Mono typography and web components live in `DESIGN.md`, `docs/design/` and `app/styles/`.
 
 ## Evidence on Hand
 
 - `README.md`: product overview, API reference, data sources and licences, local run steps, and the current "what is not built yet" list.
-- Live API at https://shiptarget.graficos.net; captured curl output and headers in `docs/evidence/README.md`.
+- Live site and API at https://shiptarget.graficos.net; captured curl output and headers in `docs/evidence/README.md`.
 - Data license review in `docs/research/data-license-review.md`, legal assessment and residual rights-holder questions in `docs/research/counsel-questions.md`, hybrid usage notes in `docs/research/hybrid-usage-plan.md`, source notes in `docs/research/data-sources.md`.
 - `THIRD_PARTY_NOTICES.md` lists required copyright and licence notices.
 - Current snapshot contains 1,244 features, 12 aliases, 240 regions, 100,267 usage cells and 153 RUM device slices (RUM Archive date 2026-12-26); global `all` usage total is 97.54%, leaving 2.46% unattributed and never supported.
-- No visual assets, logo, pricing, testimonials, customer stories or published benchmarks exist; do not fabricate them.
+- No pricing, testimonials, customer stories or published benchmarks exist; do not fabricate them.
 
 ## Product Principles
 

@@ -166,7 +166,7 @@ const blockerBrowser = blocker
             </div>
           </dl>
           <p class="example-note">
-            Sample snapshot results from {{ snapshotDate }}. These numbers are estimates and do not
+            Results from the {{ snapshotDate }} snapshot. These numbers are estimates and do not
             measure your own visitors.
           </p>
           <RouterLink class="text-link" to="/docs/how-the-math-works">
@@ -233,10 +233,9 @@ const blockerBrowser = blocker
           <GCard class="home-step">
             <h3>Check a feature</h3>
             <p>
-              Pick a feature and a Browserslist target, such as
-              <code>baseline widely available</code>. A target is the set of browser versions you
-              support. The app lists every browser in the target that blocks the feature, and the
-              version that unblocks it.
+              Pick a feature and a target, such as <code>baseline widely available</code>. A target
+              is the set of browser versions you support. The Inspector preview lists every browser
+              in the target that blocks the feature, and the version that unblocks it.
             </p>
             <p>
               <RouterLink class="text-link" to="/docs/concepts">
@@ -266,7 +265,7 @@ const blockerBrowser = blocker
           <GCard class="home-step">
             <h3>Ship with a fallback</h3>
             <p>
-              If a feature is not safe yet, the app lists fallbacks and polyfills that work today.
+              If a feature is not safe yet, browse reviewed fallbacks and polyfills where available.
               When the last blocker clears, your feed says so.
             </p>
             <p>
@@ -350,9 +349,10 @@ const blockerBrowser = blocker
               <tr>
                 <th scope="row">caniuse-lite</th>
                 <td>
-                  Feature crosswalk and global usage shares. Credits Statcounter Global Stats.
+                  Feature crosswalk and <code>all</code> usage shares. Credits Statcounter Global
+                  Stats.
                 </td>
-                <td>CC-BY-4.0</td>
+                <td>CC-BY-4.0; usage shares CC-BY-SA-3.0</td>
               </tr>
               <tr>
                 <th scope="row">RUM Archive (Cloudflare BEACON)</th>

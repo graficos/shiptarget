@@ -1,6 +1,6 @@
 # Ready Stamp — logo kit
 
-Definitive brand kit for ShipTarget (working title). Start with [GUIDELINES.md](./GUIDELINES.md).
+Definitive brand kit for ShipTarget. Start with [GUIDELINES.md](./GUIDELINES.md).
 
 | Folder     | Contents                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

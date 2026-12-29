@@ -47,6 +47,7 @@ test("only content and reference pages negotiate markdown", () => {
     "/waitlist",
     "/legal",
     "/privacy",
+    "/terms",
     "/llms.txt",
     "/docs/concepts.md",
   ]) {
@@ -87,6 +88,7 @@ test("known agents negotiate markdown and explicit Markdown twins always do", ()
     pagePath: "/docs/concepts",
   });
   expect(markdownAssetForRequest("/legal", "text/markdown", "Mozilla/5.0")).toBeNull();
+  expect(markdownAssetForRequest("/terms", "text/markdown", "Mozilla/5.0")).toBeNull();
   expect(markdownAssetForRequest("/search", "text/markdown", "GPTBot/1.2")).toBeNull();
 });
 

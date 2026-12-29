@@ -41,6 +41,7 @@ function routeExists(path: string): boolean {
     "/topics",
     "/legal",
     "/privacy",
+    "/terms",
     "/waitlist",
     "/app",
     "/search",

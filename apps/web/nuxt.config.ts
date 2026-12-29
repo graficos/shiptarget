@@ -143,6 +143,7 @@ export default defineNuxtConfig({
         "/topics",
         "/legal",
         "/privacy",
+        "/terms",
         "/waitlist",
         "/app",
         "/llms.txt",

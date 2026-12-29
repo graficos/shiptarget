@@ -85,7 +85,7 @@ The page order is a shortened workbook: **ask → see the snapshot → learn the
 ### 3.1 Header (`<header class="site-header">`)
 
 - Full-width dark graphite; `GHeader` with a custom brand slot.
-- Brand: lifebuoy mark + **ShipTarget** in Montserrat 900 italic (working title; wordmark is text so it is easy to rename).
+- Brand: lifebuoy mark + **ShipTarget** in Montserrat 900 italic (wordmark is text, so it stays easy to update).
 - Primary nav: `How it works` → `#how-it-works`, `Blockers` → `#blockers`, `Calm feeds` → `#feeds`, `Open data` → `#sources`, `GitHub` (external icon, `https://github.com/graficos/shiptarget`).
 - Actions: `GThemeSwitcher` (dark / light / system in that order), orange `Check a feature` CTA → `#check`.
 - Below 880px the nav and header CTA collapse into a burger; the theme switcher stays visible. The mobile drawer is a dark overlay with large links and a solid orange CTA.
@@ -379,7 +379,7 @@ Keep production copy in a typed content module; keep the numbers from the API wh
 
 - **No human discovery interview was run for this delegated plan.** Assumptions come from `apps/web/PRODUCT.md`, the README and live API evidence. Confirm the three items below before the Vue port is treated as final.
 - **Primary action:** should the hero be the real checker on day one (add `/api/check`, recommended) or show precomputed examples and lead with a live feed until the checker exists? This changes the hero labels, CTA and API scope.
-- **Product name and mark:** "ShipTarget" is still a working title. The lifebuoy mark and Dot mascot are proposals authored for this direction; they are text/SVG so they can be renamed or replaced cheaply.
+- **Product name and mark:** ShipTarget is the product name. The lifebuoy mark and Dot mascot are proposals authored for this direction; they are text/SVG so they can be replaced cheaply.
 - **Tone calibration:** "Needs a lifejacket / Use a fallback" is taken directly from PRODUCT.md's voice notes. If legal or brand wants softer/harder wording, keep the same badge shapes and only change the label strings.
 - **Design-system boundary:** this plan extends graficos.net tokens locally and proposes upstream components. Upstreaming changes to `graficos-ui` needs its own release decision; ShipTarget should not wait on it to ship.
 - **Data freshness in copy:** "28 Dec 2026", "1,244 features", "240 regions", "153 device slices", "5 open data sources" are tied to the current snapshot. The production page must render the latest snapshot date and counts from `/api/meta`, not hard-code them.
