@@ -152,10 +152,10 @@ same catalog hash.
 
 ## Design system
 
-The site uses `@graficos/g-theme`, `@graficos/g-tag` and `@graficos/g-theme-switcher` as its base.
-ShipTarget extensions live in `app/styles/theme.css`, `app/styles/home.css` and
-`app/styles/content.css`. `DESIGN.md` documents tokens, layouts and components, and
-`.impeccable/design.json` holds the sidecar tokens and snippets.
+The site uses `@graficos/g-theme`, `@graficos/g-select`, `@graficos/g-tag` and
+`@graficos/g-theme-switcher` as its base. ShipTarget extensions live in `app/styles/theme.css`,
+`app/styles/home.css` and `app/styles/content.css`. `DESIGN.md` documents tokens, layouts and
+components, and `.impeccable/design.json` holds the sidecar tokens and snippets.
 
 ## Copy rules
 

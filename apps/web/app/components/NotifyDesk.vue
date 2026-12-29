@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { GSelect } from "@graficos/g-select";
 import IconSparkle from "~icons/fluent/sparkle-24-regular";
 import IconCopy from "~icons/fluent/copy-24-regular";
 import IconOpen from "~icons/fluent/open-24-regular";
 import { readinessData } from "../data/readiness.ts";
 import { desk, watchState } from "../lib/desk.ts";
-import { BROWSER_LABELS, feedUrl, type SupportBrowser } from "../lib/readiness.ts";
+import {
+  BROWSER_LABELS,
+  feedUrl,
+  type Cadence,
+  type FeedFormat,
+  type SupportBrowser,
+} from "../lib/readiness.ts";
 import { parseWatchText, type ParsedWatch } from "../lib/nlp.ts";
 
 const prompt = ref("");
@@ -34,6 +41,40 @@ const examples = [
 const url = computed(() => feedUrl(readinessData, watchState.value));
 const barLabel = computed(() => (desk.minCoverage > 0 ? `${desk.minCoverage}% minimum` : "Off"));
 const browserOptions = Object.entries(BROWSER_LABELS) as Array<[SupportBrowser, string]>;
+const queryItems = readinessData.queries.map((query) => ({ value: query.id, label: query.q }));
+const regionItems = readinessData.regions.map((region) => ({
+  value: region.id,
+  label: region.label,
+}));
+const deviceItems = readinessData.devices.map((device) => ({
+  value: device.id,
+  label: device.label,
+}));
+const browserItems = [
+  { value: "", label: "Any browser" },
+  ...browserOptions.map(([value, label]) => ({ value, label })),
+];
+const cadenceItems = [
+  { value: "weekly", label: "Weekly (last 7 days)" },
+  { value: "instant", label: "Instant (latest change)" },
+];
+const formatItems = [
+  { value: "atom", label: "Atom" },
+  { value: "rss", label: "RSS" },
+  { value: "json", label: "JSON Feed" },
+];
+
+function setBrowser(value: string): void {
+  desk.browser = value as "" | SupportBrowser;
+}
+
+function setCadence(value: string): void {
+  desk.cadence = value as Cadence;
+}
+
+function setFormat(value: string): void {
+  desk.format = value as FeedFormat;
+}
 
 function applyPrompt(): void {
   const text = prompt.value.trim();
@@ -164,51 +205,42 @@ async function checkLive(): Promise<void> {
       <div class="notify__grid">
         <label class="notify__field">
           <span class="st-label">Target</span>
-          <select v-model="desk.queryId" class="notify__control">
-            <option v-for="query in readinessData.queries" :key="query.id" :value="query.id">
-              {{ query.q }}
-            </option>
-          </select>
+          <GSelect v-model="desk.queryId" class="notify__control" :items="queryItems" />
         </label>
         <label class="notify__field">
           <span class="st-label">Region</span>
-          <select v-model="desk.region" class="notify__control">
-            <option v-for="region in readinessData.regions" :key="region.id" :value="region.id">
-              {{ region.label }}
-            </option>
-          </select>
+          <GSelect v-model="desk.region" class="notify__control" :items="regionItems" />
         </label>
         <label class="notify__field">
           <span class="st-label">Device</span>
-          <select v-model="desk.device" class="notify__control">
-            <option v-for="device in readinessData.devices" :key="device.id" :value="device.id">
-              {{ device.label }}
-            </option>
-          </select>
+          <GSelect v-model="desk.device" class="notify__control" :items="deviceItems" />
         </label>
         <label class="notify__field">
           <span class="st-label">Watched browser</span>
-          <select v-model="desk.browser" class="notify__control">
-            <option value="">Any browser</option>
-            <option v-for="[value, label] in browserOptions" :key="value" :value="value">
-              {{ label }}
-            </option>
-          </select>
+          <GSelect
+            :model-value="desk.browser"
+            class="notify__control"
+            :items="browserItems"
+            @update:model-value="setBrowser"
+          />
         </label>
         <label class="notify__field">
           <span class="st-label">Cadence</span>
-          <select v-model="desk.cadence" class="notify__control">
-            <option value="weekly">Weekly (last 7 days)</option>
-            <option value="instant">Instant (latest change)</option>
-          </select>
+          <GSelect
+            :model-value="desk.cadence"
+            class="notify__control"
+            :items="cadenceItems"
+            @update:model-value="setCadence"
+          />
         </label>
         <label class="notify__field">
           <span class="st-label">Format</span>
-          <select v-model="desk.format" class="notify__control">
-            <option value="atom">Atom</option>
-            <option value="rss">RSS</option>
-            <option value="json">JSON Feed</option>
-          </select>
+          <GSelect
+            :model-value="desk.format"
+            class="notify__control"
+            :items="formatItems"
+            @update:model-value="setFormat"
+          />
         </label>
         <label class="notify__field notify__field--range">
           <span class="tune__head">

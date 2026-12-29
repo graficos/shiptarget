@@ -255,6 +255,9 @@ importers:
       '@graficos/g-card':
         specifier: 'catalog:'
         version: 0.2.0(vue@3.5.48(typescript@7.1.2))
+      '@graficos/g-select':
+        specifier: ^0.1.1
+        version: 0.1.1(vue@3.5.48(typescript@7.1.2))
       '@graficos/g-tag':
         specifier: ^0.2.0
         version: 0.2.0(vue@3.5.48(typescript@7.1.2))
@@ -832,6 +835,11 @@ packages:
 
   '@graficos/g-card@0.2.0':
     resolution: {integrity: sha512-qvikLMBXlJeodG4CcYYJd6skvlwV1kD9PyQPUGumbna3MXoSaPbISrWQx+3WMVwPQfUTdTUsVLbEpYnENgc97A==}
+    peerDependencies:
+      vue: ^3.5.0
+
+  '@graficos/g-select@0.1.1':
+    resolution: {integrity: sha512-/2WqogVyy6J0HAbXv9z0bPtgGAS/jdf/+iaIiPTh7EbFiC1v25OCz1J8XaHfT0OTGXSqG6+6UGUd1Vf0ZsTZvw==}
     peerDependencies:
       vue: ^3.5.0
 
@@ -5676,6 +5684,11 @@ snapshots:
     optional: true
 
   '@graficos/g-card@0.2.0(vue@3.5.48(typescript@7.1.2))':
+    dependencies:
+      '@graficos/g-theme': 0.2.0
+      vue: 3.5.48(typescript@7.1.2)
+
+  '@graficos/g-select@0.1.1(vue@3.5.48(typescript@7.1.2))':
     dependencies:
       '@graficos/g-theme': 0.2.0
       vue: 3.5.48(typescript@7.1.2)

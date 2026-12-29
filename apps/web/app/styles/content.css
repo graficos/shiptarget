@@ -604,29 +604,15 @@
   color: var(--g-text-muted);
 }
 
-.catalog-filters select {
+.catalog-filters .g-select {
   min-height: 2.1rem;
-  padding: 0.25rem 2.1rem 0.25rem 0.55rem;
-  border: 1px solid var(--g-border-strong);
-  border-radius: var(--g-radius);
-  appearance: none;
+  padding: 0.25rem 0.55rem;
   background-color: var(--g-bg-elevated);
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--g-text-muted) 50%),
-    linear-gradient(135deg, var(--g-text-muted) 50%, transparent 50%);
-  background-position:
-    calc(100% - 1.05rem) calc(50% - 0.04rem),
-    calc(100% - 0.79rem) calc(50% - 0.04rem);
-  background-size: 0.28rem 0.28rem;
-  background-repeat: no-repeat;
-  color: var(--g-text);
-  font: inherit;
   font-size: 0.82rem;
 }
 
-.catalog-filters select:disabled {
-  padding-right: 0.55rem;
-  background-image: none;
+.catalog-filters .g-select:disabled {
+  opacity: 1;
   color: var(--g-text-muted);
   cursor: default;
 }

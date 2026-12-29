@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { GSelect } from "@graficos/g-select";
 import IconSearch from "~icons/fluent/search-24-regular";
 import ExternalFavicon from "../../components/ExternalFavicon.vue";
 import SuggestFallback from "../../components/SuggestFallback.vue";
@@ -35,6 +36,10 @@ const entries = computed(() => data.value ?? []);
 
 const query = ref(String(route.query.q ?? ""));
 const topic = ref(String(route.query.topic ?? "all"));
+const topicItems = computed(() => [
+  { value: "all", label: "All areas" },
+  ...allTopics().map((item) => ({ value: item.id, label: item.title })),
+]);
 watch([query, topic], () => {
   const next: Record<string, string> = {};
   if (query.value.trim()) next.q = query.value.trim();
@@ -114,12 +119,7 @@ useHead(() => ({
       <div class="catalog-filters fallbacks-filters">
         <label>
           <span>Area</span>
-          <select v-model="topic">
-            <option value="all">All areas</option>
-            <option v-for="item in allTopics()" :key="item.id" :value="item.id">
-              {{ item.title }}
-            </option>
-          </select>
+          <GSelect v-model="topic" :items="topicItems" />
         </label>
       </div>
     </div>
