@@ -24,6 +24,7 @@ import ShipTargetMark from "./ShipTargetMark.vue";
             <RouterLink to="/features">Features</RouterLink>
             <RouterLink to="/fallbacks">Fallbacks</RouterLink>
             <RouterLink to="/docs">Docs</RouterLink>
+            <RouterLink to="/docs/api">API reference</RouterLink>
             <RouterLink to="/app">Inspector</RouterLink>
             <RouterLink to="/waitlist">Waitlist</RouterLink>
           </div>

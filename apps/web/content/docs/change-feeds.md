@@ -24,7 +24,8 @@ cadence does not publish the same event twice.
 
 ## API parameters
 
-The feed endpoint is [`/api/feed`](https://shiptarget.graficos.net/api/feed).
+The feed endpoint is [`/api/feed`](https://shiptarget.graficos.net/api/feed). The
+[API reference](/docs/api) lists every endpoint, parameter type, response schema and status code.
 
 | Parameter     | What it does                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------------- |

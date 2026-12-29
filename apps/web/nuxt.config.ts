@@ -136,6 +136,7 @@ export default defineNuxtConfig({
         "/fallbacks",
         "/search",
         "/docs",
+        "/openapi.json",
         "/topics",
         "/legal",
         "/waitlist",

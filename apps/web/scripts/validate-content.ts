@@ -37,6 +37,7 @@ function routeExists(path: string): boolean {
     "/features",
     "/fallbacks",
     "/docs",
+    "/openapi.json",
     "/topics",
     "/legal",
     "/waitlist",
