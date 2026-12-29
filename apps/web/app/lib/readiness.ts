@@ -108,32 +108,56 @@ export function agentLabel(agent: string): string {
   return AGENT_LABELS[agent] ?? agent;
 }
 
+const versionCache = new Map<string, string>();
+const lowerBoundCache = new Map<string, string>();
+const supportVersionCache = new Map<string, string>();
+const numericPartsCache = new Map<string, number[]>();
+
 export function normalizeVersion(version: string): string {
+  const cached = versionCache.get(version);
+  if (cached !== undefined) return cached;
   const value = version.trim();
+  let result: string;
   if (value.includes("-")) {
-    return value
+    result = value
       .split("-")
       .map((part) => normalizeVersion(part))
       .join("-");
+  } else if (!/^\d+(\.\d+)*$/.test(value)) {
+    result = value.toLowerCase();
+  } else {
+    const parts = value.split(".").map(Number);
+    while (parts.length > 1 && parts[parts.length - 1] === 0) parts.pop();
+    result = parts.join(".");
   }
-  if (!/^\d+(\.\d+)*$/.test(value)) return value.toLowerCase();
-  const parts = value.split(".").map(Number);
-  while (parts.length > 1 && parts[parts.length - 1] === 0) parts.pop();
-  return parts.join(".");
+  versionCache.set(version, result);
+  return result;
 }
 
 export function lowerBoundVersion(version: string): string {
-  return normalizeVersion(version).split("-")[0]!;
+  const cached = lowerBoundCache.get(version);
+  if (cached !== undefined) return cached;
+  const result = normalizeVersion(version).split("-")[0]!;
+  lowerBoundCache.set(version, result);
+  return result;
 }
 
 export function normalizeSupportVersion(version: string): string {
-  return normalizeVersion(version.replace(/^≤\s*/, ""));
+  const cached = supportVersionCache.get(version);
+  if (cached !== undefined) return cached;
+  const result = normalizeVersion(version.replace(/^≤\s*/, ""));
+  supportVersionCache.set(version, result);
+  return result;
 }
 
 function numericParts(version: string): number[] {
-  return lowerBoundVersion(version)
+  const cached = numericPartsCache.get(version);
+  if (cached !== undefined) return cached;
+  const result = lowerBoundVersion(version)
     .split(".")
     .map((part) => (/^\d+$/.test(part) ? Number(part) : Number.NaN));
+  numericPartsCache.set(version, result);
+  return result;
 }
 
 export function compareVersions(left: string, right: string): number {
@@ -376,7 +400,7 @@ export interface WatchState {
 
 /**
  * Canonical query order from packages/core/src/policy.ts watchSearchParams.
- * `format` is optional so the JSON preview can reuse the same watch.
+ * `format` is optional so the JSON response can reuse the same watch.
  */
 export function feedParams(
   data: ReadinessData,

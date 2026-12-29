@@ -4,8 +4,8 @@
 - **Mode:** Persuade on Home and Waitlist; Operate on Inspector; Read on Docs.
 - **Audience:** Front-end developers checking whether a feature is safe for a Browserslist target, plus companies that want a managed hosted plan.
 - **Job:** Keep each page to one job. Home states the offer with one real example; Inspector holds the query inspector and notification builder; Docs carries the math, blocker method, feed API, roadmap, data sources and independence; Waitlist explains the hosted plan for companies, its signup form and the free self-host path.
-- **Proof:** Real snapshot 28 Dec 2026: 1,244 features, 12 curated features, three resolved Baseline targets, four regions, three devices, 432 evaluator checks against the core engine, live `/api/feed` URL and response check.
-- **Constraints:** g-* palette and type; light and dark; WCAG AA; reduced motion; no invented prices, customers or dates; legal attribution and independence copy; NLP is a labelled preview; waitlist signups are stored in D1.
+- **Proof:** Real snapshot 28 Dec 2026: all 1,244 features in the Inspector, three resolved Baseline targets, four regions, three devices, 432 fixture checks against the core engine, live `/api/feed` URL and response check.
+- **Constraints:** g-* palette and type; light and dark; WCAG AA; reduced motion; no invented prices, customers or dates; legal attribution and independence copy; NLP is a labelled Beta feature; waitlist signups are stored in D1.
 - **Copy:** unslop and Simple English passes. Plain sentences, active voice, no "it is X, not Y", no em dashes, no semicolons, no decorative labels or emojis. Keep required legal text and Baseline status labels factual.
 
 ## Direction contract
@@ -27,4 +27,4 @@
 - Production hosting must rewrite unknown paths to `index.html` for browser-history routes.
 - The Inspector still offers the three resolved Baseline presets; arbitrary typed queries wait on Phase 2 worker evaluation endpoints.
 - Waitlist signups are stored in D1, but the privacy notice and double opt-in still need to be published before launch.
-- The "Notify me when" parser stays a local rule-based preview over the bundled features and slices.
+- The "Notify me when" parser stays a local rule-based Beta feature over the bundled features and slices.

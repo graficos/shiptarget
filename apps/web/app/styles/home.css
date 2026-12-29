@@ -5595,7 +5595,7 @@ main:focus {
   outline-offset: 2px;
 }
 
-.app-preview-pill {
+.app-beta-pill {
   padding: 0.08rem 0.32rem;
   border: 1px solid currentColor;
   border-radius: 3px;
@@ -5668,7 +5668,7 @@ main:focus {
   color: var(--g-text);
 }
 
-.app-panel__title .app-preview-pill {
+.app-panel__title .app-beta-pill {
   color: var(--g-text-muted);
 }
 
@@ -5834,6 +5834,16 @@ main:focus {
   margin: 0.3rem 0 0;
   font-size: 0.9rem;
   line-height: 1.5;
+  color: var(--g-text-muted);
+}
+
+.inspector-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inspector-title .app-beta-pill {
   color: var(--g-text-muted);
 }
 
@@ -6169,6 +6179,12 @@ main:focus {
   font-size: 0.8rem;
   line-height: 1.45;
   color: var(--g-text-muted);
+}
+
+.feature-more {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.5rem;
 }
 
 .result-panel {
@@ -6894,8 +6910,8 @@ main:focus {
     padding-inline: 0.75rem;
   }
 
-  .app-topbar__bell .app-preview-pill,
-  .app-topbar__bell > span:not(.app-preview-pill) {
+  .app-topbar__bell .app-beta-pill,
+  .app-topbar__bell > span:not(.app-beta-pill) {
     display: none;
   }
 

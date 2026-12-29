@@ -18,7 +18,7 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
   OpenAPI 3.1 document.
 - `/search` Pagefind search with filters and shareable query parameters. The header search dialog
   uses the same index.
-- `/app` Inspector preview and Notifications preview panel.
+- `/app` Beta Inspector and Beta notification panel.
 - `/legal` Legal and data notes.
 - `/privacy` Privacy notice.
 - `/terms` Terms of use.
@@ -127,19 +127,20 @@ Cloudflare Workers Builds auto-deploys `shiptarget-web` on push to `main`. The b
 static Nitro preset so the Worker in `worker.ts` is not replaced by Nuxt's automatic Cloudflare
 preset.
 
-## What is real and what is a preview
+## What is live and what is in Beta
 
-- The Inspector is a preview. It evaluates 12 curated features against three resolved Baseline
-  targets in four regions and three devices using `app/lib/readiness.ts`. Tests compare all 432
-  query x region x device x feature results with `packages/core/src/evaluate.ts`. The API accepts
-  any Browserslist query and every feature, region and device slice in the snapshot.
-- The notification panel is a preview. It composes a real canonical `/api/feed` URL from the shared
-  watch state and can check the live response. Recent snapshots differ only in usage data, so live
-  feeds stay quiet until a snapshot changes an answer for the watch.
-- The "Notify me when" parser is a labelled local preview in `app/lib/nlp.ts`. It is not an LLM or
-  a hosted watch service and covers the same curated features, regions and devices as the panel.
-- Fallback guidance in Markdown was checked on 28 Dec 2026. The engine does not test or endorse
-  packages. A feature without a reviewed fallback shows an explicit empty state.
+- The Beta Inspector evaluates all 1,244 features from the generated catalog against three resolved
+  Baseline targets in four regions and three devices using `app/lib/readiness.ts`, from a static
+  snapshot. Every feature page links to its Inspector result. Tests compare the 12 curated features
+  across all 432 query x region x device results with `packages/core/src/evaluate.ts`.
+- The Beta notification panel composes a real canonical `/api/feed` URL from the shared watch
+  state and can check the live response. Recent snapshots differ only in usage data, so live feeds
+  stay quiet until a snapshot changes an answer for the watch.
+- The "Notify me when" parser is a labelled local Beta feature in `app/lib/nlp.ts`. It reads the
+  features in the loaded snapshot and is not an LLM or a hosted watch service.
+- Fallback guidance in Markdown covers 12 curated features and was checked on 28 Dec 2026. The
+  engine does not test or endorse packages. A feature without a reviewed fallback shows an explicit
+  empty state.
 - The waitlist form performs accessible client validation, renders Cloudflare Turnstile using the
   public site key from `GET /api/waitlist/config`, sends `POST /api/waitlist` and shows a thank you
   note or an error message. The API Worker verifies the Turnstile token with siteverify before

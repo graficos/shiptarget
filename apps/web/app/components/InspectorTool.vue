@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { GSelect } from "@graficos/g-select";
 import { GTag } from "@graficos/g-tag";
 import IconSearch from "~icons/fluent/search-24-regular";
@@ -13,8 +13,10 @@ import {
   currentFeature,
   currentQuery,
   desk,
+  deskFeatures,
   evaluation,
-  evaluations,
+  evaluationFor,
+  setDeskFeatures,
   setFilter,
   visibleFeatures,
   type FeatureFilter,
@@ -27,12 +29,19 @@ import {
   formatPct,
   type BlockingRuntime,
 } from "../lib/readiness.ts";
+import { loadInspectorFeatures } from "../lib/inspector.ts";
 
 const route = useRoute();
 const router = useRouter();
 const search = ref("");
+const unsupportedFeature = ref("");
+const catalogLoaded = ref(false);
+const pageSize = 60;
+const listLimit = ref(pageSize);
 const searchInputRef = ref<HTMLInputElement | null>(null);
+const featureListRef = ref<HTMLElement | null>(null);
 const snapshotDate = formatDate(readinessData.meta.publishedAt);
+const featureCount = readinessData.meta.featureCount;
 const featureLink = computed(() =>
   currentFeature.value ? featureUrl(currentFeature.value.id) : "/features",
 );
@@ -49,19 +58,29 @@ const deviceItems = readinessData.devices.map((entry) => ({
 }));
 const quickPicks = computed(() =>
   ["popover", "subgrid", "view-transitions", "anchor-positioning"]
-    .map((id) => readinessData.features.find((entry) => entry.id === id))
+    .map((id) => deskFeatures.value.find((entry) => entry.id === id))
     .filter((entry) => entry !== undefined),
 );
 
 function selectFeature(id: string): void {
+  unsupportedFeature.value = "";
   desk.featureId = id;
   if (!visibleFeatures.value.some((feature) => feature.id === id)) desk.filter = "all";
 }
 
 function applyRouteQuery(): void {
+  if (!catalogLoaded.value) return;
   const featureId = typeof route.query.feature === "string" ? route.query.feature : "";
-  if (featureId && readinessData.features.some((entry) => entry.id === featureId)) {
-    desk.featureId = featureId;
+  if (featureId) {
+    if (deskFeatures.value.some((entry) => entry.id === featureId)) {
+      unsupportedFeature.value = "";
+      desk.featureId = featureId;
+    } else {
+      desk.featureId = "";
+      unsupportedFeature.value = featureId;
+    }
+  } else {
+    unsupportedFeature.value = "";
   }
   const target = typeof route.query.q === "string" ? route.query.q.trim() : "";
   if (target) {
@@ -88,7 +107,8 @@ function applyRouteQuery(): void {
 function syncRouteQuery(): void {
   if (import.meta.server) return;
   const next: Record<string, string> = {};
-  if (desk.featureId) next.feature = desk.featureId;
+  if (unsupportedFeature.value) next.feature = unsupportedFeature.value;
+  else if (desk.featureId) next.feature = desk.featureId;
   if (desk.queryId !== defaultQueryId) next.q = currentQuery.value.q;
   if (desk.region !== "global") next.region = desk.region;
   if (desk.device !== "all") next.device = desk.device;
@@ -100,7 +120,13 @@ function syncRouteQuery(): void {
   if (!same) void router.replace({ query: next });
 }
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+    setDeskFeatures(await loadInspectorFeatures());
+  } catch {
+    // Keep the curated features when the catalog request fails.
+  }
+  catalogLoaded.value = true;
   applyRouteQuery();
   if (!currentFeature.value) searchInputRef.value?.focus();
 });
@@ -108,6 +134,12 @@ onMounted(() => {
 watch(
   () => [desk.featureId, desk.queryId, desk.region, desk.device, desk.minCoverage] as const,
   () => syncRouteQuery(),
+);
+watch(
+  () => desk.featureId,
+  (id) => {
+    if (id) unsupportedFeature.value = "";
+  },
 );
 watch(() => route.query, applyRouteQuery, { deep: true });
 
@@ -125,6 +157,52 @@ const filteredFeatures = computed(() => {
       feature.name.toLowerCase().includes(value) || feature.blurb.toLowerCase().includes(value),
   );
 });
+
+const pagedFeatures = computed(() => {
+  const all = filteredFeatures.value;
+  const limit = listLimit.value;
+  if (all.length <= limit) return all;
+  const slice = all.slice(0, limit);
+  if (!desk.featureId || slice.some((feature) => feature.id === desk.featureId)) return slice;
+  const selected = all.find((feature) => feature.id === desk.featureId);
+  return selected ? [selected, ...all.slice(0, limit - 1)] : slice;
+});
+
+const remainingCount = computed(() => {
+  const shown = new Set(pagedFeatures.value.map((feature) => feature.id));
+  return filteredFeatures.value.filter((feature) => !shown.has(feature.id)).length;
+});
+
+function showMore(): void {
+  listLimit.value += pageSize;
+}
+
+watch([search, () => desk.filter], () => {
+  listLimit.value = pageSize;
+});
+
+async function scrollSelectedIntoView(): Promise<void> {
+  await nextTick();
+  const list = featureListRef.value;
+  const row = list?.querySelector<HTMLElement>(".feature-row.is-selected");
+  if (!list || !row) return;
+  const listBox = list.getBoundingClientRect();
+  const rowBox = row.getBoundingClientRect();
+  const margin = 4;
+  if (rowBox.top < listBox.top + margin) {
+    list.scrollTop += rowBox.top - listBox.top - margin;
+  } else if (rowBox.bottom > listBox.bottom - margin) {
+    list.scrollTop += Math.ceil(rowBox.bottom - listBox.bottom + margin);
+  }
+}
+
+watch(
+  () => desk.featureId,
+  () => {
+    void scrollSelectedIntoView();
+  },
+  { flush: "post" },
+);
 
 const verdict = computed(() => {
   const result = evaluation.value;
@@ -200,8 +278,16 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
   <section class="tool inspector-tool" aria-labelledby="inspector-title">
     <header class="tool-head">
       <div>
-        <h1 id="inspector-title">Inspector</h1>
-        <p>Preview: check 12 curated features against three preset Baseline targets.</p>
+        <h1 id="inspector-title" class="inspector-title">
+          Inspector
+          <span class="app-beta-pill">Beta</span>
+        </h1>
+        <p>
+          Check a web feature against your Browserslist target. This Beta checks all
+          {{ featureCount }} features from the {{ snapshotDate }} snapshot against
+          {{ readinessData.queries.length }} preset targets,
+          {{ readinessData.regions.length }} regions and {{ readinessData.devices.length }} devices.
+        </p>
       </div>
       <RouterLink class="text-link tool-head__link" to="/docs/concepts">
         <IconBook />
@@ -291,19 +377,23 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
           />
         </label>
 
-        <ul class="feature-list" :aria-label="`Features (${filteredFeatures.length})`">
-          <li v-for="feature in filteredFeatures" :key="feature.id">
+        <ul
+          ref="featureListRef"
+          class="feature-list"
+          :aria-label="`Features (${filteredFeatures.length})`"
+        >
+          <li v-for="feature in pagedFeatures" :key="feature.id">
             <button
               class="feature-row"
               :class="{ 'is-selected': feature.id === desk.featureId }"
               type="button"
               :aria-pressed="feature.id === desk.featureId"
-              @click="desk.featureId = feature.id"
+              @click="selectFeature(feature.id)"
             >
               <component
-                :is="evaluations.get(feature.id)!.ready ? IconCheck : IconWarning"
+                :is="evaluationFor(feature).ready ? IconCheck : IconWarning"
                 class="feature-row__icon"
-                :class="evaluations.get(feature.id)!.ready ? 'is-ready' : 'is-fallback'"
+                :class="evaluationFor(feature).ready ? 'is-ready' : 'is-fallback'"
                 aria-hidden="true"
               />
               <span>{{ feature.name }}</span>
@@ -313,6 +403,14 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
             No features match this search or filter.
           </li>
         </ul>
+        <button
+          v-if="remainingCount > 0"
+          class="g-button g-button--dashed g-button--sm feature-more"
+          type="button"
+          @click="showMore"
+        >
+          Show more features ({{ remainingCount }} left)
+        </button>
       </aside>
 
       <article
@@ -454,12 +552,21 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
 
       <article v-else class="result-panel result-panel--empty" aria-labelledby="result-title">
         <div class="result-empty">
-          <p class="eyebrow">No feature selected</p>
-          <h2 id="result-title">Pick a feature to check</h2>
-          <p>
-            Search {{ readinessData.features.length }} features in the list, or start with one of
-            these.
-          </p>
+          <template v-if="unsupportedFeature">
+            <p class="eyebrow">Feature not found</p>
+            <h2 id="result-title">No feature matches “{{ unsupportedFeature }}”</h2>
+            <p>
+              This Beta Inspector checks all {{ featureCount }} features in the {{ snapshotDate }}
+              snapshot. Read the
+              <RouterLink :to="featureUrl(unsupportedFeature)">feature page</RouterLink> or search
+              <RouterLink to="/features">the feature reference</RouterLink>.
+            </p>
+          </template>
+          <template v-else>
+            <p class="eyebrow">No feature selected</p>
+            <h2 id="result-title">Pick a feature to check</h2>
+            <p>Search {{ featureCount }} features in the list, or start with one of these.</p>
+          </template>
           <div class="result-empty__picks">
             <button
               v-for="pick in quickPicks"

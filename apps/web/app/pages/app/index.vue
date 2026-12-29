@@ -5,9 +5,9 @@ import { absoluteUrl } from "../../lib/seo.ts";
 
 definePageMeta({ layout: "app" });
 
-const title = "Inspector: check a web feature against your browser target | ShipTarget";
+const title = "Inspector (Beta): check a web feature against your browser target | ShipTarget";
 const description =
-  "Choose a Browserslist target, region and device, then see whether a web feature is safe to ship today.";
+  "Beta Inspector: check all 1,244 web features against three preset Browserslist targets, four regions and three devices from a static snapshot.";
 
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description, ogType: "website" });
 useHead({

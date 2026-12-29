@@ -1,4 +1,4 @@
-import { computed, reactive, watch } from "vue";
+import { computed, reactive, shallowRef, watch } from "vue";
 import { readinessData } from "../data/readiness.ts";
 import type { FeatureDef, QueryDef } from "../data/types.ts";
 import {
@@ -28,13 +28,21 @@ const defaults = {
 /** Single source of truth shared by the readiness desk, feed composer and math sheet. */
 export const desk = reactive({ ...defaults });
 
+/** Starts with the curated features and expands once the full catalog is loaded. */
+export const deskFeatures = shallowRef<FeatureDef[]>(readinessData.features);
+
+export function setDeskFeatures(features: FeatureDef[]): void {
+  deskFeatures.value = features;
+  cachedEvaluationKey = "";
+}
+
 export const currentQuery = computed<QueryDef>(
   () =>
     readinessData.queries.find((entry) => entry.id === desk.queryId) ?? readinessData.queries[0]!,
 );
 
 export const currentFeature = computed<FeatureDef | undefined>(() =>
-  readinessData.features.find((entry) => entry.id === desk.featureId),
+  deskFeatures.value.find((entry) => entry.id === desk.featureId),
 );
 
 export const currentRegion = computed(
@@ -53,37 +61,45 @@ export const minCoverageValue = computed<number | undefined>(() =>
   desk.minCoverage > 0 ? desk.minCoverage : undefined,
 );
 
-export const evaluations = computed<Map<string, Evaluation>>(
-  () =>
-    new Map(
-      readinessData.features.map((feature) => [
-        feature.id,
-        evaluateReadiness(
-          feature,
-          currentQuery.value,
-          currentUsage.value,
-          readinessData.engines,
-          minCoverageValue.value,
-        ),
-      ]),
-    ),
-);
+let cachedEvaluationKey = "";
+const evaluationCache = new Map<string, Evaluation>();
+
+export function evaluationFor(feature: FeatureDef): Evaluation {
+  const query = currentQuery.value;
+  const usage = currentUsage.value;
+  const minCoverage = minCoverageValue.value;
+  const key = `${query.id}|${desk.region}|${desk.device}|${minCoverage ?? ""}`;
+  if (key !== cachedEvaluationKey) {
+    cachedEvaluationKey = key;
+    evaluationCache.clear();
+  }
+  let result = evaluationCache.get(feature.id);
+  if (!result) {
+    result = evaluateReadiness(feature, query, usage, readinessData.engines, minCoverage);
+    evaluationCache.set(feature.id, result);
+  }
+  return result;
+}
 
 export const evaluation = computed<Evaluation | undefined>(() => {
   const feature = currentFeature.value;
-  return feature ? evaluations.value.get(feature.id) : undefined;
+  return feature ? evaluationFor(feature) : undefined;
 });
 
-export const readyCount = computed(
-  () => [...evaluations.value.values()].filter((entry) => entry.ready).length,
-);
+export const readyCount = computed(() => {
+  let count = 0;
+  for (const feature of deskFeatures.value) {
+    if (evaluationFor(feature).ready) count += 1;
+  }
+  return count;
+});
 
-export const fallbackCount = computed(() => readinessData.features.length - readyCount.value);
+export const fallbackCount = computed(() => deskFeatures.value.length - readyCount.value);
 
 export const visibleFeatures = computed<FeatureDef[]>(() => {
-  if (desk.filter === "all") return readinessData.features;
-  return readinessData.features.filter((feature) => {
-    const result = evaluations.value.get(feature.id)!;
+  if (desk.filter === "all") return deskFeatures.value;
+  return deskFeatures.value.filter((feature) => {
+    const result = evaluationFor(feature);
     return desk.filter === "ready" ? result.ready : !result.ready;
   });
 });

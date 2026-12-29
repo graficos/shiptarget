@@ -41,10 +41,11 @@ The feed endpoint is [`/api/feed`](https://shiptarget.graficos.net/api/feed). Th
 For example, [this weekly JSON feed](https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&region=US&device=mobile&features=popover&browsers=safari_ios&minCoverage=95&cadence=weekly&format=json)
 checks Popover in the United States on mobile with a 95% bar for Safari on iOS.
 
-The Notifications panel in the [Inspector](/app) is a preview. It turns simple phrases into controls
-and builds a real feed URL from them. Recent snapshots differ only in usage data, and no feature
-support change has been published yet. A live feed stays empty until a snapshot changes an answer
-for that watch.
+The Beta Notifications panel in the [Inspector](/app) turns simple phrases into controls and builds
+a real feed URL from them. Its watch settings use the same features, three preset targets, four
+regions and three devices as the Beta Inspector. Recent snapshots differ only in usage data, and no
+feature support change has been published yet. A live feed stays empty until a snapshot changes an
+answer for that watch.
 
 ## Self-host and hosted plans
 

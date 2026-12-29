@@ -9,7 +9,7 @@
 
 ShipTarget tells you when a web feature is safe to ship to your users. You choose browser targets with Browserslist syntax, and ShipTarget answers one question for every feature: does every browser in that target support it? It also notifies you when the answer changes. Feeds are the first notification channel. The hosted plan will add email and webhooks.
 
-The web app is live at <https://shiptarget.graficos.net>. The API is live under `https://shiptarget.graficos.net/api/`, and <https://shiptarget.graficos.net/api/meta> shows the current snapshot. Read the [API reference](https://shiptarget.graficos.net/docs/api), the [OpenAPI 3.1 description](https://shiptarget.graficos.net/openapi.json), the [legal and data notes](https://shiptarget.graficos.net/legal) and the [terms of use](https://shiptarget.graficos.net/terms). The CLI and Oxlint plugin are not built yet.
+The public site, feature reference and feed API are live at <https://shiptarget.graficos.net>. The Inspector and Notifications panel are in Beta. The API lives under `https://shiptarget.graficos.net/api/`, and <https://shiptarget.graficos.net/api/meta> shows the current snapshot. Read the [API reference](https://shiptarget.graficos.net/docs/api), the [OpenAPI 3.1 description](https://shiptarget.graficos.net/openapi.json), the [legal and data notes](https://shiptarget.graficos.net/legal) and the [terms of use](https://shiptarget.graficos.net/terms). The CLI and Oxlint plugin are not built yet.
 
 > **Independence.** ShipTarget is an independent open-source project. It is not affiliated with, sponsored by or endorsed by Google, Mozilla Foundation, Microsoft, Apple, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are trademarks of Google; other names and logos belong to their owners.
 >
@@ -62,7 +62,7 @@ Notification channels:
 - Email (planned): delivery for the hosted plan.
 - Webhooks (planned): delivery to a URL you choose for the hosted plan.
 
-The Notifications panel in the [Inspector](https://shiptarget.graficos.net/app) is a preview. It turns simple phrases into controls and builds a real feed URL from them. You can self-host the Worker to serve your own notification feeds today.
+The Beta Notifications panel in the [Beta Inspector](https://shiptarget.graficos.net/app) turns simple phrases into controls and builds a real feed URL from them. The Inspector checks all 1,244 features against three preset Baseline targets, four regions and three devices from a static 28 Dec 2026 snapshot. You can self-host the Worker to serve your own notification feeds today.
 
 ## Notification feed API
 
@@ -249,7 +249,7 @@ The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs
 
 ## What is not built yet
 
-The public site, feature reference, fallback reference, docs, search, API reference and feed API are live. The Inspector is a preview over 12 curated features, three preset Baseline targets, four regions and three device slices. The Notifications panel is a preview that builds real feed URLs from local phrase rules. These parts come later:
+The public site, feature reference, fallback reference, docs, search, API reference and feed API are live. The Beta Inspector covers all 1,244 features across three preset Baseline targets, four regions and three device slices from a static snapshot. The Beta Notifications panel builds real feed URLs from the same controls and local phrase rules. These parts come later:
 
 - Release timeline, date-range diff, full Browserslist query editor/debugger, complete feed builder and WebMCP tools.
 - CLI with `check`, `report`, `explain` and a local UI, plus JSON, GitHub and JUnit output.

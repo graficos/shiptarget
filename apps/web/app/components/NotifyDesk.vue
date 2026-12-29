@@ -5,7 +5,8 @@ import IconSparkle from "~icons/fluent/sparkle-24-regular";
 import IconCopy from "~icons/fluent/copy-24-regular";
 import IconOpen from "~icons/fluent/open-24-regular";
 import { readinessData } from "../data/readiness.ts";
-import { desk, watchState } from "../lib/desk.ts";
+import { desk, deskFeatures, setDeskFeatures, watchState } from "../lib/desk.ts";
+import { loadInspectorFeatures } from "../lib/inspector.ts";
 import {
   BROWSER_LABELS,
   feedUrl,
@@ -76,13 +77,18 @@ function setFormat(value: string): void {
   desk.format = value as FeedFormat;
 }
 
-function applyPrompt(): void {
+async function applyPrompt(): Promise<void> {
   const text = prompt.value.trim();
   if (text === "") {
     lastParsed.value = null;
     return;
   }
-  const parsed = parseWatchText(text, readinessData);
+  try {
+    setDeskFeatures(await loadInspectorFeatures());
+  } catch {
+    // Keep the curated features when the catalog request fails.
+  }
+  const parsed = parseWatchText(text, readinessData, deskFeatures.value);
   if (parsed.queryId) desk.queryId = parsed.queryId;
   if (parsed.featureId) desk.featureId = parsed.featureId;
   if (parsed.region) desk.region = parsed.region;
@@ -96,7 +102,7 @@ function applyPrompt(): void {
 
 function useExample(text: string): void {
   prompt.value = text;
-  applyPrompt();
+  void applyPrompt();
 }
 
 async function copyUrl(): Promise<void> {
@@ -167,7 +173,8 @@ async function checkLive(): Promise<void> {
         </button>
       </div>
       <p id="notify-hint" class="notify__hint">
-        This preview reads simple phrases with local rules. Hosted natural-language watches are
+        This Beta reads simple phrases with local rules. It knows the features, three preset
+        targets, four regions and three devices in the snapshot. Hosted natural-language watches are
         planned.
       </p>
     </form>

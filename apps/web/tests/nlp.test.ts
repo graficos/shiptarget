@@ -1,6 +1,9 @@
 import { expect, test } from "vite-plus/test";
+import catalogJson from "../app/data/catalog.json" with { type: "json" };
 import { readinessData } from "../app/data/readiness.ts";
+import { inspectorFeaturesFromCatalog } from "../app/lib/inspector.ts";
 import { parseWatchText } from "../app/lib/nlp.ts";
+import type { SiteCatalog } from "../app/lib/catalog.ts";
 
 test("parses feature, Baseline target, region and device from plain language", () => {
   const parsed = parseWatchText(
@@ -62,4 +65,15 @@ test("notes unsupported tablet slice and ignores out-of-range coverage", () => {
   expect(parsed.device).toBeUndefined();
   expect(parsed.minCoverage).toBeUndefined();
   expect(parsed.notes.join(" ")).toContain("Tablet slices");
+});
+
+test("parses a feature outside the curated 12 when the full catalog is passed", () => {
+  const features = inspectorFeaturesFromCatalog(catalogJson as unknown as SiteCatalog);
+  const parsed = parseWatchText(
+    "Notify me when Array at() is widely available",
+    readinessData,
+    features,
+  );
+  expect(parsed.featureId).toBe("array-at");
+  expect(parsed.queryId).toBe("widely");
 });

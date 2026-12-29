@@ -51,9 +51,12 @@ To read a result, look at these values in order:
 5. **Users without attribution**: the share of the selected slice with no usable usage data.
    ShipTarget never counts these users as supported.
 
-The [Inspector](/app) is a preview with 12 curated features and preset targets. It uses evaluation
-rules tested against the production engine for every combination it covers. The
-[API reference](/docs/api) lists the endpoints and response types.
+The Beta [Inspector](/app) uses the same evaluation rules as the production engine for all 1,244
+features against three preset targets, four regions and three devices from a static snapshot.
+Tests compare the 12 curated features across all 432 query x region x device results with
+`packages/core/src/evaluate.ts`. The API accepts the full Browserslist query language and every
+feature, region and device slice in the snapshot. The [API reference](/docs/api) lists the endpoints
+and response types.
 
 ## Audience data
 

@@ -1,10 +1,10 @@
-import type { ReadinessData } from "../data/types.ts";
+import type { FeatureDef, ReadinessData } from "../data/types.ts";
 import type { Cadence, FeedFormat, SupportBrowser } from "./readiness.ts";
 
 /**
- * Small, local parser for the preview "notify me when..." field. It maps plain
+ * Small, local parser for the Beta "notify me when..." field. It maps plain
  * phrases to the watch settings the feed API accepts. It is not an LLM and only
- * knows the features, regions and devices bundled in readiness.json.
+ * knows the features, regions and devices passed in from the snapshot.
  */
 export interface ParsedWatch {
   queryId?: string;
@@ -44,9 +44,9 @@ function mentions(text: string, phrase: string): boolean {
   return new RegExp(`(^|[^a-z0-9])${pattern}(?=$|[^a-z0-9])`, "i").test(text);
 }
 
-function detectFeature(text: string, data: ReadinessData): string | undefined {
+function detectFeature(text: string, features: FeatureDef[]): string | undefined {
   const candidates: Array<{ id: string; alias: string }> = [];
-  for (const feature of data.features) {
+  for (const feature of features) {
     const aliases = new Set<string>([
       feature.id.replace(/-/g, " "),
       feature.name,
@@ -103,18 +103,22 @@ function detectCoverage(text: string): number | undefined {
   return Math.round(value);
 }
 
-export function parseWatchText(input: string, data: ReadinessData): ParsedWatch {
+export function parseWatchText(
+  input: string,
+  data: ReadinessData,
+  features: FeatureDef[] = data.features,
+): ParsedWatch {
   const text = input.trim();
   const recognized: string[] = [];
   const notes: string[] = [];
   const parsed: ParsedWatch = { recognized, notes };
   if (text === "") return parsed;
 
-  const featureId = detectFeature(text, data);
+  const featureId = detectFeature(text, features);
   if (featureId) {
     parsed.featureId = featureId;
     recognized.push(
-      `feature: ${data.features.find((entry) => entry.id === featureId)?.name ?? featureId}`,
+      `feature: ${features.find((entry) => entry.id === featureId)?.name ?? featureId}`,
     );
   }
 
@@ -167,14 +171,10 @@ export function parseWatchText(input: string, data: ReadinessData): ParsedWatch 
   if (parsed.format) recognized.push(`format: ${parsed.format.toUpperCase()}`);
 
   if (/\btablets?\b/i.test(text)) {
-    notes.push(
-      "Tablet slices are not in this preview. It includes all, mobile and desktop slices.",
-    );
+    notes.push("Tablet slices are not in this Beta. It includes all, mobile and desktop slices.");
   }
   if (!parsed.featureId && !parsed.queryId && recognized.length === 0) {
-    notes.push(
-      "Could not find a curated feature or Baseline target. Try one of the sample requests.",
-    );
+    notes.push("Could not find a feature or Baseline target. Try one of the sample requests.");
   }
 
   return parsed;
