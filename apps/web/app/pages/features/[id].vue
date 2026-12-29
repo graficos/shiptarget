@@ -139,15 +139,18 @@ useHead(() => ({
   <div class="page feature-page">
     <template v-if="feature">
       <div class="container feature-head">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <RouterLink to="/">Home</RouterLink>
-          <span aria-hidden="true">/</span>
-          <RouterLink to="/features">Features</RouterLink>
-          <span aria-hidden="true">/</span>
-          <RouterLink :to="`/topics/${topic.id}`">{{ topic.title }}</RouterLink>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{{ feature.name }}</span>
-        </nav>
+        <div class="page-head-row">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <RouterLink to="/">Home</RouterLink>
+            <span aria-hidden="true">/</span>
+            <RouterLink to="/features">Features</RouterLink>
+            <span aria-hidden="true">/</span>
+            <RouterLink :to="`/topics/${topic.id}`">{{ topic.title }}</RouterLink>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ feature.name }}</span>
+          </nav>
+          <AgentPageActions />
+        </div>
         <h1 tabindex="-1" data-pagefind-meta="title">{{ feature.name }}</h1>
         <p class="feature-head__description">{{ feature.description }}</p>
         <div class="feature-head__meta">

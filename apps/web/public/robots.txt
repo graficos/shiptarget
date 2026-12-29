@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /search
-Disallow: /app
-
-Sitemap: https://shiptarget.graficos.net/sitemap.xml

@@ -31,7 +31,10 @@ useHead({
 <template>
   <div class="page catalog-page">
     <div class="container catalog-header">
-      <p class="eyebrow">Browse</p>
+      <div class="page-head-row">
+        <p class="eyebrow">Browse</p>
+        <AgentPageActions />
+      </div>
       <h1 tabindex="-1">Web platform areas</h1>
       <p>
         Start with the part of the platform you are working on. Every feature belongs to one area.

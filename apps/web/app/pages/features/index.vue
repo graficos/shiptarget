@@ -122,7 +122,10 @@ useHead(() => ({
 <template>
   <div class="page catalog-page">
     <div class="container catalog-header">
-      <p class="eyebrow">Feature reference</p>
+      <div class="page-head-row">
+        <p class="eyebrow">Feature reference</p>
+        <AgentPageActions />
+      </div>
       <h1 tabindex="-1">Web features, browser support and fallbacks</h1>
       <p>
         Every feature in the current snapshot has a support page. Filter the list, or start with an

@@ -22,6 +22,37 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
 The site Worker redirects moved feature IDs with a `301` and sends `/app/fallbacks` to `/fallbacks`.
 Unknown paths return the generated 404 page with a 404 status.
 
+## For LLMs and agents
+
+The docs, area, feature and fallback pages have a Markdown representation built with
+[`nuxt-llms`](https://github.com/nuxt-content/nuxt-llms) and
+[`nuxt-agent-discovery`](https://github.com/benjamincanac/nuxt-agent-discovery), the same modules
+Docus and nuxt.com use.
+
+- `/llms.txt` indexes the site for LLMs, and `/llms-full.txt` has every page in one file.
+- `/sitemap.md` lists every page with a link to its raw Markdown. `/sitemap.xml` stays the search
+  engine sitemap.
+- `/raw/docs/concepts.md`, `/raw/features/container-queries.md` and the other `/raw/**.md` files
+  serve Markdown with frontmatter, canonical and alternate `Link` headers, and `Vary: Accept,
+  User-Agent`.
+- Appending `.md` to a page URL, sending `Accept: text/markdown`, or using a known agent
+  User-Agent returns the same Markdown from the page URL. Browsers keep getting HTML.
+- `/.well-known/api-catalog` and the generated `/robots.txt` advertise the agent routes.
+- Docs, feature, area and fallback pages show **Copy page**, **Open in MD** and **Ask AI** (ChatGPT
+  and Claude) actions. HTML pages also carry `<link rel="alternate" type="text/markdown">`.
+
+`server/utils/agent-source.ts` is the content source for the module. It formats all docs from
+`content/docs`, every catalog feature page with its support table, fallback guidance and notes,
+the area pages, the fallback reference and index pages. The homepage Markdown comes from
+`server/plugins/agent-discovery.ts`. `app/lib/agent-markdown.ts` holds the Markdown formatting.
+
+`nuxt generate` prerenders the raw Markdown, `llms.txt`, `llms-full.txt`, `sitemap.md`,
+`robots.txt` and the API catalog. `worker.ts` then does the negotiation and `.md` twin rewrites
+against the static assets, adds the `Link`, `Vary` and content type headers, and returns a Markdown
+404 for agents. `app/lib/agent.ts` holds the shared path and negotiation rules and
+`AGENT_USER_AGENTS`; it is also passed to `nuxt-agent-discovery` so `robots.txt` matches the
+Worker. `/search`, `/app`, `/legal` and `/waitlist` stay HTML-only.
+
 ## Content model
 
 Feature facts are generated; editorial guidance is authored.
@@ -73,9 +104,12 @@ owners. See `THIRD_PARTY_NOTICES.md` and `/legal#legal-logos` for the full discl
    the `sitemap.xml` index from the same records. Search, filtered views, alias disambiguation
    pages and `/app` stay out of the sitemaps.
 
+`nuxt generate` also writes the agent documents and raw Markdown twins under `.output/public/raw`.
+
 `worker.ts` sits in front of the static assets. It reads the generated redirect map, redirects
-moved feature IDs with `301`, and otherwise delegates to the `ASSETS` binding. Wrangler serves the
-output with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`.
+moved feature IDs with `301`, negotiates Markdown for covered pages, and otherwise delegates to
+the `ASSETS` binding. Wrangler serves the output with `html_handling: "drop-trailing-slash"` and
+`not_found_handling: "404-page"`.
 
 ```bash
 cd apps/web
