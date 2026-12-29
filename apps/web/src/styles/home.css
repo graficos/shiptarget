@@ -4933,6 +4933,18 @@ main:focus {
   color: var(--g-text);
 }
 
+.docs-browser {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.docs-browser-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
 .docs-table td {
   color: var(--g-text);
 }

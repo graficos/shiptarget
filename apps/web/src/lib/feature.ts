@@ -16,6 +16,20 @@ export type FeatureResult =
   | { kind: "not-found" }
   | { kind: "unavailable" };
 
+const BROWSER_ICONS: Record<string, string> = {
+  chrome: "/browsers/chrome.svg",
+  chrome_android: "/browsers/chrome.svg",
+  edge: "/browsers/edge.svg",
+  firefox: "/browsers/firefox.svg",
+  firefox_android: "/browsers/firefox.svg",
+  safari: "/browsers/safari.svg",
+  safari_ios: "/browsers/safari.svg",
+};
+
+export function browserIcon(browser: string): string | undefined {
+  return BROWSER_ICONS[browser];
+}
+
 export function apiFeatureUrl(data: ReadinessData, id: string): string {
   return `${data.apiOrigin}/api/features/${encodeURIComponent(id)}`;
 }
