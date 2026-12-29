@@ -7,9 +7,9 @@
 
 # ShipTarget
 
-ShipTarget tells you when a web feature is safe to ship to your users. You choose browser targets with Browserslist syntax, and ShipTarget answers one question for every feature: does every browser in that target support it? It also publishes a feed that tells you when the answer changes.
+ShipTarget tells you when a web feature is safe to ship to your users. You choose browser targets with Browserslist syntax, and ShipTarget answers one question for every feature: does every browser in that target support it? It also notifies you when the answer changes. Feeds are the first notification channel. The hosted plan will add email and webhooks.
 
-The project name is a working title. The API is live at <https://shiptarget.graficos.net>. The web UI, CLI and Oxlint plugin are not built yet.
+The project name is a working title. The web app is live at <https://shiptarget.graficos.net>. The API is live under `https://shiptarget.graficos.net/api/`, and <https://shiptarget.graficos.net/api/meta> shows the current snapshot. The CLI and Oxlint plugin are not built yet.
 
 > **Independence.** ShipTarget is an independent open-source project. It is not affiliated with, sponsored by or endorsed by Google, Mozilla Foundation, Microsoft, Apple, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are trademarks of Google; other names and logos belong to their owners.
 >
@@ -29,7 +29,7 @@ Read the current snapshot and the versions of the data packages it uses:
 curl https://shiptarget.graficos.net/api/meta | jq '{snapshot, stats, resolver}'
 ```
 
-Request a weekly feed for three features, and ask for an item when Safari adds support:
+Request a weekly notification feed for three features, and ask for an item when Safari adds support:
 
 ```sh
 curl 'https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&features=subgrid,has,anchor-positioning&browsers=safari&cadence=weekly&format=json'
@@ -52,7 +52,19 @@ Node and other non-browser runtimes are rejected. Electron queries resolve to a 
 
 Some browsers in standard Browserslist queries have no compatibility data. Opera, Opera Mobile, Samsung Internet and Android WebView use Blink engine versions from `baseline-browser-mapping`. Older or niche agents such as IE, Opera Mini, UC Browser, QQ Browser, Baidu and KaiOS fail closed as unknown blockers. This makes `defaults` stricter than the Baseline presets.
 
-## Feed API
+## Notifications
+
+ShipTarget notifies you when a feature becomes ready for your target or when a watched browser adds support. A watch has a target, region, device, coverage bar, feature list, browser list, cadence and format.
+
+Notification channels:
+
+- Feed (live): one URL per watch in RSS 2.0, Atom 1.0 or JSON Feed 1.1 from `GET /api/feed`.
+- Email (planned): delivery for the hosted plan.
+- Webhooks (planned): delivery to a URL you choose for the hosted plan.
+
+The Notifications panel in the [Inspector](https://shiptarget.graficos.net/app) builds the feed URL from the current controls. You can self-host the Worker to serve your own notification feeds today.
+
+## Notification feed API
 
 ### Request parameters
 
@@ -89,17 +101,17 @@ Feeds use the correct content type for each format. They send a strong `ETag`, a
 
 ### Other endpoints
 
-| Endpoint             | Purpose                                                                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/health`    | Liveness check.                                                                                                                                                                                                                |
-| `GET /api/meta`      | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                                                                                 |
-| `GET /api/catalog`   | Versioned feature facts and aliases for the static site build: snapshot hash and publish time, feature summaries, Baseline status, support, spec links and groups.                                                             |
-| `GET /api/usage`     | The adapted usage dataset, published under CC-BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON, source metadata, license notes and the data disclaimer. |
-| `GET /api/feed`      | RSS, Atom or JSON feed for one watch.                                                                                                                                                                                          |
-| `POST /api/waitlist` | Stores a waitlist signup (`email`, `company`, `consent: true`) in the D1 table `waitlist_signups`. Duplicate emails are accepted without creating a second row.                                                                |
-| `GET /features/<id>` | Static HTML feature page built from a snapshot. A moved ID redirects with `301` to its canonical URL; a split ID returns a disambiguation page linking each canonical feature. Unknown IDs return `404` HTML.                  |
+| Endpoint                 | Purpose                                                                                                                                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`        | Liveness check.                                                                                                                                                                                                                                      |
+| `GET /api/meta`          | Snapshot key, publish time, content hash, data package versions, source licenses, attribution, data disclaimer, available regions and devices.                                                                                                       |
+| `GET /api/catalog`       | Versioned feature facts and aliases for the static site build: snapshot hash and publish time, feature summaries, Baseline status, support, spec links and groups.                                                                                   |
+| `GET /api/usage`         | The adapted usage dataset, published under CC-BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON, source metadata, license notes and the data disclaimer.                       |
+| `GET /api/feed`          | RSS, Atom or JSON feed for one watch.                                                                                                                                                                                                                |
+| `POST /api/waitlist`     | Stores a waitlist signup (`email`, `company`, `consent: true`) in the D1 table `waitlist_signups`. Duplicate emails are accepted without creating a second row.                                                                                      |
+| `GET /api/features/<id>` | Feature facts as JSON: ID, name, description, Baseline status, per-browser support and labels. A moved ID redirects with `301` to its canonical URL. A split ID returns a `matches` list with each canonical feature. Unknown IDs return `404` JSON. |
 
-Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use. `/api/meta` and `/api/usage` also return the data disclaimer shown below.
+Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use. `/api/meta` and `/api/usage` also return the data disclaimer shown below. The web app serves the feature page at `https://shiptarget.graficos.net/features/<id>`.
 
 ## How it works
 
@@ -198,7 +210,7 @@ For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs
 
 ## Deploy the Worker
 
-Two Workers share `shiptarget.graficos.net` through zone routes: the API Worker `shiptarget` owns `shiptarget.graficos.net/api/*` (feeds, meta, catalog, usage and the `/api/features/<id>` feature JSON), and the site Worker `shiptarget-web` serves `shiptarget.graficos.net/*` from the Nuxt static build in `apps/web/.output/public`. The site Worker redirects moved feature IDs with `301` and serves the generated 404 page for unknown paths. Cloudflare routes each request to the most specific matching pattern; a Custom Domain is not used for either Worker because a Custom Domain owns the whole hostname and would override the route split.
+Two Workers share `shiptarget.graficos.net` through zone routes: the API Worker `shiptarget` owns `shiptarget.graficos.net/api/*` (health, feeds, meta, catalog, usage, waitlist and the `/api/features/<id>` feature JSON), and the site Worker `shiptarget-web` serves `shiptarget.graficos.net/*` from the Nuxt static build in `apps/web/.output/public`. The site Worker redirects moved feature IDs with `301` and serves the generated 404 page for unknown paths. Cloudflare routes each request to the most specific matching pattern; a Custom Domain is not used for either Worker because a Custom Domain owns the whole hostname and would override the route split.
 
 Cloudflare Workers Builds deploys the feed Worker `apps/worker` on every push to `main`, and also deploys the sync Worker `apps/sync` (`shiptarget-sync`) from the same repository. It installs dependencies from the repo root, builds the workspace and deploys with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, the D1 binding `WAITLIST_DB` with its migration applied, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
 
@@ -234,11 +246,11 @@ The full R2 setup, snapshot upload and checks are in [docs/self-hosting.md](docs
 
 The foundation covers the engine, the Worker and the data pipeline. These parts come later:
 
-- Full web app with a release timeline, date-range diff, Browserslist debugger, feed builder and WebMCP tools (the static feature reference and Inspector are already live).
+- Release timeline, date-range diff, Browserslist debugger, hosted notification builder and WebMCP tools (the public site, Inspector and Notifications panel are already live).
 - CLI with `check`, `report`, `explain` and a local UI, plus JSON, GitHub and JUnit output.
 - Source scanning and an Oxlint plugin.
 - Engine-tested fallback results and the `ship-with-fallback` verdict. Reviewed fallback guidance is editorial today and is not tested by the engine.
-- Hosted accounts, billing, private feeds, webhooks and custom usage data.
+- Hosted accounts, billing, saved and private watches, email notifications, webhooks and custom usage data.
 
 ## License
 
