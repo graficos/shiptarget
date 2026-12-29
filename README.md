@@ -94,6 +94,7 @@ Feeds use the correct content type for each format. They send a strong `ETag`, a
 | `GET /api/catalog`   | Versioned feature facts and aliases for the static site build: snapshot hash and publish time, feature summaries, Baseline status, support, spec links and groups.                                                             |
 | `GET /api/usage`     | The adapted usage dataset, published under CC-BY-SA 4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON, source metadata, license notes and the data disclaimer. |
 | `GET /api/feed`      | RSS, Atom or JSON feed for one watch.                                                                                                                                                                                          |
+| `POST /api/waitlist` | Stores a waitlist signup (`email`, `company`, `consent: true`) in the D1 table `waitlist_signups`. Duplicate emails are accepted without creating a second row.                                                                |
 | `GET /features/<id>` | Static HTML feature page built from a snapshot. A moved ID redirects with `301` to its canonical URL; a split ID returns a disambiguation page linking each canonical feature. Unknown IDs return `404` HTML.                  |
 
 Feeds, `/api/meta` and `/api/usage` include the license and attribution details for the data they use. `/api/meta` and `/api/usage` also return the data disclaimer shown below.
@@ -116,7 +117,7 @@ Part of the Worker returns edge-cached responses keyed by the canonical query an
 | Package                                                              | Role                                                                                                                                                                                                          |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/core` (`@graficos/shiptarget-core`)                        | Edge-safe engine: Browserslist resolution, coverage and readiness checks, alias lookup, feed transitions. The Node-only `/compile` export builds snapshots.                                                   |
-| `apps/worker`                                                        | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage` and `/api/health`.                                                                                                                              |
+| `apps/worker`                                                        | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage`, `/api/waitlist`, `/api/features/<id>` and `/api/health`.                                                                                       |
 | `apps/sync` (`shiptarget-sync`)                                      | Cloudflare Cron Trigger + Container Worker that compiles snapshots and uploads them to R2 through a binding gateway. Runs daily at 13:17 UTC.                                                                 |
 | [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald) | Separate npm package from the [`graficos/herald`](https://github.com/graficos/herald) repo. It provides the snapshot envelope, store contract, feed model, RSS/Atom/JSON Feed 1.1 renderers and ETag helpers. |
 
@@ -174,6 +175,7 @@ You need Node.js 22.18 or newer, pnpm and the Vite+ CLI (`vp`). You do not need 
    ```sh
    cd apps/worker
    rm -rf .wrangler/state
+   pnpm exec wrangler d1 migrations apply WAITLIST_DB --local
    for f in ../../data/demo/snapshots/v1/*.json; do
      pnpm exec wrangler r2 object put "shiptarget-snapshots/snapshots/v1/$(basename "$f")" --file "$f" --local
    done
@@ -196,7 +198,7 @@ For the full local, deploy and self-host steps, read [docs/self-hosting.md](docs
 
 Two Workers share `shiptarget.graficos.net` through zone routes: the API Worker `shiptarget` owns `shiptarget.graficos.net/api/*` (feeds, meta, catalog, usage and the `/api/features/<id>` feature JSON), and the site Worker `shiptarget-web` serves `shiptarget.graficos.net/*` from the Nuxt static build in `apps/web/.output/public`. The site Worker redirects moved feature IDs with `301` and serves the generated 404 page for unknown paths. Cloudflare routes each request to the most specific matching pattern; a Custom Domain is not used for either Worker because a Custom Domain owns the whole hostname and would override the route split.
 
-Cloudflare Workers Builds deploys the feed Worker `apps/worker` on every push to `main`, and also deploys the sync Worker `apps/sync` (`shiptarget-sync`) from the same repository. It installs dependencies from the repo root, builds the workspace and deploys with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
+Cloudflare Workers Builds deploys the feed Worker `apps/worker` on every push to `main`, and also deploys the sync Worker `apps/sync` (`shiptarget-sync`) from the same repository. It installs dependencies from the repo root, builds the workspace and deploys with Wrangler. The Worker runs on plain Web APIs and needs an R2 bucket, a snapshot in that bucket, the D1 binding `WAITLIST_DB` with its migration applied, and the `PUBLIC_SITE_URL` and `FEED_TITLE` variables in `apps/worker/wrangler.jsonc`.
 
 To deploy a local copy, run:
 

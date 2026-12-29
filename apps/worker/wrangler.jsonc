@@ -12,6 +12,14 @@
       "bucket_name": "shiptarget-snapshots",
     },
   ],
+  "d1_databases": [
+    {
+      "binding": "WAITLIST_DB",
+      "database_name": "shiptarget-waitlist",
+      "database_id": "ecd8aed5-57d3-4d44-9761-3d8f9ee49cd1",
+      "migrations_dir": "migrations",
+    },
+  ],
   "routes": [
     // Zone routes, not a Custom Domain: a Custom Domain owns the whole hostname, but the
     // site Worker serves shiptarget.graficos.net/* — Cloudflare routes each request to the

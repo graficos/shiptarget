@@ -1,6 +1,6 @@
 # Self-hosting ShipTarget
 
-Requirements: Node >= 22.18 (Node 26 tested), pnpm via Vite+, a Cloudflare account with R2, and wrangler authenticated (`pnpm exec wrangler login`). `@graficos/herald` comes from npm. A Workers Paid plan is needed only if you run the scheduled sync Container. A Google Cloud project with BigQuery Sandbox is optional, only for RUM Archive device usage slices.
+Requirements: Node >= 22.18 (Node 26 tested), pnpm via Vite+, a Cloudflare account with R2 and D1, and wrangler authenticated (`pnpm exec wrangler login`). `@graficos/herald` comes from npm. A Workers Paid plan is needed only if you run the scheduled sync Container. A Google Cloud project with BigQuery Sandbox is optional, only for RUM Archive device usage slices.
 
 ```sh
 # Build and verify ShipTarget
@@ -10,6 +10,7 @@ vp install && pnpm build && vp check && pnpm test
 Edit `apps/worker/wrangler.jsonc`:
 
 - change `r2_buckets[0].bucket_name` if you do not want `shiptarget-snapshots`;
+- create the waitlist database with `pnpm exec wrangler d1 create shiptarget-waitlist` and set its ID in `d1_databases[0].database_id`;
 - set `vars.PUBLIC_SITE_URL` to the origin where feature pages live (links in feeds point there; the Worker serves `/features/<id>` on that origin);
 - optionally set `vars.FEED_TITLE`.
 
@@ -31,6 +32,7 @@ The API Worker owns `shiptarget.graficos.net/api/*` as a zone route; the site Wo
 
 ```sh
 cd apps/worker
+pnpm exec wrangler d1 migrations apply shiptarget-waitlist --remote
 pnpm exec wrangler deploy
 ```
 
@@ -53,7 +55,7 @@ curl 'https://<your-worker>/api/feed?q=baseline+widely+available&cadence=weekly&
 curl https://<your-worker>/api/features/popover
 ```
 
-The Worker reads snapshots from R2 on demand, caches successful feeds at the edge keyed by canonical query + latest snapshot hash, and needs no D1, accounts or billing. `wrangler deploy --dry-run --outdir dist` is the build check and proves compile-only dependencies stay out of the bundle.
+The Worker reads snapshots from R2 on demand, caches successful feeds at the edge keyed by canonical query + latest snapshot hash, and stores waitlist signups in D1. `wrangler deploy --dry-run --outdir dist` is the build check and proves compile-only dependencies stay out of the bundle.
 
 ## Scheduled sync in Cloudflare
 

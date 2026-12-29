@@ -2,6 +2,7 @@
 import { nextTick, reactive, ref } from "vue";
 import { siteLinks } from "../lib/site.ts";
 import { absoluteUrl, webpageJsonLd } from "../lib/seo.ts";
+import { submitWaitlist } from "../lib/waitlist.ts";
 
 const title = "Join the ShipTarget waitlist | ShipTarget";
 const description =
@@ -24,6 +25,8 @@ const company = ref("");
 const consent = ref(false);
 const errors = reactive<Record<Field, string>>({ email: "", company: "", consent: "" });
 const statusMessage = ref("");
+const statusKind = ref<"success" | "error">("success");
+const submitting = ref(false);
 const announcement = ref("");
 const pendingFocus = ref<Field | null>(null);
 
@@ -63,7 +66,7 @@ function focusAfterRender(): void {
   void nextTick(() => document.getElementById(ids[field])?.focus());
 }
 
-function submit(): void {
+async function submit(): Promise<void> {
   const order: Field[] = ["email", "company", "consent"];
   let firstInvalid: Field | null = null;
   for (const field of order) {
@@ -77,8 +80,27 @@ function submit(): void {
     focusAfterRender();
     return;
   }
-  statusMessage.value =
-    "This preview does not send or store your details yet. Waitlist signup opens once the privacy notice and confirmation emails are published.";
+  if (submitting.value) return;
+  submitting.value = true;
+  statusMessage.value = "";
+  const saved = await submitWaitlist({
+    email: email.value.trim(),
+    company: company.value.trim(),
+    consent: consent.value,
+  });
+  submitting.value = false;
+  if (saved) {
+    statusKind.value = "success";
+    statusMessage.value =
+      "Thank you. You are on the waitlist. We will email you when access opens.";
+    email.value = "";
+    company.value = "";
+    consent.value = false;
+  } else {
+    statusKind.value = "error";
+    statusMessage.value =
+      "We could not save your waitlist request. Check your connection and try again.";
+  }
   announcement.value = statusMessage.value;
 }
 </script>
@@ -230,15 +252,21 @@ function submit(): void {
               {{ errors.consent }}
             </p>
 
-            <p class="waitlist-privacy">
-              This preview form does not send or store your details yet. The live form will link the
-              published privacy notice and send a confirmation link before it adds you to the list.
-            </p>
-
-            <button class="g-button g-button--solid g-button--md" type="submit">
-              Join the waitlist
+            <button
+              class="g-button g-button--solid g-button--md"
+              type="submit"
+              :disabled="submitting"
+            >
+              {{ submitting ? "Joining…" : "Join the waitlist" }}
             </button>
-            <p v-if="statusMessage" class="waitlist-status" role="status">{{ statusMessage }}</p>
+            <p
+              v-if="statusMessage"
+              class="waitlist-status"
+              :class="{ 'waitlist-status--error': statusKind === 'error' }"
+              role="status"
+            >
+              {{ statusMessage }}
+            </p>
             <p class="waitlist-nonaffiliation">
               ShipTarget is independent and not affiliated with, sponsored by or endorsed by Google,
               W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or
@@ -252,7 +280,7 @@ function submit(): void {
           <h2 id="waitlist-steps-title">How the waitlist works</h2>
           <ol>
             <li>Send your work email and company name.</li>
-            <li>When signup opens, we send a confirmation email with a link.</li>
+            <li>We store your details for the waitlist.</li>
             <li>We email you when hosted access opens.</li>
             <li>You can unsubscribe at any time.</li>
           </ol>
