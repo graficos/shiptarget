@@ -138,13 +138,16 @@ useHead({
 <template>
   <div class="page catalog-page">
     <div class="container catalog-header">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <RouterLink to="/">Home</RouterLink>
-        <span aria-hidden="true">/</span>
-        <RouterLink to="/features">Features</RouterLink>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ topic.title }}</span>
-      </nav>
+      <div class="page-head-row">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <RouterLink to="/">Home</RouterLink>
+          <span aria-hidden="true">/</span>
+          <RouterLink to="/features">Features</RouterLink>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ topic.title }}</span>
+        </nav>
+        <AgentPageActions />
+      </div>
       <p class="eyebrow">Area</p>
       <h1 tabindex="-1">{{ topic.title }} features</h1>
       <p>{{ topic.description }}</p>

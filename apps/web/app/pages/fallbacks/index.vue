@@ -79,7 +79,10 @@ useHead(() => ({
 <template>
   <div class="page catalog-page">
     <div class="container catalog-header">
-      <p class="eyebrow">Fallback reference</p>
+      <div class="page-head-row">
+        <p class="eyebrow">Fallback reference</p>
+        <AgentPageActions />
+      </div>
       <h1 tabindex="-1">Fallbacks and polyfills for web features</h1>
       <p>
         Reviewed approaches for features that not every browser supports yet. Each entry links to

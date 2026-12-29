@@ -8,6 +8,8 @@
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
+    // The Worker negotiates markdown and adds headers, so it has to see asset URLs too.
+    "run_worker_first": true,
   },
   "routes": [
     // Owns the whole subdomain; the API Worker keeps the more specific /api/* routes.

@@ -90,13 +90,16 @@ useHead(() => ({
       </aside>
 
       <article class="docs-article" data-pagefind-body data-pagefind-filter="type:docs">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <RouterLink to="/">Home</RouterLink>
-          <span aria-hidden="true">/</span>
-          <RouterLink to="/docs">Docs</RouterLink>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{{ doc.title }}</span>
-        </nav>
+        <div class="page-head-row">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <RouterLink to="/">Home</RouterLink>
+            <span aria-hidden="true">/</span>
+            <RouterLink to="/docs">Docs</RouterLink>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ doc.title }}</span>
+          </nav>
+          <AgentPageActions />
+        </div>
         <p class="eyebrow">{{ doc.section }}</p>
         <h1 tabindex="-1" data-pagefind-meta="title">{{ doc.title }}</h1>
         <p class="docs-lede">{{ doc.description }}</p>

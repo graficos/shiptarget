@@ -12,6 +12,8 @@ catalog:
   "@types/node": ^26.6.5
   better-sqlite3: ^13.2.0
   golar: ^0.1.11
+  nuxt-agent-discovery: ^0.9.0
+  nuxt-llms: ^0.3.3
   typescript: ^7.0.2
   unplugin-icons: ^24.0.1
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000

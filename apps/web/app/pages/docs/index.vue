@@ -39,7 +39,10 @@ onMounted(() => {
 <template>
   <div class="page docs-page">
     <div class="container docs-header">
-      <p class="eyebrow">Documentation</p>
+      <div class="page-head-row">
+        <p class="eyebrow">Documentation</p>
+        <AgentPageActions />
+      </div>
       <h1 id="docs-title" tabindex="-1">ShipTarget docs</h1>
       <p>
         What the words mean, how the math works and where the numbers come from. Written in plain
