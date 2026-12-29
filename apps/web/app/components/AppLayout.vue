@@ -99,7 +99,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
       <header class="app-topbar">
         <div class="app-topbar__title">
           <span class="app-topbar__name">{{ currentTool }}</span>
-          <span class="app-preview-pill">Preview</span>
+          <span class="app-beta-pill">Beta</span>
           <span class="app-topbar__meta">Snapshot {{ snapshotDate }}</span>
         </div>
         <div class="app-topbar__actions">
@@ -116,7 +116,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
           >
             <IconBell />
             <span>Notifications</span>
-            <span class="app-preview-pill">Preview</span>
+            <span class="app-beta-pill">Beta</span>
           </button>
         </div>
       </header>
@@ -146,7 +146,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
             <div class="app-panel__title">
               <IconBell />
               <h2>Notifications</h2>
-              <span class="app-preview-pill">Preview</span>
+              <span class="app-beta-pill">Beta</span>
             </div>
             <button
               class="icon-btn"

@@ -15,7 +15,7 @@ export default defineNitroPlugin((nitroApp) => {
         `- [Docs](${SITE_URL}/docs): words, coverage math, blockers, change feeds and data sources.`,
         `- [Feature reference](${SITE_URL}/features): every feature with Baseline status and support links.`,
         `- [Fallbacks](${SITE_URL}/fallbacks): reviewed fallback approaches and polyfill packages.`,
-        `- [Inspector](${SITE_URL}/app): interactive check against a Browserslist target.`,
+        `- [Inspector](${SITE_URL}/app): Beta interactive check for all 1,244 features against three preset Browserslist targets, four regions and three devices from a static snapshot.`,
         `- [Feed API](${SITE_URL}/docs/change-feeds): RSS, Atom and JSON Feed endpoints.`,
       ].join("\n"),
     );

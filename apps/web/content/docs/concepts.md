@@ -22,11 +22,10 @@ each word means.
 ## Start with the question
 
 Ask whether the people who use your site can use the feature today. Then pick the target that
-matches the browsers you promise to support. The [Inspector](/app) shows both numbers side by side.
-
-The Inspector is a preview. It covers 12 curated features, three preset Baseline targets, four
-regions and the `all`, `mobile` and `desktop` slices. The API accepts any Browserslist query and
-every feature, region and device slice in the snapshot.
+matches the browsers you promise to support. The Beta [Inspector](/app) shows both numbers side by
+side for all 1,244 features with three preset targets, four regions and three devices from a static
+snapshot. The API accepts any Browserslist query and every feature, region and device slice in the
+snapshot.
 
 Coverage percentages are estimates from open datasets. They never measure your own visitors.
 Read [how the math works](/docs/how-the-math-works) before you quote a number in a release plan.

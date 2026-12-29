@@ -10,6 +10,9 @@ import {
   type SiteCatalog,
 } from "../app/lib/catalog.ts";
 import { isTopic, topicForFeature } from "../app/lib/topics.ts";
+import { readinessData } from "../app/data/readiness.ts";
+import { inspectorFeaturesFromCatalog } from "../app/lib/inspector.ts";
+import { evaluateReadiness, usageFor } from "../app/lib/readiness.ts";
 import { searchSite } from "../app/lib/search.ts";
 import { redirectForPath } from "../app/lib/redirects.ts";
 
@@ -25,6 +28,32 @@ test("the generated catalog resolves every feature into a known area", () => {
   for (const alias of Object.values(catalog.aliases)) {
     for (const target of alias.targets) expect(findFeature(catalog, target), target).toBeDefined();
   }
+});
+
+test("the Inspector feature list covers every catalog feature with its support data", () => {
+  const features = inspectorFeaturesFromCatalog(catalog);
+  expect(features).toHaveLength(catalog.features.length);
+  expect(features.length).toBeGreaterThan(1000);
+  const byId = new Map(features.map((feature) => [feature.id, feature]));
+  for (const feature of catalog.features) {
+    const mapped = byId.get(feature.id);
+    expect(mapped, feature.id).toBeDefined();
+    expect(mapped!.name).toBe(feature.name);
+    expect(mapped!.support).toEqual(feature.support);
+  }
+});
+
+test("the Inspector evaluator accepts a feature outside the curated 12", () => {
+  const feature = inspectorFeaturesFromCatalog(catalog).find((item) => item.id === "array-at");
+  expect(feature).toBeDefined();
+  const result = evaluateReadiness(
+    feature!,
+    readinessData.queries[0]!,
+    usageFor(readinessData, "global", "all"),
+    readinessData.engines,
+  );
+  expect(result.nativeCoveragePct).toBeGreaterThan(0);
+  expect(result.blockers).toBeDefined();
 });
 
 test("every support browser maps to a bundled favicon", () => {

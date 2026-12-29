@@ -234,8 +234,8 @@ const blockerBrowser = blocker
             <h3>Check a feature</h3>
             <p>
               Pick a feature and a target, such as <code>baseline widely available</code>. A target
-              is the set of browser versions you support. The Inspector preview lists every browser
-              in the target that blocks the feature, and the version that unblocks it.
+              is the set of browser versions you support. The Beta Inspector lists every browser in
+              the target that blocks the feature, and the version that unblocks it.
             </p>
             <p>
               <RouterLink class="text-link" to="/docs/concepts">
