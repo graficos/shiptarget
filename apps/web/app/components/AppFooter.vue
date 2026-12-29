@@ -53,6 +53,7 @@ import ShipTargetMark from "./ShipTargetMark.vue";
               >Adapted usage dataset</a
             >
             <RouterLink to="/legal">Legal and data notes</RouterLink>
+            <RouterLink to="/privacy">Privacy notice</RouterLink>
             <RouterLink to="/docs/independence">Independence</RouterLink>
           </div>
         </nav>

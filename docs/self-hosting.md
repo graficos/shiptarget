@@ -12,6 +12,7 @@ Edit `apps/worker/wrangler.jsonc`:
 - change `r2_buckets[0].bucket_name` if you do not want `shiptarget-snapshots`;
 - create the waitlist database with `pnpm exec wrangler d1 create shiptarget-waitlist` and set its ID in `d1_databases[0].database_id`;
 - set `vars.PUBLIC_SITE_URL` to the origin where feature pages live (links in feeds point there; the Worker serves `/features/<id>` on that origin);
+- set `vars.TURNSTILE_SITE_KEY` to the public Cloudflare Turnstile site key for the hostname, and run `pnpm exec wrangler secret put TURNSTILE_SECRET` from `apps/worker` with the matching secret key;
 - optionally set `vars.FEED_TITLE`.
 
 ## Publish a snapshot
@@ -55,7 +56,9 @@ curl 'https://<your-worker>/api/feed?q=baseline+widely+available&cadence=weekly&
 curl https://<your-worker>/api/features/popover
 ```
 
-The Worker reads snapshots from R2 on demand, caches successful feeds at the edge keyed by canonical query + latest snapshot hash, and stores waitlist signups in D1. `wrangler deploy --dry-run --outdir dist` is the build check and proves compile-only dependencies stay out of the bundle.
+The Worker reads snapshots from R2 on demand, caches successful feeds at the edge keyed by canonical query + latest snapshot hash, and stores waitlist signups in D1 after Cloudflare Turnstile verification. `wrangler deploy --dry-run --outdir dist` is the build check and proves compile-only dependencies stay out of the bundle.
+
+The waitlist stays disabled when Turnstile is not configured: `GET /api/waitlist/config` returns `siteKey: null`, `POST /api/waitlist` returns `503`, and the form shows a temporary-unavailable message. Create a Turnstile widget for the site hostname in Cloudflare, put its site key in `apps/worker/wrangler.jsonc` and its secret in `TURNSTILE_SECRET`. Unsubscribe and data-rights requests are handled manually by email for now; change the controller/contact details in `apps/web/app/lib/site.ts` and `apps/web/app/pages/privacy.vue` when self-hosting the public site.
 
 ## Scheduled sync in Cloudflare
 

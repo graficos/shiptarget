@@ -7,6 +7,8 @@ export interface Env {
   WAITLIST_DB: D1Database;
   PUBLIC_SITE_URL?: string;
   FEED_TITLE?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET?: string;
 }
 
 export default {
@@ -17,6 +19,14 @@ export default {
       waitlist: new D1WaitlistStore(env.WAITLIST_DB),
       siteUrl: env.PUBLIC_SITE_URL ?? "https://shiptarget.graficos.net",
       ...(env.FEED_TITLE ? { feedTitle: env.FEED_TITLE } : {}),
+      ...(env.TURNSTILE_SITE_KEY || env.TURNSTILE_SECRET
+        ? {
+            turnstile: {
+              ...(env.TURNSTILE_SITE_KEY ? { siteKey: env.TURNSTILE_SITE_KEY } : {}),
+              ...(env.TURNSTILE_SECRET ? { secret: env.TURNSTILE_SECRET } : {}),
+            },
+          }
+        : {}),
       ...(cache ? { cache } : {}),
     });
   },

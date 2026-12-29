@@ -573,7 +573,7 @@
         "operationId": "createWaitlistSignup",
         "tags": ["Waitlist"],
         "summary": "Join the waitlist",
-        "description": "Stores a waitlist signup in D1. Email and company are trimmed and the email is lowercased. Duplicate emails are accepted without creating a second row. The request body is limited to 4096 bytes.",
+        "description": "Stores a waitlist signup in D1 after Cloudflare Turnstile verification. Email and company are trimmed and the email is lowercased. Duplicate emails are accepted without creating a second row. The request body is limited to 4096 bytes.",
         "requestBody": {
           "required": true,
           "description": "Waitlist signup fields.",
@@ -606,6 +606,16 @@
           },
           "400": {
             "description": "The body is not valid JSON or one or more fields fail validation. The errors array names each bad field. The response is not cached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The Turnstile token is missing, invalid, expired, reused, or fails the action or hostname check.",
             "content": {
               "application/json": {
                 "schema": {
@@ -653,11 +663,57 @@
             }
           },
           "503": {
-            "description": "Waitlist storage is not configured for this deployment.",
+            "description": "Waitlist storage or Turnstile is not configured for this deployment.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlist/config": {
+      "get": {
+        "operationId": "getWaitlistConfig",
+        "tags": ["Waitlist"],
+        "summary": "Get waitlist form configuration",
+        "description": "Returns the public Cloudflare Turnstile site key when the waitlist and Turnstile are configured. siteKey is null otherwise and the form stays disabled.",
+        "responses": {
+          "200": {
+            "description": "Public waitlist form configuration. The response is not cached.",
+            "headers": {
+              "Cache-Control": {
+                "description": "no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistConfig"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
                 }
               }
             }
@@ -1649,10 +1705,21 @@
           }
         }
       },
+      "WaitlistConfig": {
+        "type": "object",
+        "description": "Public waitlist form configuration.",
+        "required": ["siteKey"],
+        "properties": {
+          "siteKey": {
+            "type": ["string", "null"],
+            "description": "Cloudflare Turnstile site key, or null when Turnstile is not configured."
+          }
+        }
+      },
       "WaitlistRequest": {
         "type": "object",
         "description": "Waitlist signup payload.",
-        "required": ["email", "company", "consent"],
+        "required": ["email", "company", "consent", "turnstileToken"],
         "properties": {
           "email": {
             "type": "string",
@@ -1668,6 +1735,11 @@
           "consent": {
             "type": "boolean",
             "description": "Must be true to agree to waitlist emails."
+          },
+          "turnstileToken": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Cloudflare Turnstile response token for the waitlist action. Tokens are single-use and verified with siteverify before storage."
           }
         }
       },

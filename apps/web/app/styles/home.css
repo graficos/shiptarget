@@ -5125,6 +5125,14 @@ main:focus {
   color: var(--g-text);
 }
 
+.waitlist-form-card > p a,
+.waitlist-privacy-note a,
+.waitlist-steps a {
+  color: var(--g-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .waitlist-form {
   display: grid;
   gap: 1rem;
@@ -5209,6 +5217,17 @@ main:focus {
   font-size: 0.92rem;
   line-height: 1.5;
   color: var(--g-text);
+}
+
+.waitlist-privacy-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--g-text-muted);
+}
+
+.waitlist-turnstile {
+  min-height: 65px;
 }
 
 .waitlist-form .g-button {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref } from "vue";
-import { siteLinks } from "../lib/site.ts";
+import { nextTick, onMounted, onUnmounted, reactive, ref } from "vue";
+import { CONTACT_EMAIL, mailtoHref, siteLinks } from "../lib/site.ts";
 import { absoluteUrl, webpageJsonLd } from "../lib/seo.ts";
-import { submitWaitlist } from "../lib/waitlist.ts";
+import { loadTurnstile } from "../lib/turnstile.ts";
+import { fetchWaitlistConfig, submitWaitlist } from "../lib/waitlist.ts";
 
 const title = "Join the ShipTarget waitlist | ShipTarget";
 const description =
@@ -29,6 +30,68 @@ const statusKind = ref<"success" | "error">("success");
 const submitting = ref(false);
 const announcement = ref("");
 const pendingFocus = ref<Field | null>(null);
+const turnstileContainer = ref<HTMLElement | null>(null);
+const turnstileToken = ref("");
+const turnstileStatus = ref<"loading" | "ready" | "unavailable">("loading");
+const unsubscribeHref = mailtoHref("Unsubscribe from ShipTarget waitlist");
+let turnstileWidgetId: string | null = null;
+let unmounted = false;
+
+async function mountTurnstile(): Promise<void> {
+  const siteKey = await fetchWaitlistConfig();
+  if (unmounted) return;
+  if (!siteKey || !turnstileContainer.value) {
+    turnstileStatus.value = "unavailable";
+    return;
+  }
+  try {
+    const turnstile = await loadTurnstile();
+    if (unmounted || !turnstileContainer.value) return;
+    turnstileWidgetId = turnstile.render(turnstileContainer.value, {
+      sitekey: siteKey,
+      action: "waitlist",
+      theme: "auto",
+      callback: (token) => {
+        turnstileToken.value = token;
+      },
+      "expired-callback": () => {
+        turnstileToken.value = "";
+      },
+      "error-callback": () => {
+        turnstileToken.value = "";
+      },
+    });
+    turnstileStatus.value = "ready";
+  } catch {
+    if (!unmounted) turnstileStatus.value = "unavailable";
+  }
+}
+
+function resetTurnstile(): void {
+  turnstileToken.value = "";
+  if (turnstileWidgetId && window.turnstile) {
+    try {
+      window.turnstile.reset(turnstileWidgetId);
+    } catch {
+      // The widget may already be gone after a page transition.
+    }
+  }
+}
+
+onMounted(() => {
+  void mountTurnstile();
+});
+
+onUnmounted(() => {
+  unmounted = true;
+  if (turnstileWidgetId && window.turnstile) {
+    try {
+      window.turnstile.remove(turnstileWidgetId);
+    } catch {
+      // Widget already removed.
+    }
+  }
+});
 
 function validate(field: Field): string {
   if (field === "email") {
@@ -80,6 +143,12 @@ async function submit(): Promise<void> {
     focusAfterRender();
     return;
   }
+  if (!turnstileToken.value) {
+    statusKind.value = "error";
+    statusMessage.value = "Complete the verification check and try again.";
+    announcement.value = statusMessage.value;
+    return;
+  }
   if (submitting.value) return;
   submitting.value = true;
   statusMessage.value = "";
@@ -87,12 +156,13 @@ async function submit(): Promise<void> {
     email: email.value.trim(),
     company: company.value.trim(),
     consent: consent.value,
+    turnstileToken: turnstileToken.value,
   });
   submitting.value = false;
+  resetTurnstile();
   if (saved) {
     statusKind.value = "success";
-    statusMessage.value =
-      "Thank you. You are on the waitlist. We will email you when access opens.";
+    statusMessage.value = `Thank you. You are on the waitlist. We will email you when access opens. You can unsubscribe at any time by emailing ${CONTACT_EMAIL}.`;
     email.value = "";
     company.value = "";
     consent.value = false;
@@ -167,8 +237,9 @@ async function submit(): Promise<void> {
         <section class="waitlist-form-card" aria-labelledby="waitlist-form-title">
           <h2 id="waitlist-form-title">Join the waitlist</h2>
           <p>
-            We will email you when access opens. We use your email only for waitlist and launch
-            messages. You can unsubscribe at any time.
+            We will email you when access opens. We use your email and company name only for
+            waitlist and launch messages. You can unsubscribe at any time by emailing
+            <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
           </p>
 
           <form
@@ -245,17 +316,31 @@ async function submit(): Promise<void> {
               />
               <label for="waitlist-consent">
                 I agree to receive waitlist and launch emails from ShipTarget. I can unsubscribe at
-                any time.
+                any time by emailing {{ CONTACT_EMAIL }}.
               </label>
             </div>
             <p v-if="errors.consent" id="waitlist-consent-error" class="field__error">
               {{ errors.consent }}
             </p>
 
+            <p class="waitlist-privacy-note">
+              Read the <RouterLink to="/privacy">privacy notice</RouterLink> to see how we use your
+              email and company details, who processes them and your rights. To unsubscribe or ask
+              us to delete your details, email <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
+            </p>
+
+            <div class="field field--turnstile">
+              <div ref="turnstileContainer" class="waitlist-turnstile"></div>
+              <p v-if="turnstileStatus === 'loading'" class="field__hint">Loading verification…</p>
+              <p v-else-if="turnstileStatus === 'unavailable'" class="field__error" role="status">
+                Verification is temporarily unavailable. Please try again later.
+              </p>
+            </div>
+
             <button
               class="g-button g-button--solid g-button--md"
               type="submit"
-              :disabled="submitting"
+              :disabled="submitting || turnstileStatus !== 'ready'"
             >
               {{ submitting ? "Joining…" : "Join the waitlist" }}
             </button>
@@ -279,10 +364,14 @@ async function submit(): Promise<void> {
         <section class="waitlist-steps" aria-labelledby="waitlist-steps-title">
           <h2 id="waitlist-steps-title">How the waitlist works</h2>
           <ol>
-            <li>Send your work email and company name.</li>
+            <li>Enter your work email and company name.</li>
+            <li>Pass the Cloudflare Turnstile verification check.</li>
             <li>We store your details for the waitlist.</li>
             <li>We email you when hosted access opens.</li>
-            <li>You can unsubscribe at any time.</li>
+            <li>
+              You can unsubscribe at any time by emailing
+              <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
+            </li>
           </ol>
           <p>No payment is taken today. Joining the waitlist does not buy a plan.</p>
         </section>

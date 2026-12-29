@@ -30,12 +30,20 @@ export interface FeedCache {
   put(request: Request, response: Response): Promise<void>;
 }
 
+export interface TurnstileOptions {
+  secret?: string;
+  siteKey?: string;
+  expectedHostname?: string;
+  fetch?: typeof fetch;
+}
+
 export interface HandlerOptions {
   store: SnapshotStore<Snapshot>;
   siteUrl: string;
   feedTitle?: string;
   cache?: FeedCache;
   waitlist?: WaitlistStore;
+  turnstile?: TurnstileOptions;
 }
 
 const JSON_HEADERS = {
@@ -416,9 +424,50 @@ async function handleMeta(options: HandlerOptions): Promise<Response> {
 
 const WAITLIST_BODY_LIMIT = 4096;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_ACTION = "waitlist";
+
+interface TurnstileVerifyResult {
+  success?: boolean;
+  action?: string;
+  hostname?: string;
+}
+
+async function verifyTurnstile(
+  token: string,
+  request: Request,
+  options: HandlerOptions,
+): Promise<boolean> {
+  const config = options.turnstile;
+  if (!config?.secret) return false;
+  const expectedHostname = config.expectedHostname ?? new URL(options.siteUrl).hostname;
+  const fetchImpl = config.fetch ?? fetch;
+  const body = new URLSearchParams({ secret: config.secret, response: token });
+  const remoteIp = request.headers.get("cf-connecting-ip");
+  if (remoteIp) body.set("remoteip", remoteIp);
+  try {
+    const response = await fetchImpl(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      signal: AbortSignal.timeout(10_000),
+      body,
+    });
+    if (!response.ok) return false;
+    const result = (await response.json()) as TurnstileVerifyResult;
+    return (
+      result.success === true &&
+      result.action === TURNSTILE_ACTION &&
+      result.hostname === expectedHostname
+    );
+  } catch {
+    return false;
+  }
+}
 
 async function handleWaitlist(request: Request, options: HandlerOptions): Promise<Response> {
-  if (!options.waitlist) return errorResponse(503, "Waitlist signup is unavailable", []);
+  if (!options.waitlist || !options.turnstile?.secret) {
+    return errorResponse(503, "Waitlist signup is unavailable", []);
+  }
   const text = await request.text();
   if (text.length > WAITLIST_BODY_LIMIT) {
     return errorResponse(413, "Waitlist request is too large", []);
@@ -433,6 +482,7 @@ async function handleWaitlist(request: Request, options: HandlerOptions): Promis
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
   const company = typeof input.company === "string" ? input.company.trim() : "";
   const consent = input.consent === true;
+  const turnstileToken = typeof input.turnstileToken === "string" ? input.turnstileToken : "";
   const errors: FieldError[] = [];
   if (email === "") {
     errors.push({ field: "email", message: "Enter your work email address." });
@@ -447,6 +497,12 @@ async function handleWaitlist(request: Request, options: HandlerOptions): Promis
   if (!consent)
     errors.push({ field: "consent", message: "Tick the box to agree to waitlist emails." });
   if (errors.length > 0) return errorResponse(400, "Invalid waitlist signup", errors);
+  if (turnstileToken.length === 0 || turnstileToken.length > 2048) {
+    return errorResponse(403, "Verification failed", []);
+  }
+  if (!(await verifyTurnstile(turnstileToken, request, options))) {
+    return errorResponse(403, "Verification failed", []);
+  }
   try {
     await options.waitlist.add({ email, company, consent });
   } catch (error) {
@@ -454,6 +510,12 @@ async function handleWaitlist(request: Request, options: HandlerOptions): Promis
     return errorResponse(500, "Could not save your waitlist signup", []);
   }
   return json(201, { ok: true }, { "cache-control": "no-store" });
+}
+
+function handleWaitlistConfig(options: HandlerOptions): Response {
+  const siteKey =
+    options.turnstile?.secret && options.turnstile.siteKey ? options.turnstile.siteKey : null;
+  return json(200, { siteKey }, { "cache-control": "no-store" });
 }
 
 /** Framework-free Worker handler. Tests and local runs inject a store, site URL and optional edge cache. */
@@ -468,6 +530,16 @@ export async function handleRequest(request: Request, options: HandlerOptions): 
       );
     }
     return handleWaitlist(request, options);
+  }
+  if (url.pathname === "/api/waitlist/config") {
+    if (request.method !== "GET") {
+      return json(
+        405,
+        { error: "Method not allowed" },
+        { allow: "GET", "cache-control": "no-store" },
+      );
+    }
+    return handleWaitlistConfig(options);
   }
   if (request.method !== "GET") {
     return json(

@@ -41,7 +41,15 @@ test("only content and reference pages negotiate markdown", () => {
   ]) {
     expect(isMarkdownPage(path), path).toBe(true);
   }
-  for (const path of ["/search", "/app", "/waitlist", "/legal", "/llms.txt", "/docs/concepts.md"]) {
+  for (const path of [
+    "/search",
+    "/app",
+    "/waitlist",
+    "/legal",
+    "/privacy",
+    "/llms.txt",
+    "/docs/concepts.md",
+  ]) {
     expect(isMarkdownPage(path), path).toBe(false);
   }
 });
