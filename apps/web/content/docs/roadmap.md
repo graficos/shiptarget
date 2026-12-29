@@ -5,8 +5,17 @@ section: Project
 order: 40
 ---
 
-The homepage, Inspector, feature reference, fallback guidance and change feeds are live. More
-tools are planned next to a CLI and static analysis.
+The homepage, feature reference, fallback reference, docs, search and change feed API are live. The
+Inspector and Notifications panel are previews. More tools are planned next to a CLI and static
+analysis.
+
+## Inspector and notifications
+
+**Preview.** The Inspector covers 12 curated features, three preset Baseline targets, four regions
+and the `all`, `mobile` and `desktop` slices. The Notifications panel turns simple phrases into a
+real feed URL and checks the live response. The API accepts any Browserslist query and every
+feature, region and device slice in the snapshot. Email and webhook delivery are planned for the
+hosted plan.
 
 ## Release timeline
 
@@ -26,17 +35,17 @@ unlocked. It uses the same engine as the feed events.
 
 ## Feature pages
 
-**Live.** Generated browser support pages, reviewed fallback guidance, area pages, docs and
-search. New features appear when a snapshot adds them. Editorial guidance grows over time and is
-kept in Markdown files in the repository.
+**Live.** Generated browser support pages for every feature in the snapshot, reviewed fallback
+guidance for a growing subset, area pages, docs and search. New features appear when a snapshot
+adds them. Editorial guidance grows over time and is kept in Markdown files in the repository.
 
 ## Docs and AI tools
 
-**Partially live.** The docs, feature reference and feed API are available now. A home for the
-agent skill snippet and WebMCP tools is planned. Those tools will query feature support, resolve
-Browserslist strings and compose feed URLs.
+**Partially live.** The docs, feature reference, API reference, feed API and Markdown routes for
+agents are available now. A home for the agent skill snippet and WebMCP tools is planned. Those
+tools will query feature support, resolve Browserslist strings and compose feed URLs.
 
 ## Hosted plan
 
 **In development.** Managed snapshots, saved and private watches, delivery by email or webhook,
-custom usage data and support. The [waitlist](/waitlist) is open.
+custom usage data and support. Feeds are live today. The [waitlist](/waitlist) is open.

@@ -32,8 +32,8 @@ The feed endpoint is [`/api/feed`](https://shiptarget.graficos.net/api/feed). Th
 | `q`           | Browserslist query. Defaults to `baseline widely available`.                                              |
 | `minCoverage` | Optional minimum native coverage percentage from 0 to 100.                                                |
 | `region`      | Region code such as `global`, `US`, `DE` or `JP`. Defaults to `global`.                                   |
-| `device`      | `all`, `mobile` or `desktop`. Defaults to `all`.                                                          |
-| `features`    | Comma-separated feature IDs. Narrows the watch to those features.                                         |
+| `device`      | `all`, `mobile`, `desktop` or `tablet`. Defaults to `all`.                                                |
+| `features`    | Comma-separated feature IDs. Narrows the watch to those features. Moved and split IDs resolve.            |
 | `browsers`    | Comma-separated browser keys such as `safari` or `chrome`. Use it to watch when one browser adds support. |
 | `cadence`     | `instant` or `weekly`. Defaults to `instant`.                                                             |
 | `format`      | `rss`, `atom` or `json`. Defaults to `rss`.                                                               |
@@ -41,9 +41,10 @@ The feed endpoint is [`/api/feed`](https://shiptarget.graficos.net/api/feed). Th
 For example, [this weekly JSON feed](https://shiptarget.graficos.net/api/feed?q=baseline+widely+available&region=US&device=mobile&features=popover&browsers=safari_ios&minCoverage=95&cadence=weekly&format=json)
 checks Popover in the United States on mobile with a 95% bar for Safari on iOS.
 
-The notifications panel in the [Inspector](/app) builds a feed URL from the current controls. The
-public API currently has one published snapshot. A live feed stays empty until a new snapshot
-changes an answer.
+The Notifications panel in the [Inspector](/app) is a preview. It turns simple phrases into controls
+and builds a real feed URL from them. Recent snapshots differ only in usage data, and no feature
+support change has been published yet. A live feed stays empty until a snapshot changes an answer
+for that watch.
 
 ## Self-host and hosted plans
 

@@ -12,6 +12,7 @@ import {
   supportRows,
 } from "../../lib/catalog.ts";
 import { loadSiteCatalog } from "../../lib/catalog-data.ts";
+import { readinessData } from "../../data/readiness.ts";
 import { formatDate } from "../../lib/readiness.ts";
 import { topicById } from "../../lib/topics.ts";
 import { absoluteUrl, breadcrumbJsonLd, webpageJsonLd } from "../../lib/seo.ts";
@@ -72,6 +73,10 @@ const isSplit = computed(() => page.value?.kind === "split");
 
 const fallbacks = computed(() => note.value?.fallbacks ?? []);
 const hasFallback = computed(() => fallbacks.value.length > 0);
+const inInspectorPreview = computed(() => {
+  const current = feature.value;
+  return current !== undefined && readinessData.features.some((entry) => entry.id === current.id);
+});
 const topic = computed(() => topicById(feature.value?.topic ?? "other"));
 const rows = computed(() => (feature.value ? supportRows(feature.value) : []));
 const baselineDate = computed(() => {
@@ -303,16 +308,25 @@ useHead(() => ({
         <aside class="feature-aside">
           <section class="feature-aside__card">
             <h2>Check your target</h2>
-            <p>
-              See whether the browsers your project supports can use <code>{{ feature.name }}</code>
-              today.
-            </p>
-            <RouterLink
-              class="g-button g-button--solid g-button--md"
-              :to="{ path: '/app', query: { feature: feature.id } }"
-            >
-              Open the Inspector
-            </RouterLink>
+            <template v-if="inInspectorPreview">
+              <p>
+                See whether the browsers your project supports can use
+                <code>{{ feature.name }}</code> today.
+              </p>
+              <RouterLink
+                class="g-button g-button--solid g-button--md"
+                :to="{ path: '/app', query: { feature: feature.id } }"
+              >
+                Open the Inspector
+              </RouterLink>
+            </template>
+            <template v-else>
+              <p>
+                The Inspector preview covers 12 curated features. The
+                <RouterLink to="/docs/change-feeds">feed API</RouterLink> accepts any feature ID in
+                the snapshot, including <code>{{ feature.id }}</code>.
+              </p>
+            </template>
           </section>
 
           <section v-if="related.length > 0" class="feature-aside__card">

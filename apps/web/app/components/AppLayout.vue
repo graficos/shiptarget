@@ -99,6 +99,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
       <header class="app-topbar">
         <div class="app-topbar__title">
           <span class="app-topbar__name">{{ currentTool }}</span>
+          <span class="app-preview-pill">Preview</span>
           <span class="app-topbar__meta">Snapshot {{ snapshotDate }}</span>
         </div>
         <div class="app-topbar__actions">
@@ -164,7 +165,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
 
       <footer class="app-statusbar">
         <div class="app-statusbar__info">
-          <span>Sample snapshot estimates. These numbers do not measure your visitors.</span>
+          <span>Snapshot estimates. These numbers do not measure your visitors.</span>
           <RouterLink to="/docs/data-sources">Data sources</RouterLink>
           <RouterLink to="/docs/independence">Independence</RouterLink>
         </div>

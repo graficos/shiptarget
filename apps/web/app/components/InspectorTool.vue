@@ -192,7 +192,7 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
     <header class="tool-head">
       <div>
         <h1 id="inspector-title">Inspector</h1>
-        <p>Check a web feature against your Browserslist target.</p>
+        <p>Preview: check 12 curated features against three preset Baseline targets.</p>
       </div>
       <RouterLink class="text-link tool-head__link" to="/docs/concepts">
         <IconBook />
@@ -392,7 +392,7 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
         </div>
 
         <p class="result-sample">
-          Sample snapshot results from {{ snapshotDate }}. These numbers are estimates and do not
+          Results from the {{ snapshotDate }} snapshot. These numbers are estimates and do not
           measure your own visitors.
         </p>
 
