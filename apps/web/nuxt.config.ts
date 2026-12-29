@@ -126,6 +126,8 @@ export default defineNuxtConfig({
     plugins: [Icons({ compiler: "vue3" })],
   },
   nitro: {
+    // Cloudflare Workers Builds auto-selects its Cloudflare preset, which replaces our worker.ts.
+    preset: "static",
     serverAssets: [{ baseName: "content", dir: resolve(root, "content") }],
     prerender: {
       crawlLinks: false,
