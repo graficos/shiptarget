@@ -40,6 +40,7 @@ function routeExists(path: string): boolean {
     "/openapi.json",
     "/topics",
     "/legal",
+    "/terms",
     "/waitlist",
     "/app",
     "/search",

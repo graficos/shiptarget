@@ -53,6 +53,7 @@ import ShipTargetMark from "./ShipTargetMark.vue";
               >Adapted usage dataset</a
             >
             <RouterLink to="/legal">Legal and data notes</RouterLink>
+            <RouterLink to="/terms">Terms of use</RouterLink>
             <RouterLink to="/docs/independence">Independence</RouterLink>
           </div>
         </nav>
@@ -63,6 +64,12 @@ import ShipTargetMark from "./ShipTargetMark.vue";
           <strong>Estimates, not measurements.</strong> Coverage numbers come from open datasets and
           never measure your own visitors. Read the full sources, licences, disclaimer and
           independence notes on the <RouterLink to="/legal">legal and data notes</RouterLink> page.
+        </p>
+        <p>
+          <strong>Independent by design.</strong> ShipTarget is not affiliated with, sponsored by or
+          endorsed by Google, Mozilla Foundation, Microsoft, Apple, W3C, the WebDX Community Group,
+          Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the
+          Baseline logos are trademarks of Google; other names and logos belong to their owners.
         </p>
       </div>
     </div>

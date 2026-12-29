@@ -20,6 +20,7 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
   uses the same index.
 - `/app` Inspector preview and Notifications preview panel.
 - `/legal` Legal and data notes.
+- `/terms` Terms of use.
 - `/waitlist` Waitlist signup.
 
 The site Worker redirects moved feature IDs with a `301` and sends `/app/fallbacks` to `/fallbacks`.
@@ -54,7 +55,7 @@ the area pages, the fallback reference and index pages. The homepage Markdown co
 against the static assets, adds the `Link`, `Vary` and content type headers, and returns a Markdown
 404 for agents. `app/lib/agent.ts` holds the shared path and negotiation rules and
 `AGENT_USER_AGENTS`; it is also passed to `nuxt-agent-discovery` so `robots.txt` matches the
-Worker. `/search`, `/app`, `/legal` and `/waitlist` stay HTML-only.
+Worker. `/search`, `/app`, `/legal`, `/terms` and `/waitlist` stay HTML-only.
 
 ## Content model
 
