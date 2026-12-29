@@ -50,6 +50,7 @@ To read a result, look at these values in order:
    ShipTarget never counts these users as supported.
 
 The [Inspector](/app) computes these values with the same engine as the API and the change feeds.
+The [API reference](/docs/api) lists the endpoints and response types.
 
 ## Audience data
 

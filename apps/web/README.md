@@ -14,6 +14,8 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
 - `/fallbacks` Discovery view over reviewed fallback guidance. Entries link to the fallback section
   on the feature page.
 - `/docs/...` Markdown docs with generated sidebar, on-this-page links and previous/next links.
+- `/docs/api` API reference rendered from `app/data/openapi.json`. `/openapi.json` serves the same
+  OpenAPI 3.1 document.
 - `/search` Pagefind search with filters and shareable query parameters. The header search dialog
   uses the same index.
 - `/app` Inspector and notification panel.
@@ -64,7 +66,8 @@ Feature facts are generated; editorial guidance is authored.
   generated feature page. Frontmatter carries `featureId`, optional `reviewed` date, optional
   `related` IDs and a `fallbacks` list with strategies and packages. The body is Markdown.
 - `content/docs/**/*.md` is docs. Frontmatter needs `title`, `description`, `section` and `order`.
-  The sidebar and pager come from this metadata.
+  The sidebar and pager come from this metadata. `content/docs/api.md` embeds the `ApiReference`
+  component, which reads `app/data/openapi.json` through `app/lib/openapi.ts`.
 - `content/topics/**/*.md` adds an introduction to each generated area page.
 - `app/data/redirects.json` is generated from moved aliases for the site Worker.
 

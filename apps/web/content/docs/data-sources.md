@@ -26,4 +26,5 @@ are in `THIRD_PARTY_NOTICES.md` in the
 Device slices use RUM Archive sampled traffic and are not a global census. `all` slices use
 caniuse-lite with a different sample. Do not add them together.
 
-Each feature page states the snapshot it was built from and links back to the live metadata.
+Each feature page states the snapshot it was built from and links back to the live metadata. The
+[API reference](/docs/api) documents every endpoint, response type and status code.

@@ -28,7 +28,7 @@ To try the feed without publishing real history, upload `data/demo/snapshots/v1/
 
 ## Deploy
 
-The API Worker owns `shiptarget.graficos.net/api/*` as a zone route; the site Worker in `apps/web` owns `shiptarget.graficos.net/*`, serving the static Nuxt feature pages and redirecting moved IDs. Cloudflare routes each request to the most specific matching pattern, so no Custom Domain is used.
+The API Worker owns `shiptarget.graficos.net/api/*` as a zone route; the site Worker in `apps/web` owns `shiptarget.graficos.net/*`, serving the static Nuxt feature pages and redirecting moved IDs. Cloudflare routes each request to the most specific matching pattern, so no Custom Domain is used. The endpoint parameters, response types and status codes are in the [API reference](https://shiptarget.graficos.net/docs/api), with an OpenAPI 3.1 document at <https://shiptarget.graficos.net/openapi.json>.
 
 ```sh
 cd apps/worker

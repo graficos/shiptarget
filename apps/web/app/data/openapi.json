@@ -1,0 +1,1687 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ShipTarget API",
+    "version": "0.1.0",
+    "description": "HTTP API for browser target compatibility checks, feature facts, usage data and change feeds. The API is served at https://shiptarget.graficos.net. Responses are JSON unless a feed format is requested. Errors include field-level messages in an errors array.",
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://github.com/graficos/shiptarget/blob/main/LICENSE"
+    }
+  },
+  "externalDocs": {
+    "description": "ShipTarget API reference",
+    "url": "https://shiptarget.graficos.net/docs/api"
+  },
+  "servers": [
+    {
+      "url": "https://shiptarget.graficos.net",
+      "description": "Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Feeds",
+      "description": "Change feeds for one watch. A watch sets a target, audience, feature list, browser list and cadence."
+    },
+    {
+      "name": "Features",
+      "description": "Compatibility facts for one web feature."
+    },
+    {
+      "name": "Metadata",
+      "description": "Liveness, snapshot metadata, the feature catalog and the adapted usage dataset."
+    },
+    {
+      "name": "Waitlist",
+      "description": "Signups for the hosted plan waitlist."
+    }
+  ],
+  "paths": {
+    "/api/feed": {
+      "get": {
+        "operationId": "getFeed",
+        "tags": ["Feeds"],
+        "summary": "Get a change feed for one watch",
+        "description": "Returns RSS 2.0, Atom 1.0 or JSON Feed 1.1 for a watch. The feed contains ready and unblocked events. Each event keeps its ID and date across snapshots and cadences. Requests with a matching If-None-Match header return HTTP 304. Invalid or unknown parameters return HTTP 400 with one field error per bad parameter.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Browserslist query for the target. Standard queries and Baseline presets such as baseline widely available, baseline newly available and baseline 2025 are accepted. Node and other non-browser runtimes are rejected.",
+            "schema": {
+              "type": "string",
+              "default": "baseline widely available"
+            }
+          },
+          {
+            "name": "minCoverage",
+            "in": "query",
+            "required": false,
+            "description": "Optional minimum native coverage percentage from 0 to 100 in the selected region and device.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "description": "global or a caniuse region code such as US, ES, DE, JP or alt-eu. Available regions are listed by GET /api/meta.",
+            "schema": {
+              "type": "string",
+              "default": "global"
+            }
+          },
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "description": "Usage slice. all is available for every region. mobile, desktop and tablet come from RUM Archive for global and the top 50 countries. Other regions return HTTP 400 listing the available devices.",
+            "schema": {
+              "type": "string",
+              "enum": ["all", "mobile", "desktop", "tablet"],
+              "default": "all"
+            }
+          },
+          {
+            "name": "features",
+            "in": "query",
+            "required": false,
+            "description": "Optional comma-separated feature ID watchlist. Moved and split IDs resolve through the alias table. The watch covers every feature when omitted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "browsers",
+            "in": "query",
+            "required": false,
+            "description": "Optional comma-separated unblocker watchlist. Accepted values: chrome, chrome_android, edge, firefox, firefox_android, safari, safari_ios.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cadence",
+            "in": "query",
+            "required": false,
+            "description": "instant compares the latest snapshot with the one before it. weekly covers the trailing 7 days.",
+            "schema": {
+              "type": "string",
+              "enum": ["instant", "weekly"],
+              "default": "instant"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Feed format. json returns JSON Feed 1.1 with the application/feed+json content type.",
+            "schema": {
+              "type": "string",
+              "enum": ["rss", "atom", "json"],
+              "default": "rss"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered feed document. The content type matches format. The response includes a strong ETag, cache headers, the snapshot content hash and the event count.",
+            "headers": {
+              "ETag": {
+                "description": "Strong entity tag for the rendered feed body.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "public, max-age=60, s-maxage=300 for instant feeds. public, max-age=900, s-maxage=86400 for weekly feeds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-ShipTarget-Snapshot": {
+                "description": "Content hash of the snapshot used to render the feed.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-ShipTarget-Events": {
+                "description": "Number of events in the feed.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "description": "Always an asterisk.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/feed+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonFeed"
+                }
+              },
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string",
+                  "description": "RSS 2.0 XML document."
+                }
+              },
+              "application/atom+xml": {
+                "schema": {
+                  "type": "string",
+                  "description": "Atom 1.0 XML document."
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The If-None-Match header matches the current ETag. The response has no body.",
+            "headers": {
+              "ETag": {
+                "description": "Strong entity tag for the current feed body.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Cache lifetime for the feed cadence.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid feed parameters, an unknown parameter or a duplicate parameter. The errors array names each bad field. The response is not cached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is published or the latest snapshot data is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/features/{id}": {
+      "get": {
+        "operationId": "getFeature",
+        "tags": ["Features"],
+        "summary": "Get one feature by ID",
+        "description": "Returns compatibility facts for one canonical feature ID. A moved feature ID redirects with HTTP 301 to its canonical /api/features/<id> URL and keeps the query string. A split ID returns a matches list instead of one feature. Unknown IDs return HTTP 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Canonical feature ID or a moved or split alias.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feature facts, or a matches list when the ID is a split alias.",
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=300, s-maxage=3600.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-ShipTarget-Snapshot": {
+                "description": "Content hash of the snapshot used.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FeatureResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FeatureMatchesResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "301": {
+            "description": "The ID is a moved alias with one canonical feature. The Location header carries the canonical URL and keeps the original query string.",
+            "headers": {
+              "Location": {
+                "description": "Canonical /api/features/<id> URL.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown feature ID or malformed feature path. The response is not cached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is published or the latest snapshot data is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": ["Metadata"],
+        "summary": "Check liveness",
+        "description": "Returns a small liveness response without reading a snapshot. The response is not cached.",
+        "responses": {
+          "200": {
+            "description": "The service is running.",
+            "headers": {
+              "Cache-Control": {
+                "description": "no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "operationId": "getMeta",
+        "tags": ["Metadata"],
+        "summary": "Get snapshot metadata, source versions and licences",
+        "description": "Returns the snapshot key, publish time, content hash, schema version, data package versions, source licences and attribution, the data disclaimer, and the available regions and devices.",
+        "responses": {
+          "200": {
+            "description": "Snapshot metadata for the newest published snapshot.",
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=60.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is published or the latest snapshot data is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog": {
+      "get": {
+        "operationId": "getCatalog",
+        "tags": ["Metadata"],
+        "summary": "Get feature facts and aliases",
+        "description": "Returns every feature summary, Baseline status, support versions, spec links and groups, plus moved and split aliases. The static site build reads this endpoint to backfill the catalog.",
+        "responses": {
+          "200": {
+            "description": "Versioned feature facts and aliases for the static site build.",
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=300, s-maxage=3600.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-ShipTarget-Snapshot": {
+                "description": "Content hash of the snapshot used.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is published or the latest snapshot data is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "tags": ["Metadata"],
+        "summary": "Get the adapted usage dataset",
+        "description": "Publishes the adapted usage dataset with its licence, source metadata, attribution, disclaimer, notes and modifications. The response is large because it contains every region and device slice.",
+        "responses": {
+          "200": {
+            "description": "Adapted usage dataset and licence metadata.",
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=3600.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-ShipTarget-Snapshot": {
+                "description": "Content hash of the snapshot used.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than GET. The Allow header is GET.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is published or the latest snapshot data is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlist": {
+      "post": {
+        "operationId": "createWaitlistSignup",
+        "tags": ["Waitlist"],
+        "summary": "Join the waitlist",
+        "description": "Stores a waitlist signup in D1. Email and company are trimmed and the email is lowercased. Duplicate emails are accepted without creating a second row. The request body is limited to 4096 bytes.",
+        "requestBody": {
+          "required": true,
+          "description": "Waitlist signup fields.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The signup was stored, or the email was already on the list.",
+            "headers": {
+              "Cache-Control": {
+                "description": "no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON or one or more fields fail validation. The errors array names each bad field. The response is not cached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than POST. The Allow header is POST.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 4096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The waitlist storage write failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Waitlist storage is not configured for this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "description": "Liveness response.",
+        "required": ["ok", "service"],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "Always true."
+          },
+          "service": {
+            "type": "string",
+            "description": "Always shiptarget."
+          }
+        }
+      },
+      "ErrorOnly": {
+        "type": "object",
+        "description": "Error response with no field-level details.",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "description": "One invalid parameter or field.",
+        "required": ["field", "message"],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Parameter or field name."
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong with the field."
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error response with an errors array. The array is empty when no field-level errors apply.",
+        "required": ["error", "errors"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          },
+          "errors": {
+            "type": "array",
+            "description": "One entry for each invalid field.",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          }
+        }
+      },
+      "MetaSnapshot": {
+        "type": "object",
+        "description": "Snapshot identity in the metadata response.",
+        "required": ["key", "contentHash", "publishedAt", "schemaVersion"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Object key of the snapshot in R2."
+          },
+          "contentHash": {
+            "type": "string",
+            "description": "SHA-256 content hash of the snapshot."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Publish time in UTC."
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "description": "Snapshot schema version."
+          }
+        }
+      },
+      "CatalogSnapshot": {
+        "type": "object",
+        "description": "Snapshot identity in the catalog response.",
+        "required": ["hash", "publishedAt"],
+        "properties": {
+          "hash": {
+            "type": "string",
+            "description": "SHA-256 content hash of the snapshot."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Publish time in UTC."
+          }
+        }
+      },
+      "UsageSnapshot": {
+        "type": "object",
+        "description": "Snapshot identity in the usage response.",
+        "required": ["contentHash", "publishedAt", "schemaVersion"],
+        "properties": {
+          "contentHash": {
+            "type": "string",
+            "description": "SHA-256 content hash of the snapshot."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Publish time in UTC."
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "description": "Snapshot schema version."
+          }
+        }
+      },
+      "ResolverInfo": {
+        "type": "object",
+        "description": "Versions of the data packages used to compile the snapshot.",
+        "required": [
+          "browserslist",
+          "baselineBrowserMapping",
+          "caniuseLite",
+          "webFeatures",
+          "browserCompatData"
+        ],
+        "properties": {
+          "browserslist": {
+            "type": "string",
+            "description": "browserslist package version."
+          },
+          "baselineBrowserMapping": {
+            "type": "string",
+            "description": "baseline-browser-mapping package version."
+          },
+          "caniuseLite": {
+            "type": "string",
+            "description": "caniuse-lite package version."
+          },
+          "webFeatures": {
+            "type": "string",
+            "description": "web-features package version."
+          },
+          "browserCompatData": {
+            "type": "string",
+            "description": "@mdn/browser-compat-data package version."
+          }
+        }
+      },
+      "SourceInfo": {
+        "type": "object",
+        "description": "Source data package, version, licence and attribution.",
+        "required": ["id", "name", "version", "url", "license", "attribution"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable source identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "Source display name."
+          },
+          "version": {
+            "type": "string",
+            "description": "Pinned source version or data date."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Source homepage or repository."
+          },
+          "license": {
+            "type": "string",
+            "description": "Source package licence."
+          },
+          "licenseUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Licence text URL."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Required attribution text."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Changes applied to the source data."
+          },
+          "usageLicense": {
+            "type": "string",
+            "description": "Licence for the adapted usage data from this source."
+          },
+          "usageLicenseUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the adapted usage licence."
+          },
+          "usageAttribution": {
+            "type": "string",
+            "description": "Attribution for the adapted usage data."
+          },
+          "usageLicenseNotes": {
+            "type": "string",
+            "description": "Notes about the adapted usage licence."
+          }
+        }
+      },
+      "SnapshotStats": {
+        "type": "object",
+        "description": "Counts recorded with the snapshot.",
+        "required": [
+          "featureCount",
+          "aliasCount",
+          "regionCount",
+          "usageCells",
+          "usageTotalGlobalPct"
+        ],
+        "properties": {
+          "featureCount": {
+            "type": "integer",
+            "description": "Number of features in the snapshot."
+          },
+          "aliasCount": {
+            "type": "integer",
+            "description": "Number of moved or split aliases."
+          },
+          "regionCount": {
+            "type": "integer",
+            "description": "Number of regions with usage data."
+          },
+          "usageCells": {
+            "type": "integer",
+            "description": "Number of usage share cells."
+          },
+          "usageTotalGlobalPct": {
+            "type": "number",
+            "description": "Attributed share of the global all-device slice."
+          },
+          "rumDate": {
+            "type": "string",
+            "format": "date",
+            "description": "RUM Archive data date when device slices are present."
+          },
+          "rumCountryCount": {
+            "type": "integer",
+            "description": "Number of countries with RUM device slices."
+          },
+          "rumUnmappedSharePct": {
+            "type": "number",
+            "description": "Share of RUM traffic without a mapped browser family or version."
+          },
+          "deviceSliceCount": {
+            "type": "integer",
+            "description": "Number of RUM device slices."
+          }
+        }
+      },
+      "MetaResponse": {
+        "type": "object",
+        "description": "Snapshot metadata, provenance, attribution and available audience slices.",
+        "required": [
+          "service",
+          "snapshot",
+          "stats",
+          "resolver",
+          "sources",
+          "attribution",
+          "disclaimer",
+          "regions",
+          "devices"
+        ],
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Always shiptarget."
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/MetaSnapshot"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/SnapshotStats"
+          },
+          "resolver": {
+            "$ref": "#/components/schemas/ResolverInfo"
+          },
+          "sources": {
+            "type": "array",
+            "description": "Sources used to compile the snapshot.",
+            "items": {
+              "$ref": "#/components/schemas/SourceInfo"
+            }
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Combined attribution line for every source."
+          },
+          "disclaimer": {
+            "type": "string",
+            "description": "Data disclaimer for the snapshot."
+          },
+          "regions": {
+            "type": "array",
+            "description": "Region codes accepted by the feed endpoint.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "devices": {
+            "type": "array",
+            "description": "Device slices available for the global region.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FeatureBaseline": {
+        "type": "object",
+        "description": "Baseline status and supporting dates.",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["widely", "newly", "limited"],
+            "description": "Baseline availability status."
+          },
+          "lowDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Lower Baseline date when the feature reached availability."
+          },
+          "highDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Upper Baseline date when the feature became widely available."
+          }
+        }
+      },
+      "SupportBrowser": {
+        "type": "string",
+        "enum": [
+          "chrome",
+          "chrome_android",
+          "edge",
+          "firefox",
+          "firefox_android",
+          "safari",
+          "safari_ios"
+        ],
+        "description": "Baseline core browser key."
+      },
+      "SupportMap": {
+        "type": "object",
+        "description": "First fully supporting version for each Baseline core browser. A missing key means no support is recorded.",
+        "additionalProperties": false,
+        "properties": {
+          "chrome": {
+            "type": "string"
+          },
+          "chrome_android": {
+            "type": "string"
+          },
+          "edge": {
+            "type": "string"
+          },
+          "firefox": {
+            "type": "string"
+          },
+          "firefox_android": {
+            "type": "string"
+          },
+          "safari": {
+            "type": "string"
+          },
+          "safari_ios": {
+            "type": "string"
+          }
+        }
+      },
+      "CatalogFeature": {
+        "type": "object",
+        "description": "Feature summary in the site catalog.",
+        "required": ["id", "name", "description", "baseline", "support", "spec"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable feature ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "Feature display name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Short feature description."
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/FeatureBaseline"
+          },
+          "support": {
+            "$ref": "#/components/schemas/SupportMap"
+          },
+          "spec": {
+            "type": "array",
+            "description": "Specification links for the feature.",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "group": {
+            "type": "array",
+            "description": "web-features group path.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "discouraged": {
+            "type": "boolean",
+            "description": "True when the upstream source discourages use of the feature."
+          }
+        }
+      },
+      "FeatureAlias": {
+        "type": "object",
+        "description": "Moved or split feature ID.",
+        "required": ["kind", "targets"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["moved", "split"],
+            "description": "Alias kind."
+          },
+          "targets": {
+            "type": "array",
+            "description": "Canonical feature IDs the alias resolves to.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CatalogResponse": {
+        "type": "object",
+        "description": "Versioned feature facts and aliases.",
+        "required": ["snapshot", "features", "aliases"],
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CatalogSnapshot"
+          },
+          "features": {
+            "type": "array",
+            "description": "Features sorted by ID.",
+            "items": {
+              "$ref": "#/components/schemas/CatalogFeature"
+            }
+          },
+          "aliases": {
+            "type": "object",
+            "description": "Map of alias ID to alias record.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FeatureAlias"
+            }
+          }
+        }
+      },
+      "UsageSource": {
+        "type": "object",
+        "description": "Source metadata for the adapted usage dataset.",
+        "required": [
+          "id",
+          "name",
+          "version",
+          "url",
+          "packageLicense",
+          "packageLicenseUrl",
+          "attribution"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable source identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "Source display name."
+          },
+          "version": {
+            "type": "string",
+            "description": "Pinned source version or data date."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Source homepage."
+          },
+          "packageLicense": {
+            "type": "string",
+            "description": "Licence of the source package."
+          },
+          "packageLicenseUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the source package licence."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Required attribution for the source."
+          },
+          "usageLicense": {
+            "type": "string",
+            "description": "Licence for this source's usage data portion."
+          },
+          "usageLicenseUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the usage data licence."
+          },
+          "usageAttribution": {
+            "type": "string",
+            "description": "Attribution for the usage data portion."
+          },
+          "usageLicenseNotes": {
+            "type": "string",
+            "description": "Notes about how the usage licences combine."
+          },
+          "modifications": {
+            "type": "string",
+            "description": "Changes ShipTarget applied to the source data."
+          }
+        }
+      },
+      "UsageAgentShares": {
+        "type": "object",
+        "description": "Map of browser version to share percentage for one region and device slice.",
+        "additionalProperties": {
+          "type": "number"
+        }
+      },
+      "UsageDeviceSlice": {
+        "type": "object",
+        "description": "Map of caniuse browser agent key to version shares for one region and device slice.",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/UsageAgentShares"
+        }
+      },
+      "UsageRegion": {
+        "type": "object",
+        "description": "Usage slices for one region.",
+        "required": ["devices"],
+        "properties": {
+          "devices": {
+            "type": "object",
+            "description": "Map of device name to browser shares.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UsageDeviceSlice"
+            }
+          }
+        }
+      },
+      "UsageData": {
+        "type": "object",
+        "description": "Usage shares grouped by region and device.",
+        "required": ["regions"],
+        "properties": {
+          "regions": {
+            "type": "object",
+            "description": "Map of region code to region usage data.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UsageRegion"
+            }
+          }
+        }
+      },
+      "UsageResponse": {
+        "type": "object",
+        "description": "Adapted usage dataset with licence, attribution and disclaimer.",
+        "required": [
+          "license",
+          "licenseUrl",
+          "attribution",
+          "disclaimer",
+          "licenseNotes",
+          "source",
+          "sources",
+          "snapshot",
+          "usage"
+        ],
+        "properties": {
+          "license": {
+            "type": "string",
+            "description": "Licence for the combined adapted usage dataset."
+          },
+          "licenseUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the combined usage licence."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Required attribution for the usage dataset."
+          },
+          "disclaimer": {
+            "type": "string",
+            "description": "Data disclaimer for the snapshot."
+          },
+          "licenseNotes": {
+            "type": "string",
+            "description": "How source licences apply to the combined dataset."
+          },
+          "source": {
+            "description": "Primary usage source metadata, or null when the snapshot has no usage source.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "description": "Every source that contributes usage data.",
+            "items": {
+              "$ref": "#/components/schemas/UsageSource"
+            }
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/UsageSnapshot"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageData"
+          }
+        }
+      },
+      "FeatureSupportEntry": {
+        "type": "object",
+        "description": "Support version for one Baseline core browser.",
+        "required": ["browser", "label", "version"],
+        "properties": {
+          "browser": {
+            "$ref": "#/components/schemas/SupportBrowser"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display name for the browser."
+          },
+          "version": {
+            "type": ["string", "null"],
+            "description": "First supporting version, or null when support is not recorded."
+          }
+        }
+      },
+      "FeatureResponse": {
+        "type": "object",
+        "description": "Feature facts for one canonical feature ID.",
+        "required": ["id", "name", "baseline", "support"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Canonical feature ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "Feature display name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Short feature description when present."
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/FeatureBaseline"
+          },
+          "support": {
+            "type": "array",
+            "description": "Support for every Baseline core browser, in fixed order.",
+            "items": {
+              "$ref": "#/components/schemas/FeatureSupportEntry"
+            }
+          }
+        }
+      },
+      "FeatureMatch": {
+        "type": "object",
+        "description": "One canonical feature that a split alias resolves to.",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Canonical feature ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "Feature display name."
+          }
+        }
+      },
+      "FeatureMatchesResponse": {
+        "type": "object",
+        "description": "Canonical features that a split alias resolves to.",
+        "required": ["matches"],
+        "properties": {
+          "matches": {
+            "type": "array",
+            "description": "Canonical features for the requested alias.",
+            "items": {
+              "$ref": "#/components/schemas/FeatureMatch"
+            }
+          }
+        }
+      },
+      "BlockingRuntime": {
+        "type": "object",
+        "description": "Browser versions in the target that block a feature.",
+        "required": ["agent", "versions", "sharePct", "reason"],
+        "properties": {
+          "agent": {
+            "type": "string",
+            "description": "Browserslist agent key."
+          },
+          "versions": {
+            "type": "array",
+            "description": "Blocking versions of the agent.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sharePct": {
+            "type": "number",
+            "description": "Share of the selected audience on these blocking versions."
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["below-min-version", "not-supported", "no-data"],
+            "description": "Why the versions block the feature."
+          },
+          "requiredVersion": {
+            "type": "string",
+            "description": "First version that would unblock the browser."
+          },
+          "via": {
+            "$ref": "#/components/schemas/SupportBrowser"
+          }
+        }
+      },
+      "HeraldLegal": {
+        "type": "object",
+        "description": "Licence and attribution metadata carried by feed output.",
+        "required": ["attribution", "license", "licenseUrl"],
+        "properties": {
+          "attribution": {
+            "type": "string",
+            "description": "Attribution text for every source in the snapshot."
+          },
+          "license": {
+            "type": "string",
+            "description": "Licence summary for the feed data."
+          },
+          "licenseUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL with full licence and attribution details."
+          }
+        }
+      },
+      "FeedEventData": {
+        "type": "object",
+        "description": "Event details carried in feed items.",
+        "required": [
+          "type",
+          "featureId",
+          "featureName",
+          "q",
+          "region",
+          "device",
+          "targetCoveragePct",
+          "nativeCoveragePct",
+          "baseline",
+          "blockers",
+          "eventId",
+          "snapshotId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["ready", "unblocked"],
+            "description": "Event type."
+          },
+          "featureId": {
+            "type": "string",
+            "description": "Canonical feature ID."
+          },
+          "featureName": {
+            "type": "string",
+            "description": "Feature display name."
+          },
+          "browser": {
+            "$ref": "#/components/schemas/SupportBrowser"
+          },
+          "supportVersion": {
+            "type": "string",
+            "description": "Support version added by an unblocked event."
+          },
+          "q": {
+            "type": "string",
+            "description": "Browserslist target for the watch."
+          },
+          "region": {
+            "type": "string",
+            "description": "Region for the watch."
+          },
+          "device": {
+            "type": "string",
+            "description": "Device slice for the watch."
+          },
+          "minCoverage": {
+            "type": "number",
+            "description": "Native coverage bar when the watch sets one."
+          },
+          "targetCoveragePct": {
+            "type": "number",
+            "description": "Target coverage percentage for the watch."
+          },
+          "nativeCoveragePct": {
+            "type": "number",
+            "description": "Native coverage percentage for the watch."
+          },
+          "baseline": {
+            "type": "string",
+            "enum": ["widely", "newly", "limited"],
+            "description": "Baseline status for the feature."
+          },
+          "blockers": {
+            "type": "array",
+            "description": "Blocking browser runtimes at the snapshot.",
+            "items": {
+              "$ref": "#/components/schemas/BlockingRuntime"
+            }
+          },
+          "eventId": {
+            "type": "string",
+            "description": "Stable event ID."
+          },
+          "snapshotId": {
+            "type": "string",
+            "description": "Content hash of the snapshot that first reported the event."
+          }
+        }
+      },
+      "Herald": {
+        "type": "object",
+        "description": "Metadata attached by the feed renderer.",
+        "required": ["legal"],
+        "properties": {
+          "legal": {
+            "$ref": "#/components/schemas/HeraldLegal"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FeedEventData"
+          }
+        }
+      },
+      "FeedAuthor": {
+        "type": "object",
+        "description": "Feed author.",
+        "required": ["name", "url"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Author name."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Author URL."
+          }
+        }
+      },
+      "JsonFeedItem": {
+        "type": "object",
+        "description": "One event in a JSON Feed 1.1 document.",
+        "required": ["id", "url", "title", "summary", "date_published", "tags", "_herald"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Feature page URL."
+          },
+          "title": {
+            "type": "string",
+            "description": "Event title."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Event summary with coverage numbers."
+          },
+          "date_published": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Snapshot publish time when the event first appeared."
+          },
+          "tags": {
+            "type": "array",
+            "description": "Event tags such as ready, unblocked, a browser key or a Baseline status.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "_herald": {
+            "$ref": "#/components/schemas/Herald"
+          }
+        }
+      },
+      "JsonFeed": {
+        "type": "object",
+        "description": "JSON Feed 1.1 document.",
+        "required": [
+          "version",
+          "title",
+          "home_page_url",
+          "feed_url",
+          "description",
+          "language",
+          "authors",
+          "items",
+          "_herald"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Always https://jsonfeed.org/version/1.1."
+          },
+          "title": {
+            "type": "string",
+            "description": "Feed title with the watch query."
+          },
+          "home_page_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "ShipTarget site URL."
+          },
+          "feed_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Canonical URL for this watch."
+          },
+          "description": {
+            "type": "string",
+            "description": "Watch summary."
+          },
+          "language": {
+            "type": "string",
+            "description": "Always en."
+          },
+          "authors": {
+            "type": "array",
+            "description": "Feed authors.",
+            "items": {
+              "$ref": "#/components/schemas/FeedAuthor"
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "Events in the requested window.",
+            "items": {
+              "$ref": "#/components/schemas/JsonFeedItem"
+            }
+          },
+          "_herald": {
+            "$ref": "#/components/schemas/Herald"
+          }
+        }
+      },
+      "WaitlistRequest": {
+        "type": "object",
+        "description": "Waitlist signup payload.",
+        "required": ["email", "company", "consent"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "Work email address. Trimmed and lowercased before storage."
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Company name. Trimmed before storage."
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "Must be true to agree to waitlist emails."
+          }
+        }
+      },
+      "WaitlistResponse": {
+        "type": "object",
+        "description": "Waitlist signup result.",
+        "required": ["ok"],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "Always true on HTTP 201."
+          }
+        }
+      }
+    }
+  }
+}
