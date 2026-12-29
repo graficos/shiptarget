@@ -27,8 +27,18 @@ To try the feed without publishing real history, upload `data/demo/snapshots/v1/
 
 ## Deploy
 
+The API Worker owns `shiptarget.graficos.net/api/*` as a zone route; the site Worker in `apps/web` owns `shiptarget.graficos.net/*`, including the SPA feature views at `/features/<id>`. Cloudflare routes each request to the most specific matching pattern, so no Custom Domain is used.
+
 ```sh
 cd apps/worker
+pnpm exec wrangler deploy
+```
+
+Build and deploy the static site Worker:
+
+```sh
+cd apps/web
+pnpm run build
 pnpm exec wrangler deploy
 ```
 
@@ -38,6 +48,7 @@ Verify:
 curl https://<your-worker>/api/health
 curl https://<your-worker>/api/meta | jq '{snapshot, resolver, sources}'
 curl 'https://<your-worker>/api/feed?q=baseline+widely+available&cadence=weekly&format=json'
+curl https://<your-worker>/api/features/popover
 ```
 
 The Worker reads snapshots from R2 on demand, caches successful feeds at the edge keyed by canonical query + latest snapshot hash, and needs no D1, accounts or billing. `wrangler deploy --dry-run --outdir dist` is the build check and proves compile-only dependencies stay out of the bundle.
