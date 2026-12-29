@@ -5,7 +5,7 @@ fallbacks:
   - strategy: "Drive the effect from scroll events or leave the animation as a normal time-based animation."
     packages:
       - name: "scroll-timeline-polyfill"
-        url: "https://www.npmjs.com/package/scroll-timeline-polyfill"
+        url: "https://npmx.dev/package/scroll-timeline-polyfill"
         license: "Apache-2.0"
         note: "Adds ScrollTimeline support. It may not cover every animation-timeline value. Test scroll performance."
 ---

@@ -7,7 +7,7 @@ fallbacks:
   - strategy: "Use viewport media queries, or use ResizeObserver to toggle a class when a component changes width."
     packages:
       - name: "container-query-polyfill"
-        url: "https://www.npmjs.com/package/container-query-polyfill"
+        url: "https://npmx.dev/package/container-query-polyfill"
         license: "Apache-2.0"
         note: "The package is in maintenance mode. A ResizeObserver fallback may be safer for new work."
 ---

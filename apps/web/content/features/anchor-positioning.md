@@ -7,7 +7,7 @@ fallbacks:
   - strategy: "Measure the anchor element with JavaScript and set the floating element position. Or use the anchor positioning polyfill."
     packages:
       - name: "@oddbird/css-anchor-positioning"
-        url: "https://www.npmjs.com/package/@oddbird/css-anchor-positioning"
+        url: "https://npmx.dev/package/@oddbird/css-anchor-positioning"
         license: "BSD-3-Clause"
         note: "Calculates positions with JavaScript. Recheck layout after resize or scroll, and measure the cost on large pages."
 ---

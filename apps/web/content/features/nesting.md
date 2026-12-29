@@ -5,7 +5,7 @@ fallbacks:
   - strategy: "Write flat CSS selectors, or compile nested selectors at build time."
     packages:
       - name: "postcss-nesting"
-        url: "https://www.npmjs.com/package/postcss-nesting"
+        url: "https://npmx.dev/package/postcss-nesting"
         license: "MIT-0"
         note: "Compiles nested CSS at build time. Check the output specificity."
 ---

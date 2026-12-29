@@ -7,7 +7,7 @@ fallbacks:
   - strategy: "Build a custom overlay with a focus trap and Escape key handling. Or add modal behavior with the legacy dialog polyfill."
     packages:
       - name: "dialog-polyfill"
-        url: "https://www.npmjs.com/package/dialog-polyfill"
+        url: "https://npmx.dev/package/dialog-polyfill"
         license: "BSD"
         note: "Adds modal behavior and focus handling. Test focus order and backdrop behavior."
 ---

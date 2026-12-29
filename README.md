@@ -114,12 +114,12 @@ Part of the Worker returns edge-cached responses keyed by the canonical query an
 
 ## Packages
 
-| Package                                                              | Role                                                                                                                                                                                                          |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core` (`@graficos/shiptarget-core`)                        | Edge-safe engine: Browserslist resolution, coverage and readiness checks, alias lookup, feed transitions. The Node-only `/compile` export builds snapshots.                                                   |
-| `apps/worker`                                                        | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage`, `/api/waitlist`, `/api/features/<id>` and `/api/health`.                                                                                       |
-| `apps/sync` (`shiptarget-sync`)                                      | Cloudflare Cron Trigger + Container Worker that compiles snapshots and uploads them to R2 through a binding gateway. Runs daily at 13:17 UTC.                                                                 |
-| [`@graficos/herald`](https://www.npmjs.com/package/@graficos/herald) | Separate npm package from the [`graficos/herald`](https://github.com/graficos/herald) repo. It provides the snapshot envelope, store contract, feed model, RSS/Atom/JSON Feed 1.1 renderers and ETag helpers. |
+| Package                                                         | Role                                                                                                                                                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core` (`@graficos/shiptarget-core`)                   | Edge-safe engine: Browserslist resolution, coverage and readiness checks, alias lookup, feed transitions. The Node-only `/compile` export builds snapshots.                                                   |
+| `apps/worker`                                                   | Cloudflare Worker with `/api/feed`, `/api/meta`, `/api/usage`, `/api/waitlist`, `/api/features/<id>` and `/api/health`.                                                                                       |
+| `apps/sync` (`shiptarget-sync`)                                 | Cloudflare Cron Trigger + Container Worker that compiles snapshots and uploads them to R2 through a binding gateway. Runs daily at 13:17 UTC.                                                                 |
+| [`@graficos/herald`](https://npmx.dev/package/@graficos/herald) | Separate npm package from the [`graficos/herald`](https://github.com/graficos/herald) repo. It provides the snapshot envelope, store contract, feed model, RSS/Atom/JSON Feed 1.1 renderers and ETag helpers. |
 
 The core package is not on npm yet. The Worker uses it as a workspace package.
 
