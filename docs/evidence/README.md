@@ -38,4 +38,4 @@ After the license metadata update (commit `3989254`), Workers Builds deployed ve
 
 ## Cloudflare scheduled sync (`shiptarget-sync`)
 
-On 2026-12-28 the daily sync moved to a Cloudflare Cron Trigger + Container Worker in `apps/sync`. Deploy, manual run and R2 gateway upload evidence is in [cloudflare-sync.md](cloudflare-sync.md); hybrid RUM fetch evidence is in [hybrid-usage.md](hybrid-usage.md). Cron moved to 13:17 UTC (`17 13 * * *`) for RUM Archive publication timing. The GitHub Actions `Sync data` workflow is now a manual fallback.
+On 2026-12-28 the daily sync moved to a Cloudflare Cron Trigger + Container Worker in `apps/sync`. Deploy, manual run and R2 gateway upload evidence is in [cloudflare-sync.md](cloudflare-sync.md); hybrid RUM fetch evidence is in [hybrid-usage.md](hybrid-usage.md). Cron moved to 18:17 UTC (`17 18 * * *`) on 2026-12-29 after the 13:17 UTC runs failed before RUM Archive publication; see [cloudflare-sync.md](cloudflare-sync.md). The GitHub Actions `Sync data` workflow is now a manual fallback.

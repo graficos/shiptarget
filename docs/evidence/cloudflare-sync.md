@@ -3,7 +3,7 @@
 The snapshot sync moved from a GitHub Actions schedule to a Cloudflare Cron Trigger + Container Worker in `apps/sync` (`shiptarget-sync`). The Worker was deployed to the `Gnet` account on 2026-12-28:
 
 - Worker URL: `https://shiptarget-sync.graficos-net.workers.dev`
-- Cron schedule at this capture: `17 3 * * *` (03:17 UTC daily). **Later 2026-12-28:** moved to `17 13 * * *` (13:17 UTC) for RUM Archive publication timing and hybrid ingestion; see [hybrid-usage.md](hybrid-usage.md).
+- Cron schedule at this capture: `17 3 * * *` (03:17 UTC daily). **Later 2026-12-28:** moved to `17 13 * * *` (13:17 UTC) for RUM Archive publication timing and hybrid ingestion; see [hybrid-usage.md](hybrid-usage.md). **Later 2026-12-29:** moved to `17 18 * * *` (18:17 UTC) after the 13:17 runs failed before RUM publication; see below.
 - Deployed code version at capture: `fb99333f-dde0-42df-a03c-88f9eef1b7ec` (deployed by Workers Builds from commit `c055d5a`, Build ID `df25b273-6e82-49a9-bf23-d80bc182b5ba`). Earlier manual code version `571872f2-d399-4be3-95fc-81e901be5d1b` includes tail-preserving output.
 - Container: managed `cloudflare/debian-trixie` image, `basic` instance, started for one run and destroyed after it
 - Bindings: `SYNC_CONTAINER` Durable Object, `SNAPSHOTS` R2 bucket, `SYNC_REPO_URL`, `SYNC_BRANCH`
@@ -63,3 +63,10 @@ The user connected `graficos/shiptarget` to the `shiptarget-sync` Worker in the 
 - Same push also ran `Workers Builds: shiptarget` (success) and CI `verify` (success).
 - After the Builds deploy: `GET /health` returned `{"ok":true,"service":"shiptarget-sync"}`; unauthenticated `POST /run` returned 401 (secret preserved); Cloudflare schedules API still lists only `17 3 * * *`.
 - Workers Builds now auto-deploys both `apps/worker` (`shiptarget`) and `apps/sync` (`shiptarget-sync`) on push to `main`.
+
+## 2026-12-29 verification and schedule correction
+
+- The `17 13 * * *` cron fired at `2026-12-29T13:17:58Z` and failed with `scriptThrewException` (1 error, 8.3 s). RUM Archive had no `2026-12-28` rows yet, so the fetch guard stopped the run before upload; R2 marker and `/api/meta` stayed on snapshot `52205fb0…` (RUM date `2026-12-26`).
+- BigQuery `INFORMATION_SCHEMA.PARTITIONS` showed recent `rumarchive_page_loads` partitions landing at `14:33:51Z` (2026-12-24), `14:51:05Z` (2026-12-25), `16:16:14Z` (2026-12-26) and `17:44:39Z` (2026-12-27), all after 13:17 UTC. The schedule was moved to `17 18 * * *` (18:17 UTC).
+- Retention: failed syncs skip `pruneSnapshots` (success-only housekeeping). Before backfill R2 held 3 valid snapshots plus the marker, all within the 7-day window, so the expected result was keep 3 / delete 0; the retention unit tests passed (4/4).
+- Backfill `RUM_USAGE_DATE=2026-12-27 pnpm sync:trigger` succeeded at `15:33:11Z`: fetch `rows=623934`, `beacons=4067949537`, `bytesBilled=301989888`; published `snapshots/v1/20261229-153311209Z-fba9fb56c8b674f2c8fe3840b986f92a30dc5b6263560f755c6912d602da27a6.json` (RUM date `2026-12-27`, 3,049,972 bytes, 100,584 usage cells, unmapped 11.15%, 153 device slices). Marker moved to `fba9fb56…`; retention kept all 4 snapshots (0 deleted).

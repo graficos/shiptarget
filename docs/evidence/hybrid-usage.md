@@ -56,3 +56,8 @@ After adding those rules (`d7cce43`), `rumUnmappedSharePct = 11.09%`; remaining 
 ## Remaining data-date note
 
 RUM Archive data for `2026-12-27` was not yet published at 09:29 UTC. The next daily Cron Trigger at 13:17 UTC will fetch `2026-12-27` (or run `RUM_USAGE_DATE=2026-12-27 pnpm sync:trigger` after publication around 12:00 UTC) and publish a newer hybrid snapshot.
+
+## 2026-12-29 timing correction and backfill
+
+- The `2026-12-29T13:17:58Z` Cron run failed cleanly before upload because the `2026-12-28` RUM Archive partition was still unpublished. BigQuery partition updates for recent days landed around `14:33–17:44 UTC`, so the schedule moved to 18:17 UTC.
+- Backfilled `RUM_USAGE_DATE=2026-12-27 pnpm sync:trigger` at `15:33:11Z`: `rows=623934`, `beacons=4067949537`, `devices Mobile=70.53% Desktop=27.60% Tablet=1.87%`, `unmappedGlobal=11.15%`, published snapshot `fba9fb56…` with RUM date `2026-12-27` (100,584 usage cells, 153 device slices). `/api/meta` and the R2 marker updated to `fba9fb56…`.
