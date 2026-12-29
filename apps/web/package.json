@@ -6,26 +6,31 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "vp build",
-    "preview": "vp preview",
-    "test": "vp test",
-    "check": "vp check",
-    "deploy": "wrangler deploy"
+    "catalog": "node scripts/build-catalog.ts",
+    "dev": "node scripts/build-catalog.ts && node scripts/validate-content.ts && nuxt dev",
+    "build": "node scripts/build-catalog.ts && node scripts/validate-content.ts && nuxt generate && pagefind --site .output/public --include-characters '<>$' && node scripts/postbuild.ts",
+    "preview": "nuxt preview",
+    "test": "node scripts/build-catalog.ts --if-missing && node scripts/validate-content.ts && vp test",
+    "check": "node scripts/build-catalog.ts --if-missing && node scripts/validate-content.ts && nuxt typecheck && vp check",
+    "deploy": "node scripts/build-catalog.ts && node scripts/validate-content.ts && wrangler deploy"
   },
   "dependencies": {
     "@graficos/g-card": "catalog:",
     "@graficos/g-tag": "^0.2.0",
     "@graficos/g-theme": "^0.2.0",
     "@graficos/g-theme-switcher": "^0.3.0",
-    "@iconify-vue/fluent": "catalog:",
-    "vue": "^3.5.48",
-    "vue-router": "catalog:"
+    "@nuxt/content": "^3.17.1",
+    "@nuxt/fonts": "^1.2.2",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@golar/vue": "catalog:",
     "@iconify-json/fluent": "catalog:",
     "@types/node": "catalog:",
-    "@vitejs/plugin-vue": "^6.1.2",
+    "better-sqlite3": "catalog:",
+    "golar": "catalog:",
+    "pagefind": "^1.6.0",
     "typescript": "catalog:",
     "unplugin-icons": "catalog:",
     "vite-plus": "catalog:",

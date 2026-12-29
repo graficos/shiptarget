@@ -145,7 +145,7 @@ const output = {
   features,
 };
 
-const destination = resolve(HERE, "../src/data/readiness.json");
+const destination = resolve(HERE, "../app/data/readiness.json");
 mkdirSync(dirname(destination), { recursive: true });
 writeFileSync(destination, `${JSON.stringify(output)}\n`);
 console.log(

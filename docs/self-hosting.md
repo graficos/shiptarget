@@ -27,7 +27,7 @@ To try the feed without publishing real history, upload `data/demo/snapshots/v1/
 
 ## Deploy
 
-The API Worker owns `shiptarget.graficos.net/api/*` as a zone route; the site Worker in `apps/web` owns `shiptarget.graficos.net/*`, including the SPA feature views at `/features/<id>`. Cloudflare routes each request to the most specific matching pattern, so no Custom Domain is used.
+The API Worker owns `shiptarget.graficos.net/api/*` as a zone route; the site Worker in `apps/web` owns `shiptarget.graficos.net/*`, serving the static Nuxt feature pages and redirecting moved IDs. Cloudflare routes each request to the most specific matching pattern, so no Custom Domain is used.
 
 ```sh
 cd apps/worker
@@ -39,8 +39,10 @@ Build and deploy the static site Worker:
 ```sh
 cd apps/web
 pnpm run build
-pnpm exec wrangler deploy
+pnpm deploy
 ```
+
+A snapshot change needs a new site build. The build reads the catalog from `/api/catalog` when it is reachable and falls back to the pinned data packages otherwise.
 
 Verify:
 

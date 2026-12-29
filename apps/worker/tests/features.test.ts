@@ -118,6 +118,33 @@ test("invalid or unknown feature paths return JSON 404", async () => {
   }
 });
 
+test("catalog returns versioned feature facts and aliases for the site build", async () => {
+  const store = await seed({
+    features: [
+      makeFeature("alpha", {
+        name: "Alpha",
+        group: ["css", "selectors"],
+        spec: ["https://drafts.csswg.org/css-alpha/"],
+      }),
+      makeFeature("beta"),
+    ],
+    aliases: { old: { kind: "moved", targets: ["alpha"] } },
+  });
+  const response = await request("/api/catalog", store);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=3600");
+  const payload = (await response.json()) as {
+    snapshot: { hash: string; publishedAt: string };
+    features: Array<{ id: string; group?: string[]; spec: string[] }>;
+    aliases: Record<string, FeatureAlias>;
+  };
+  expect(payload.snapshot.hash).toMatch(/^[0-9a-f]{64}$/);
+  expect(payload.snapshot.publishedAt).toBe("2026-01-01T00:00:00.000Z");
+  expect(payload.features.map((feature) => feature.id)).toEqual(["alpha", "beta"]);
+  expect(payload.features[0]?.group).toEqual(["css", "selectors"]);
+  expect(payload.aliases.old).toEqual({ kind: "moved", targets: ["alpha"] });
+});
+
 test("a store without snapshots returns 503", async () => {
   const empty = new MemorySnapshotStore<Snapshot>();
   const response = await request("/api/features/alpha", empty);

@@ -5,10 +5,13 @@ packages:
 catalogMode: prefer
 
 catalog:
+  "@golar/vue": ^0.1.11
   "@graficos/g-card": ^0.2.0
   "@iconify-json/fluent": ^1.2.63
   "@iconify-vue/fluent": gitlab:iconify-icons/vue#fluent
   "@types/node": ^26.6.5
+  better-sqlite3: ^13.2.0
+  golar: ^0.1.11
   typescript: ^7.0.2
   unplugin-icons: ^24.0.1
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
