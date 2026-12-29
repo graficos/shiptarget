@@ -49,14 +49,19 @@ const unsubscribeHref = mailtoHref("Unsubscribe from ShipTarget waitlist");
             <li>your work email address;</li>
             <li>your company name;</li>
             <li>
-              a record of your consent (the submission time and whether you ticked the consent box).
+              a record of your consent (the submission time and whether you ticked the consent box);
+            </li>
+            <li>
+              whether you confirmed your email address and when, and hashed tokens used to confirm
+              or unsubscribe.
             </li>
           </ul>
           <p>
-            We use this information only to add you to the ShipTarget waitlist, email you when
-            hosted ShipTarget access opens, keep a record of your consent, and handle unsubscribe or
-            deletion requests. We do not sell your address, send third-party marketing or use
-            automated decision-making or profiling.
+            We use this information to send you a confirmation email, add you to the ShipTarget
+            waitlist only after you confirm, email you when hosted ShipTarget access opens, keep a
+            record of your consent, and handle unsubscribe, erasure or suppression requests. We do
+            not sell your address, send third-party marketing or use automated decision-making or
+            profiling.
           </p>
           <p>
             <strong>Legal basis.</strong> We rely on your <strong>consent</strong> (Article 6(1)(a)
@@ -79,11 +84,13 @@ const unsubscribeHref = mailtoHref("Unsubscribe from ShipTarget waitlist");
         >
           <h2 id="privacy-retention-title">How long we keep it</h2>
           <p>
-            We keep waitlist entries until the hosted service launches or for 12 months after our
-            last waitlist email to you, whichever is later, and then delete them. If you unsubscribe
-            or ask us to erase your entry, we remove it from the active waitlist promptly. We may
-            keep a minimal record that you opted out so we do not email you again, plus any records
-            we are required to keep by law.
+            Unconfirmed waitlist requests are deleted automatically after 7 days. We keep confirmed
+            entries for 12 months after our last waitlist email to you and then delete them
+            automatically. If the waitlist closes, we delete entries we no longer need. If you
+            unsubscribe or ask us to erase your entry, we remove it from the active waitlist
+            promptly and keep a minimal suppression record (a SHA-256 hash of your email address and
+            the date you opted out) so we do not email you again, plus any records we are required
+            to keep by law.
           </p>
         </section>
 
@@ -106,11 +113,27 @@ const unsubscribeHref = mailtoHref("Unsubscribe from ShipTarget waitlist");
             and is self-certified under the EU–U.S. Data Privacy Framework (with the UK extension).
           </p>
           <p>
-            We do not use a third-party email marketing provider today; waitlist messages are sent
-            manually. We do not sell your personal data. We disclose it only to Cloudflare, or if
-            required by law or to protect the service. Where data is transferred outside the EEA or
-            UK, we rely on an adequacy decision such as the EU–U.S. Data Privacy Framework or
-            standard contractual clauses. You can ask us for a copy of the relevant safeguard.
+            <strong>Resend</strong> delivers waitlist emails (the confirmation message and, when
+            access opens, launch notices). It processes your email address and email delivery data
+            on our behalf under its
+            <a href="https://resend.com/legal/dpa" target="_blank" rel="noopener noreferrer"
+              >Data Processing Addendum</a
+            >
+            and
+            <a
+              href="https://resend.com/legal/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              >privacy policy</a
+            >. Where Resend transfers data outside the EEA or UK, we rely on standard contractual
+            clauses or another lawful transfer mechanism.
+          </p>
+          <p>
+            We do not use a marketing automation platform and do not sell your personal data. We
+            disclose it only to Cloudflare, Resend, or if required by law or to protect the service.
+            Where data is transferred outside the EEA or UK, we rely on an adequacy decision such as
+            the EU–U.S. Data Privacy Framework or standard contractual clauses. You can ask us for a
+            copy of the relevant safeguard.
           </p>
         </section>
 
@@ -146,10 +169,12 @@ const unsubscribeHref = mailtoHref("Unsubscribe from ShipTarget waitlist");
           <p>
             You have the right to access, rectify, erase, restrict or object to processing of your
             personal data, and to request portability where applicable. You can withdraw consent at
-            any time. To unsubscribe or exercise a right, email
+            any time. Every waitlist email includes an unsubscribe link that removes your waitlist
+            entry automatically and adds your address to our suppression record. You can also
+            unsubscribe or exercise a right by emailing
             <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a> with “unsubscribe” or “privacy
-            request” in the subject line. We handle these requests manually and will remove or
-            update your waitlist entry.
+            request” in the subject line. We will remove or update your entry and keep only the
+            minimal suppression record needed to stop further emails.
           </p>
           <p>
             You can also lodge a complaint with your local data protection authority. In Spain this

@@ -152,7 +152,7 @@ async function submit(): Promise<void> {
   if (submitting.value) return;
   submitting.value = true;
   statusMessage.value = "";
-  const saved = await submitWaitlist({
+  const result = await submitWaitlist({
     email: email.value.trim(),
     company: company.value.trim(),
     consent: consent.value,
@@ -160,16 +160,17 @@ async function submit(): Promise<void> {
   });
   submitting.value = false;
   resetTurnstile();
-  if (saved) {
+  if (result.ok) {
     statusKind.value = "success";
-    statusMessage.value = `Thank you. You are on the waitlist. We will email you when access opens. You can unsubscribe at any time by emailing ${CONTACT_EMAIL}.`;
+    statusMessage.value = result.pending
+      ? "Check your inbox: we sent you a link to confirm your email address. Confirm within 7 days to join the waitlist."
+      : "You are already on the waitlist. We will email you when hosted access opens.";
     email.value = "";
     company.value = "";
     consent.value = false;
   } else {
     statusKind.value = "error";
-    statusMessage.value =
-      "We could not save your waitlist request. Check your connection and try again.";
+    statusMessage.value = result.message;
   }
   announcement.value = statusMessage.value;
 }
@@ -237,9 +238,9 @@ async function submit(): Promise<void> {
         <section class="waitlist-form-card" aria-labelledby="waitlist-form-title">
           <h2 id="waitlist-form-title">Join the waitlist</h2>
           <p>
-            We will email you when access opens. We use your email and company name only for
-            waitlist and launch messages. You can unsubscribe at any time by emailing
-            <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
+            We will send you a confirmation email. You are added only after you confirm. We use your
+            email and company name only for waitlist and launch messages. You can unsubscribe at any
+            time.
           </p>
 
           <form
@@ -315,8 +316,8 @@ async function submit(): Promise<void> {
                 @change="onInput('consent')"
               />
               <label for="waitlist-consent">
-                I agree to receive waitlist and launch emails from ShipTarget. I can unsubscribe at
-                any time by emailing {{ CONTACT_EMAIL }}.
+                I agree to receive a confirmation email and waitlist and launch emails from
+                ShipTarget. I can unsubscribe at any time.
               </label>
             </div>
             <p v-if="errors.consent" id="waitlist-consent-error" class="field__error">
@@ -325,8 +326,9 @@ async function submit(): Promise<void> {
 
             <p class="waitlist-privacy-note">
               Read the <RouterLink to="/privacy">privacy notice</RouterLink> to see how we use your
-              email and company details, who processes them and your rights. To unsubscribe or ask
-              us to delete your details, email <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
+              email and company details, who processes them and your rights. Every email includes an
+              unsubscribe link; you can also email
+              <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
             </p>
 
             <div class="field field--turnstile">
@@ -366,10 +368,10 @@ async function submit(): Promise<void> {
           <ol>
             <li>Enter your work email and company name.</li>
             <li>Pass the Cloudflare Turnstile verification check.</li>
-            <li>We store your details for the waitlist.</li>
+            <li>Open the confirmation email and confirm within 7 days.</li>
             <li>We email you when hosted access opens.</li>
             <li>
-              You can unsubscribe at any time by emailing
+              Every email has an unsubscribe link. You can also email
               <a :href="unsubscribeHref">{{ CONTACT_EMAIL }}</a>.
             </li>
           </ol>

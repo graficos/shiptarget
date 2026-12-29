@@ -573,7 +573,7 @@
         "operationId": "createWaitlistSignup",
         "tags": ["Waitlist"],
         "summary": "Join the waitlist",
-        "description": "Stores a waitlist signup in D1 after Cloudflare Turnstile verification. Email and company are trimmed and the email is lowercased. Duplicate emails are accepted without creating a second row. The request body is limited to 4096 bytes.",
+        "description": "Starts a double opt-in waitlist signup: verifies Cloudflare Turnstile, stores a pending record in D1 and sends a confirmation email through Resend. Email and company are trimmed and the email is lowercased. An already confirmed email is accepted without sending another confirmation email. The request body is limited to 4096 bytes.",
         "requestBody": {
           "required": true,
           "description": "Waitlist signup fields.",
@@ -587,7 +587,7 @@
         },
         "responses": {
           "201": {
-            "description": "The signup was stored, or the email was already on the list.",
+            "description": "A confirmation email was sent for a pending signup, or the email is already confirmed.",
             "headers": {
               "Cache-Control": {
                 "description": "no-store.",
@@ -642,6 +642,16 @@
               }
             }
           },
+          "409": {
+            "description": "The email address is on the suppression list after an unsubscribe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "413": {
             "description": "The request body is larger than 4096 bytes.",
             "content": {
@@ -653,7 +663,17 @@
             }
           },
           "500": {
-            "description": "The waitlist storage write failed.",
+            "description": "The waitlist storage operation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The confirmation email could not be sent and the pending signup was removed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -663,7 +683,7 @@
             }
           },
           "503": {
-            "description": "Waitlist storage or Turnstile is not configured for this deployment.",
+            "description": "Waitlist storage, Turnstile or the email provider is not configured for this deployment.",
             "content": {
               "application/json": {
                 "schema": {
@@ -680,7 +700,7 @@
         "operationId": "getWaitlistConfig",
         "tags": ["Waitlist"],
         "summary": "Get waitlist form configuration",
-        "description": "Returns the public Cloudflare Turnstile site key when the waitlist and Turnstile are configured. siteKey is null otherwise and the form stays disabled.",
+        "description": "Returns the public Cloudflare Turnstile site key when the waitlist storage, Turnstile and email provider are configured. siteKey is null otherwise and the form stays disabled.",
         "responses": {
           "200": {
             "description": "Public waitlist form configuration. The response is not cached.",
@@ -714,6 +734,231 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlist/confirm": {
+      "post": {
+        "operationId": "confirmWaitlistSignup",
+        "tags": ["Waitlist"],
+        "summary": "Confirm a waitlist email",
+        "description": "Confirms a pending waitlist signup using the single-use token from the confirmation email. The token expires after 7 days. Confirmation only succeeds while the signup is pending.",
+        "requestBody": {
+          "required": true,
+          "description": "Confirmation token from the email link.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The email address is now confirmed on the waitlist.",
+            "headers": {
+              "Cache-Control": {
+                "description": "no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistActionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON or the token is missing or too long.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The confirmation token is invalid, expired or already used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than POST. The Allow header is POST.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 4096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The waitlist storage operation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Waitlist storage is not configured for this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/waitlist/unsubscribe": {
+      "post": {
+        "operationId": "unsubscribeWaitlistSignup",
+        "tags": ["Waitlist"],
+        "summary": "Unsubscribe from the waitlist",
+        "description": "Deletes the waitlist entry using the token from an email link, records a hashed suppression entry and returns ok. Accepts the token in the JSON or form body, or in the query string for RFC 8058 one-click unsubscribe POSTs.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "description": "Unsubscribe token for one-click POSTs from email clients. JSON and form bodies also accept token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Unsubscribe token from the email link. Optional when token is in the query string.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The waitlist entry was removed and the address was added to the suppression list.",
+            "headers": {
+              "Cache-Control": {
+                "description": "no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistActionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON or the token is missing or too long.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The unsubscribe token is invalid or already used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method other than POST. The Allow header is POST.",
+            "headers": {
+              "Allow": {
+                "description": "Allowed HTTP method.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOnly"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body is larger than 4096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The waitlist storage operation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Waitlist storage is not configured for this deployment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1743,14 +1988,41 @@
           }
         }
       },
+      "WaitlistTokenRequest": {
+        "type": "object",
+        "description": "Waitlist token payload.",
+        "required": ["token"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "Single-use token from a waitlist confirmation or unsubscribe link."
+          }
+        }
+      },
       "WaitlistResponse": {
         "type": "object",
         "description": "Waitlist signup result.",
-        "required": ["ok"],
+        "required": ["ok", "pending"],
         "properties": {
           "ok": {
             "type": "boolean",
             "description": "Always true on HTTP 201."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "True when a confirmation email was sent for a pending signup; false when the email is already confirmed."
+          }
+        }
+      },
+      "WaitlistActionResponse": {
+        "type": "object",
+        "description": "Waitlist confirmation or unsubscribe result.",
+        "required": ["ok"],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "Always true on HTTP 200."
           }
         }
       }
