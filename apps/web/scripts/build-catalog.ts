@@ -9,7 +9,12 @@ import { fileURLToPath } from "node:url";
 import { compileSnapshot } from "../../../packages/core/src/compile.ts";
 import type { FeatureRecord, Snapshot } from "../../../packages/core/src/types.ts";
 import { topicForFeature } from "../app/lib/topics.ts";
-import type { CatalogAlias, CatalogFeature, SiteCatalog } from "../app/lib/catalog.ts";
+import {
+  mdnSearchUrl,
+  type CatalogAlias,
+  type CatalogFeature,
+  type SiteCatalog,
+} from "../app/lib/catalog.ts";
 
 const API_CATALOG = "https://shiptarget.graficos.net/api/catalog";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -30,12 +35,16 @@ interface CatalogApiResponse {
   aliases: Record<string, CatalogAlias>;
 }
 
-function toFeature(record: FeatureRecord | CatalogApiResponse["features"][number]): CatalogFeature {
+function toFeature(
+  record: FeatureRecord | CatalogApiResponse["features"][number],
+  fallbackMdnUrls?: Map<string, string>,
+): CatalogFeature {
   const groups = "group" in record && Array.isArray(record.group) ? record.group : [];
   return {
     id: record.id,
     name: record.name,
     description: record.description,
+    mdnUrl: record.mdnUrl ?? fallbackMdnUrls?.get(record.id) ?? mdnSearchUrl(record.name),
     baseline: record.baseline,
     support: record.support,
     spec: record.spec ?? [],
@@ -43,6 +52,16 @@ function toFeature(record: FeatureRecord | CatalogApiResponse["features"][number
     topic: topicForFeature({ group: groups, spec: record.spec }),
     ...(record.discouraged ? { discouraged: true } : {}),
   };
+}
+
+function localMdnUrls(): Map<string, string> {
+  const snapshot: Snapshot = compileSnapshot({});
+  return new Map(
+    Object.entries(snapshot.features).map(([id, feature]) => [
+      id,
+      feature.mdnUrl ?? mdnSearchUrl(feature.name),
+    ]),
+  );
 }
 
 async function fromApi(): Promise<SiteCatalog | null> {
@@ -57,13 +76,16 @@ async function fromApi(): Promise<SiteCatalog | null> {
     ) {
       return null;
     }
+    const fallbackMdnUrls = payload.features.some((feature) => !feature.mdnUrl)
+      ? localMdnUrls()
+      : undefined;
     return {
       snapshot: {
         hash: payload.snapshot.hash,
         publishedAt: payload.snapshot.publishedAt,
         source: "api",
       },
-      features: payload.features.map(toFeature),
+      features: payload.features.map((feature) => toFeature(feature, fallbackMdnUrls)),
       aliases: payload.aliases ?? {},
     };
   } catch {
@@ -73,7 +95,7 @@ async function fromApi(): Promise<SiteCatalog | null> {
 
 function fromLocal(): SiteCatalog {
   const snapshot: Snapshot = compileSnapshot({});
-  const features = Object.values(snapshot.features).map(toFeature);
+  const features = Object.values(snapshot.features).map((feature) => toFeature(feature));
   const aliases: Record<string, CatalogAlias> = {};
   for (const [id, alias] of Object.entries(snapshot.aliases)) {
     aliases[id] = { kind: alias.kind, targets: alias.targets };

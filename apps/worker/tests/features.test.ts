@@ -123,6 +123,7 @@ test("catalog returns versioned feature facts and aliases for the site build", a
     features: [
       makeFeature("alpha", {
         name: "Alpha",
+        mdnUrl: "https://developer.mozilla.org/docs/Web/CSS/alpha",
         group: ["css", "selectors"],
         spec: ["https://drafts.csswg.org/css-alpha/"],
       }),
@@ -142,6 +143,9 @@ test("catalog returns versioned feature facts and aliases for the site build", a
   expect(payload.snapshot.publishedAt).toBe("2026-01-01T00:00:00.000Z");
   expect(payload.features.map((feature) => feature.id)).toEqual(["alpha", "beta"]);
   expect(payload.features[0]?.group).toEqual(["css", "selectors"]);
+  expect(payload.features[0]).toMatchObject({
+    mdnUrl: "https://developer.mozilla.org/docs/Web/CSS/alpha",
+  });
   expect(payload.aliases.old).toEqual({ kind: "moved", targets: ["alpha"] });
 });
 

@@ -268,6 +268,7 @@ async function handleCatalog(options: HandlerOptions): Promise<Response> {
           id: feature.id,
           name: feature.name,
           description: feature.description,
+          ...(feature.mdnUrl ? { mdnUrl: feature.mdnUrl } : {}),
           baseline: feature.baseline,
           support: feature.support,
           spec: feature.spec,

@@ -100,6 +100,7 @@ interface WebFeaturesData {
 
 interface BcdData {
   browsers: Record<string, { releases?: Record<string, Record<string, unknown>> }>;
+  [key: string]: unknown;
 }
 
 interface CaniuseLite {
@@ -114,7 +115,71 @@ interface BaselineVersion {
   engine_version?: string;
 }
 
-function compileFeatures(data: WebFeaturesData): {
+function compatFor(bcd: BcdData, key: string): Record<string, unknown> | undefined {
+  let current: unknown = bcd;
+  for (const part of key.split(".")) {
+    if (!current || typeof current !== "object") return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  const compat = (current as { __compat?: unknown } | undefined)?.__compat;
+  return compat && typeof compat === "object" ? (compat as Record<string, unknown>) : undefined;
+}
+
+function mdnTokens(value: string): string[] {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((token) => token.replace(/s$/, ""));
+}
+
+function mdnUrlForFeature(id: string, compatFeatures: string[], bcd: BcdData): string | undefined {
+  const normalizedId = id.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const singularId = normalizedId.replace(/s$/, "");
+  const idTokens = new Set(mdnTokens(id));
+  let best:
+    | { url: string; score: number; fragment: boolean; depth: number; key: string }
+    | undefined;
+
+  for (const key of compatFeatures) {
+    const url = compatFor(bcd, key)?.mdn_url;
+    if (typeof url !== "string") continue;
+    const parts = key.split(".");
+    const leaf = parts[parts.length - 1]!;
+    const leafNormalized = leaf.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const tokens = [...new Set(mdnTokens(leaf))];
+    const overlap = tokens.filter((token) => idTokens.has(token)).length;
+    const extra = tokens.length - overlap;
+    const exact = leafNormalized === normalizedId || leafNormalized === singularId;
+    // Prefer the feature's own page over member pages and deep subkeys.
+    const score = exact ? 1000 : overlap * 10 - extra * 5 - (parts.length - 2) * 3;
+    const fragment = url.includes("#");
+    const depth = url.split("#")[0]!.split("/").length;
+    if (
+      !best ||
+      score > best.score ||
+      (score === best.score &&
+        (fragment !== best.fragment
+          ? !fragment
+          : depth !== best.depth
+            ? depth < best.depth
+            : key < best.key))
+    ) {
+      best = { url, score, fragment, depth, key };
+    }
+  }
+  return best?.url;
+}
+
+function mdnSearchUrl(name: string): string {
+  return `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(name)}`;
+}
+
+function compileFeatures(
+  data: WebFeaturesData,
+  bcd: BcdData,
+): {
   features: Record<string, FeatureRecord>;
   aliases: Record<string, FeatureAlias>;
 } {
@@ -165,15 +230,17 @@ function compileFeatures(data: WebFeaturesData): {
             }
           : { status: "limited" };
     if (typeof raw.name !== "string" || raw.name.trim() === "") fail(`feature ${id} has no name`);
+    const compatFeatures = asStringArray(raw.compat_features, `${id}.compat_features`);
     features[id] = {
       id,
       webFeaturesId: id,
       name: raw.name,
       description: typeof raw.description === "string" ? raw.description : "",
+      mdnUrl: mdnUrlForFeature(id, compatFeatures, bcd) ?? mdnSearchUrl(raw.name),
       spec: asStringArray(raw.spec, `${id}.spec`),
       baseline,
       support,
-      compatFeatures: asStringArray(raw.compat_features, `${id}.compat_features`),
+      compatFeatures,
       ...(Array.isArray(raw.caniuse) || typeof raw.caniuse === "string"
         ? { caniuse: asStringArray(raw.caniuse, `${id}.caniuse`) }
         : {}),
@@ -336,7 +403,7 @@ export function compileSnapshot(options: CompileSnapshotOptions = {}): Snapshot 
     fail("web-features data.json has no features");
   if (!bcd || typeof bcd !== "object" || !bcd.browsers) fail("BCD data.json has no browsers");
 
-  const { features, aliases } = compileFeatures(webFeatures);
+  const { features, aliases } = compileFeatures(webFeatures, bcd);
   const releases = compileReleases(bcd);
   const engines = compileEngines();
   let usage = compileUsage(caniuse, caniusePkg.dir);

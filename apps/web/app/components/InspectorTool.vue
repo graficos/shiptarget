@@ -441,6 +441,10 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
             Feature page
             <IconOpen aria-hidden="true" />
           </a>
+          <a :href="currentFeature.mdnUrl" target="_blank" rel="noopener noreferrer">
+            MDN Web Docs
+            <IconOpen aria-hidden="true" />
+          </a>
           <RouterLink to="/docs/how-the-math-works">
             How the math works
             <IconBook aria-hidden="true" />

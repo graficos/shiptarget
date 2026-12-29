@@ -6340,6 +6340,7 @@
       "id": "has",
       "name": ":has()",
       "blurb": "Style a parent based on what's inside it.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:has",
       "baseline": { "status": "widely", "date": "2026-06-19" },
       "support": {
         "chrome": "105",
@@ -6355,6 +6356,7 @@
       "id": "container-queries",
       "name": "Container queries (size)",
       "blurb": "Let a component respond to its own container's size.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@container",
       "baseline": { "status": "widely", "date": "2025-08-14" },
       "support": {
         "chrome": "105",
@@ -6370,6 +6372,7 @@
       "id": "subgrid",
       "name": "Subgrid",
       "blurb": "Let a nested grid line up with its parent's tracks.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Guides/Grid_layout/Subgrid",
       "baseline": { "status": "widely", "date": "2026-03-15" },
       "support": {
         "chrome": "117",
@@ -6385,6 +6388,7 @@
       "id": "dialog",
       "name": "<dialog>",
       "blurb": "Native modal and non-modal dialogs, no library needed.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/dialog",
       "baseline": { "status": "widely", "date": "2024-09-14" },
       "support": {
         "chrome": "37",
@@ -6400,6 +6404,7 @@
       "id": "color-mix",
       "name": "color-mix()",
       "blurb": "Mix two colors right in CSS.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value/color-mix",
       "baseline": { "status": "widely", "date": "2025-11-09" },
       "support": {
         "chrome": "111",
@@ -6415,6 +6420,7 @@
       "id": "nesting",
       "name": "Nesting",
       "blurb": "Write nested selectors in plain CSS.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/Nesting_selector",
       "baseline": { "status": "widely", "date": "2026-06-11" },
       "support": {
         "chrome": "120",
@@ -6430,6 +6436,7 @@
       "id": "view-transitions",
       "name": "View transitions",
       "blurb": "Animate between page states with one API.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/API/ViewTransition",
       "baseline": { "status": "newly", "date": "2025-10-14" },
       "support": {
         "chrome": "111",
@@ -6445,6 +6452,7 @@
       "id": "popover",
       "name": "Popover",
       "blurb": "Top-layer overlays with light-dismiss and no positioning library.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/API/HTMLElement/popover",
       "baseline": { "status": "newly", "date": "2025-01-27" },
       "support": {
         "chrome": "116",
@@ -6460,6 +6468,7 @@
       "id": "anchor-positioning",
       "name": "Anchor positioning",
       "blurb": "Pin a tooltip or menu to another element in CSS.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/Values/anchor",
       "baseline": { "status": "newly", "date": "2026-12-08" },
       "support": {
         "chrome": "157",
@@ -6475,6 +6484,7 @@
       "id": "scope",
       "name": "@scope",
       "blurb": "Keep component styles scoped without a naming convention.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@scope",
       "baseline": { "status": "newly", "date": "2026-03-24" },
       "support": {
         "chrome": "143",
@@ -6490,6 +6500,7 @@
       "id": "scroll-driven-animations",
       "name": "Scroll-driven animations",
       "blurb": "Tie animation progress to scroll position.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/API/ScrollTimeline",
       "baseline": { "status": "newly", "date": "2026-10-27" },
       "support": {
         "chrome": "115",
@@ -6505,6 +6516,7 @@
       "id": "field-sizing",
       "name": "field-sizing",
       "blurb": "Let form fields grow to fit what's typed.",
+      "mdnUrl": "https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/field-sizing",
       "baseline": { "status": "newly", "date": "2026-06-16" },
       "support": {
         "chrome": "123",

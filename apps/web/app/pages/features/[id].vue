@@ -159,6 +159,10 @@ useHead(() => ({
           </span>
           <span v-if="baselineDateLabel">{{ baselineDateLabel }}</span>
           <span v-if="hasFallback" class="pill pill--live">Reviewed fallback guidance</span>
+          <a class="text-link" :href="feature.mdnUrl" target="_blank" rel="noopener noreferrer">
+            MDN Web Docs
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
+          </a>
         </div>
       </div>
 

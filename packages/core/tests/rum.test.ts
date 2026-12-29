@@ -426,7 +426,7 @@ test("compileSnapshot keeps the caniuse-only snapshot byte-identical when no RUM
     publishedAt: "2026-12-27T17:32:11.989Z",
   });
   expect(envelope.contentHash).toBe(
-    "b1c80084a10176c77d94ab00f2fdc46dbe0ee4b5e7147c53568a63e629ef2332",
+    "63e5023993536990a0f9fd88ddf0660fe6b86e00d46284083b10d7b2daf14a17",
   );
 });
 

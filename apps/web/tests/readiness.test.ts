@@ -29,6 +29,12 @@ function comparable(evaluation: Evaluation) {
   };
 }
 
+test("every curated feature has an MDN Web Docs link", () => {
+  for (const feature of readinessData.features) {
+    expect(feature.mdnUrl, feature.id).toMatch(/^https:\/\/developer\.mozilla\.org\//);
+  }
+});
+
 test("matches the production engine for every preset, region, device and feature", () => {
   const fixtures = expected as Record<string, ReturnType<typeof comparable>>;
   let checked = 0;
