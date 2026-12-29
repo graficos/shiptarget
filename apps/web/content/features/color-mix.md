@@ -5,7 +5,7 @@ fallbacks:
   - strategy: "Set a solid fallback color first, or compute the mixed color at build time when both colors are known."
     packages:
       - name: "@csstools/postcss-color-mix-function"
-        url: "https://www.npmjs.com/package/@csstools/postcss-color-mix-function"
+        url: "https://npmx.dev/package/@csstools/postcss-color-mix-function"
         license: "MIT-0"
         note: "Resolves color-mix() at build time. Runtime values that change need a fallback color."
 ---

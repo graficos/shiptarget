@@ -8,7 +8,7 @@ fallbacks:
   - strategy: "Use a menu or tooltip built with a button, CSS and JavaScript. Or add the Popover API behavior with a polyfill."
     packages:
       - name: "@oddbird/popover-polyfill"
-        url: "https://www.npmjs.com/package/@oddbird/popover-polyfill"
+        url: "https://npmx.dev/package/@oddbird/popover-polyfill"
         license: "BSD-3-Clause"
         note: "Adds the Popover API behavior in older browsers. Test light dismiss, focus and top layer behavior."
 ---

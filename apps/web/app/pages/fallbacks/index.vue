@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import IconSearch from "~icons/fluent/search-24-regular";
+import ExternalFavicon from "../../components/ExternalFavicon.vue";
+import SuggestFallback from "../../components/SuggestFallback.vue";
 import { baselineShort, featurePath, findFeature } from "../../lib/catalog.ts";
 import { loadSiteCatalog } from "../../lib/catalog-data.ts";
 import { formatDate } from "../../lib/readiness.ts";
@@ -161,6 +163,7 @@ useHead(() => ({
                 class="fallback-package"
               >
                 <a :href="item.url" target="_blank" rel="noopener noreferrer">
+                  <ExternalFavicon :url="item.url" />
                   {{ item.name }}
                   <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
                 </a>
@@ -168,10 +171,13 @@ useHead(() => ({
                 <p>{{ item.note }}</p>
               </div>
             </div>
-            <p v-else class="fallback-none">
-              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check" /></svg>
-              No maintained drop-in polyfill is listed.
-            </p>
+            <template v-else>
+              <p class="fallback-none">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check" /></svg>
+                No maintained drop-in polyfill is listed.
+              </p>
+              <SuggestFallback />
+            </template>
           </div>
           <RouterLink class="text-link" :to="`${featurePath(entry.feature.id)}#fallback`">
             Browser support and full guidance for {{ entry.feature.name }}

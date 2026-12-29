@@ -5,7 +5,7 @@ fallbacks:
   - strategy: "Use a class set by JavaScript, or guard selectors with @supports selector(:has(*))."
     packages:
       - name: "css-has-pseudo"
-        url: "https://www.npmjs.com/package/css-has-pseudo"
+        url: "https://npmx.dev/package/css-has-pseudo"
         license: "MIT-0"
         note: "Needs JavaScript. Test dynamic DOM changes and selector cost."
 ---

@@ -1,0 +1,39 @@
+name: New fallback
+description: Suggest a fallback approach or polyfill for a web feature.
+title: "[Fallback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a fallback. Please explain the approach, link the package or reference, and add a short code snippet.
+  - type: input
+    id: feature
+    attributes:
+      label: Feature
+      description: Feature name or ShipTarget feature ID.
+      placeholder: view-transitions
+    validations:
+      required: true
+  - type: textarea
+    id: explanation
+    attributes:
+      label: Explanation
+      description: How the fallback works, when to use it and what to watch for.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Package, repository or documentation URL. Use https://npmx.dev/ for npm packages.
+      placeholder: https://npmx.dev/package/example
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code snippets
+      description: Minimal code showing the fallback in use.
+      render: markdown
+    validations:
+      required: true

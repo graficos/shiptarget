@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import ExternalFavicon from "../../components/ExternalFavicon.vue";
+import SuggestFallback from "../../components/SuggestFallback.vue";
 import {
   baselineShort,
   baselineText,
@@ -231,6 +233,7 @@ useHead(() => ({
                     class="fallback-package"
                   >
                     <a :href="item.url" target="_blank" rel="noopener noreferrer">
+                      <ExternalFavicon :url="item.url" />
                       {{ item.name }}
                       <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external" /></svg>
                     </a>
@@ -238,10 +241,13 @@ useHead(() => ({
                     <p>{{ item.note }}</p>
                   </div>
                 </div>
-                <p v-else class="fallback-none">
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check" /></svg>
-                  No maintained drop-in polyfill is listed. Use the approach above.
-                </p>
+                <template v-else>
+                  <p class="fallback-none">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check" /></svg>
+                    No maintained drop-in polyfill is listed. Use the approach above.
+                  </p>
+                  <SuggestFallback />
+                </template>
               </div>
               <p class="fallback-disclaimer">
                 This is editorial guidance, not a test result. ShipTarget does not test or endorse
@@ -257,6 +263,7 @@ useHead(() => ({
                 after an approach is reviewed. Until then, check the feature specification and
                 current browser support before choosing a progressive enhancement.
               </p>
+              <SuggestFallback />
             </div>
           </section>
 
