@@ -6,7 +6,8 @@ order: 20
 ---
 
 A target can include a browser that does not support the feature yet. ShipTarget calls that browser
-a blocker. Each blocker shows its share of the audience and the first version that adds support.
+a blocker. Each blocker shows its share of the audience and the first version that adds support, or
+states that it needs compatibility data.
 
 ## Missing data counts as blocked
 
@@ -21,15 +22,17 @@ feature's first fully supporting version in the matching core browser. When a br
 engine with a core browser, the check uses that engine version and records which browser supplied
 the threshold.
 
-The engine groups blockers by browser family. If several Chrome versions in your target miss the
-same feature, they appear once with their combined share of the audience and the single version
-that would unblock the family.
+The engine groups blockers by browser entry in the target. If several Chrome versions in your
+target miss the same feature, they appear once with their combined share of the audience and the
+version that would unblock each of them. Chrome and Chrome Android stay separate entries, as do
+Safari and Safari iOS.
 
 ## Read a result
 
-The [Inspector](/app) shows the verdict, coverage numbers, blocking browsers and unblockers for
-your target. A feature with no blockers is supported by every browser in the target. The optional
-coverage bar can still fail it if too few people in the audience run a browser that supports it.
+The [Inspector](/app) preview shows the verdict, coverage numbers, blocking browsers and unblockers
+for its preset targets. A feature with no blockers is supported by every browser in the target. The
+optional coverage bar can still fail it if too few people in the audience run a browser that
+supports it.
 
 When a feature is blocked, the feature page lists browser support and any reviewed
 [fallback guidance](/fallbacks). Fallbacks cover a gap. They do not change the target.

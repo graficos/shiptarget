@@ -30,9 +30,10 @@ target covers at all.
 The optional coverage bar adds a second condition. A feature must reach that share of native
 coverage in the selected audience, even when every browser in the target supports it.
 
-For example, `:has()` can be supported by every browser in your target while a group of older
-browsers outside the target still holds native coverage below 95%. ShipTarget reports that the
-target supports the feature, then fails the coverage bar and names the browsers that hold it back.
+For example, `:has()` can be supported by every browser in your target while older browsers outside
+the target keep native coverage below 95%. ShipTarget reports that the target supports the feature,
+then fails the coverage bar. The blocking browsers list only covers the target, so it can be empty
+even when the coverage bar fails.
 
 A check is ready only when the target supports the feature and the coverage bar, if one is set, is
 met.
@@ -43,20 +44,22 @@ To read a result, look at these values in order:
 
 1. **Target coverage**: the share of the audience on a browser version inside the target.
 2. **Native coverage**: the share of the audience whose current browser supports the feature.
-3. **Blocking browsers**: each browser family in the target that does not support the feature,
-   its share of the audience and the first version that adds support.
-4. **Verdict**: ready to ship, below the coverage bar, or use a fallback.
+3. **Blocking browsers**: each browser in the target that does not support the feature, its share
+   of the audience and the first version that adds support. Browsers without usable data show that
+   they need compatibility data instead.
+4. **Verdict**: `Ship it!`, `Below coverage bar`, or `Use a fallback`.
 5. **Users without attribution**: the share of the selected slice with no usable usage data.
    ShipTarget never counts these users as supported.
 
-The [Inspector](/app) computes these values with the same engine as the API and the change feeds.
-The [API reference](/docs/api) lists the endpoints and response types.
+The [Inspector](/app) is a preview with 12 curated features and preset targets. It uses evaluation
+rules tested against the production engine for every combination it covers. The
+[API reference](/docs/api) lists the endpoints and response types.
 
 ## Audience data
 
 Each region and device pair is one usage slice, and that slice is your audience. `all` slices come
-from caniuse-lite and credit Statcounter Global Stats. `mobile` and `desktop` slices come from RUM
-Archive sampled traffic on Cloudflare BEACON.
+from caniuse-lite and credit Statcounter Global Stats. `mobile`, `desktop` and `tablet` slices come
+from RUM Archive sampled traffic on Cloudflare BEACON.
 
 Do not add device slices to `all`. They use different samples. The numbers are estimates and do
 not measure your own visitors.
