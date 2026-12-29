@@ -126,13 +126,19 @@ const sections = [
           <h2 id="independence-title">Independence</h2>
           <p>
             ShipTarget is an independent open-source project. It is not affiliated with, sponsored
-            by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse,
-            Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are
-            trademarks of Google; other names belong to their owners.
+            by or endorsed by Google, Mozilla Foundation, Microsoft, Apple, W3C, the WebDX Community
+            Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and
+            the Baseline logos are trademarks of Google; other names and logos belong to their
+            owners.
           </p>
           <p>
             ShipTarget uses the term Baseline as a factual label for feature status. It does not use
             Baseline logos and does not imply endorsement by Google or the WebDX Community Group.
+          </p>
+          <p>
+            Browser logos on feature pages identify the browser in each row and do not imply
+            endorsement by their owners. Read the
+            <RouterLink to="/legal#legal-logos">browser logos and trademarks notice</RouterLink>.
           </p>
         </section>
       </div>
