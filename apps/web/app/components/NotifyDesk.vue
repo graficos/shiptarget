@@ -175,7 +175,8 @@ async function checkLive(): Promise<void> {
       <p id="notify-hint" class="notify__hint">
         This Beta reads simple phrases with local rules. It knows the features, three preset
         targets, four regions and three devices in the snapshot. Hosted natural-language watches are
-        planned.
+        planned. Feeds update only when a new snapshot is published; read
+        <RouterLink to="/docs/freshness">how fresh the data is</RouterLink>.
       </p>
     </form>
 

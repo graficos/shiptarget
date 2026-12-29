@@ -48,6 +48,7 @@ import ShipTargetMark from "./ShipTargetMark.vue";
           </div>
           <div>
             <h2>Data and trust</h2>
+            <RouterLink to="/docs/freshness">How fresh the data is</RouterLink>
             <RouterLink to="/docs/data-sources">Data sources and licences</RouterLink>
             <a :href="siteLinks.apiUsage" target="_blank" rel="noopener noreferrer"
               >Adapted usage dataset</a

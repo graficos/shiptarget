@@ -547,6 +547,10 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
             How the math works
             <IconBook aria-hidden="true" />
           </RouterLink>
+          <RouterLink to="/docs/freshness">
+            How fresh is this?
+            <IconBook aria-hidden="true" />
+          </RouterLink>
         </footer>
       </article>
 
