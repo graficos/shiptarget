@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { readinessData, siteLinks } from "../data/readiness.ts";
 import {
   apiFeatureUrl,
+  browserIcon,
   parseFeatureResponse,
   type FeaturePayload,
   type FeatureResult,
@@ -85,7 +86,19 @@ function baselineLine(baseline: FeaturePayload["baseline"]): string {
               </thead>
               <tbody>
                 <tr v-for="row in result.feature.support" :key="row.browser">
-                  <th scope="row">{{ row.label }}</th>
+                  <th scope="row">
+                    <span class="docs-browser">
+                      <img
+                        v-if="browserIcon(row.browser)"
+                        class="docs-browser-icon"
+                        :src="browserIcon(row.browser)"
+                        alt=""
+                        width="16"
+                        height="16"
+                      />
+                      {{ row.label }}
+                    </span>
+                  </th>
                   <td>{{ row.version ?? "Not supported" }}</td>
                 </tr>
               </tbody>

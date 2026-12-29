@@ -26,6 +26,7 @@ Routing uses `vue-router` with browser history. Production hosting must send unk
 - Fluent UI System Icons come from `@iconify-json/fluent` through `unplugin-icons/vite` (`~icons/fluent/<name>`), configured in `vite.config.ts` with the `vue3` compiler.
 - The requested `@iconify-vue/fluent` package (`gitlab:iconify-icons/vue#fluent`) is installed in dependencies.
 - The app rail, top bar, inspector search, verdicts, blockers and fallbacks use Fluent icons. The public site keeps its own small inline symbols for the brand mark and status badges.
+- Browser favicons in `public/browsers/` come from [browser-logos](https://github.com/alrra/browser-logos) (`src/<browser>/<browser>.svg`). The logos and trademarks belong to their respective owners.
 
 ## What is real and what is a preview
 

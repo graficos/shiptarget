@@ -1,6 +1,13 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
 import { readinessData } from "../src/data/readiness.ts";
-import { apiFeatureUrl, parseFeatureResponse, type FeaturePayload } from "../src/lib/feature.ts";
+import {
+  apiFeatureUrl,
+  browserIcon,
+  parseFeatureResponse,
+  type FeaturePayload,
+} from "../src/lib/feature.ts";
 
 const feature: FeaturePayload = {
   id: "popover",
@@ -8,6 +15,25 @@ const feature: FeaturePayload = {
   baseline: { status: "newly", lowDate: "2025-01-27" },
   support: [{ browser: "chrome", label: "Chrome", version: "116" }],
 };
+
+test("every support browser maps to a bundled favicon", () => {
+  for (const browser of [
+    "chrome",
+    "chrome_android",
+    "edge",
+    "firefox",
+    "firefox_android",
+    "safari",
+    "safari_ios",
+  ]) {
+    const icon = browserIcon(browser);
+    expect(icon, browser).toMatch(/^\/browsers\/[a-z]+\.svg$/);
+    expect(existsSync(resolve(import.meta.dirname, "../public", icon!.slice(1))), browser).toBe(
+      true,
+    );
+  }
+  expect(browserIcon("opera")).toBeUndefined();
+});
 
 test("apiFeatureUrl builds and encodes the API path", () => {
   expect(apiFeatureUrl(readinessData, "popover")).toBe(
