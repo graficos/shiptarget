@@ -19,8 +19,11 @@ cadence does not publish the same event twice.
 ## Cadence and formats
 
 - `weekly` covers the trailing 7 days.
-- `instant` compares the latest two snapshots.
+- `instant` compares the latest two snapshots. It is the fastest cadence, not real time.
 - Feed formats are RSS 2.0, Atom 1.0 and JSON Feed 1.1.
+
+Snapshots update on a daily schedule after upstream data changes. Read
+[how fresh the data is](/docs/freshness) for the update order, typical delays and cache times.
 
 ## API parameters
 
