@@ -41,7 +41,15 @@ test("only content and reference pages negotiate markdown", () => {
   ]) {
     expect(isMarkdownPage(path), path).toBe(true);
   }
-  for (const path of ["/search", "/app", "/waitlist", "/legal", "/llms.txt", "/docs/concepts.md"]) {
+  for (const path of [
+    "/search",
+    "/app",
+    "/waitlist",
+    "/legal",
+    "/terms",
+    "/llms.txt",
+    "/docs/concepts.md",
+  ]) {
     expect(isMarkdownPage(path), path).toBe(false);
   }
 });
@@ -79,6 +87,7 @@ test("known agents negotiate markdown and explicit Markdown twins always do", ()
     pagePath: "/docs/concepts",
   });
   expect(markdownAssetForRequest("/legal", "text/markdown", "Mozilla/5.0")).toBeNull();
+  expect(markdownAssetForRequest("/terms", "text/markdown", "Mozilla/5.0")).toBeNull();
   expect(markdownAssetForRequest("/search", "text/markdown", "GPTBot/1.2")).toBeNull();
 });
 

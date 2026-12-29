@@ -37,7 +37,7 @@ Used during front-end development, release planning and CI workflows. Users writ
 
 ## Brand Commitments
 
-- **Name:** ShipTarget (working title). Created by graficos.net; independent open-source project.
+- **Name:** ShipTarget. Created by graficos.net; independent open-source project.
 - **Brand principles:** curious, never intimidating; warmth with precision; audience-first over spec-first; opinionated defaults with open doors; distinctively crafted, not sterile. Avoid generic gray-and-blue enterprise SaaS flatness. Conceived as a SaaS from the start, starting freemium with developer tools.
 - **Core commitments:** zero fear-mongering; transparent math; calm alerts; open tooling compatibility (Browserslist, RSS/Atom/JSON Feed, Oxlint/ESLint, WebMCP) with no proprietary lock-in.
 - **Voice and tone:** friendly, encouraging, knowledgeable and lightly playful, like a helpful librarian or senior teammate who loves the web and keeps cute stickers on their laptop. Translate versions and Baseline labels into human terms. GUI and badges may be playful and celebratory ("Ship it!", "Needs a lifejacket / Use a fallback", "Still baking"); digests are warm, crisp and scannable; CLI and Oxlint errors are concise, polite and immediately actionable with no cute fluff; docs and empty states are scholastic, curious and reassuring. Avoid militaristic and dry policy-spec language.

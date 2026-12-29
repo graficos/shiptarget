@@ -80,6 +80,7 @@ const pages: Entry[] = [
   { path: "/topics", lastmod: snapshotDate },
   { path: "/docs" },
   { path: "/legal" },
+  { path: "/terms" },
   { path: "/waitlist" },
 ];
 
