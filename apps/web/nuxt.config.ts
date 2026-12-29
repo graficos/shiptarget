@@ -145,6 +145,8 @@ export default defineNuxtConfig({
         "/privacy",
         "/terms",
         "/waitlist",
+        "/waitlist/confirm",
+        "/waitlist/unsubscribe",
         "/app",
         "/llms.txt",
         "/llms-full.txt",

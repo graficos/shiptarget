@@ -34,6 +34,8 @@ test("API reference lists every Worker endpoint and its status codes", () => {
     "GET /api/usage",
     "POST /api/waitlist",
     "GET /api/waitlist/config",
+    "POST /api/waitlist/confirm",
+    "POST /api/waitlist/unsubscribe",
   ]);
 
   const feed = api.operations.find((operation) => operation.id === "getFeed")!;
@@ -67,12 +69,38 @@ test("API reference lists every Worker endpoint and its status codes", () => {
     "400",
     "403",
     "405",
+    "409",
     "413",
     "500",
+    "502",
     "503",
   ]);
   const waitlistConfig = api.operations.find((operation) => operation.id === "getWaitlistConfig")!;
   expect(waitlistConfig.responses.map((response) => response.status)).toEqual(["200", "405"]);
+  const confirm = api.operations.find((operation) => operation.id === "confirmWaitlistSignup")!;
+  expect(confirm.requestBody?.fields.map((field) => field.name)).toEqual(["token"]);
+  expect(confirm.responses.map((response) => response.status)).toEqual([
+    "200",
+    "400",
+    "404",
+    "405",
+    "413",
+    "500",
+    "503",
+  ]);
+  const unsubscribe = api.operations.find(
+    (operation) => operation.id === "unsubscribeWaitlistSignup",
+  )!;
+  expect(unsubscribe.parameters.map((parameter) => parameter.name)).toEqual(["token"]);
+  expect(unsubscribe.responses.map((response) => response.status)).toEqual([
+    "200",
+    "400",
+    "404",
+    "405",
+    "413",
+    "500",
+    "503",
+  ]);
 });
 
 test("OpenAPI references resolve and schema anchors are unique", () => {

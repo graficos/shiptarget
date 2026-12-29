@@ -9,6 +9,9 @@ export interface Env {
   FEED_TITLE?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET?: string;
+  RESEND_API_KEY?: string;
+  WAITLIST_FROM_EMAIL?: string;
+  WAITLIST_REPLY_TO_EMAIL?: string;
 }
 
 export default {
@@ -27,7 +30,27 @@ export default {
             },
           }
         : {}),
+      ...(env.RESEND_API_KEY && env.WAITLIST_FROM_EMAIL
+        ? {
+            waitlistEmail: {
+              apiKey: env.RESEND_API_KEY,
+              from: env.WAITLIST_FROM_EMAIL,
+              ...(env.WAITLIST_REPLY_TO_EMAIL ? { replyTo: env.WAITLIST_REPLY_TO_EMAIL } : {}),
+            },
+          }
+        : {}),
       ...(cache ? { cache } : {}),
     });
+  },
+  async scheduled(_controller, env): Promise<void> {
+    try {
+      const result = await new D1WaitlistStore(env.WAITLIST_DB).cleanup(new Date().toISOString());
+      console.log(`Waitlist cleanup: pending=${result.pending} confirmed=${result.confirmed}`);
+    } catch (error) {
+      console.error(
+        "Waitlist cleanup failed",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
   },
 } satisfies ExportedHandler<Env>;

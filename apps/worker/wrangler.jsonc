@@ -26,11 +26,17 @@
     // most specific matching pattern. Feature pages are SPA views served by the site.
     "shiptarget.graficos.net/api/*",
   ],
+  "triggers": {
+    // Daily waitlist cleanup: delete unconfirmed requests and entries past retention.
+    "crons": ["23 4 * * *"],
+  },
   "vars": {
     "PUBLIC_SITE_URL": "https://shiptarget.graficos.net",
     "FEED_TITLE": "ShipTarget",
     // Public Cloudflare Turnstile site key. Leave empty to keep the waitlist disabled.
     // The matching secret is set with `wrangler secret put TURNSTILE_SECRET`.
     "TURNSTILE_SITE_KEY": "0x4AAAAAAHH1zSaM1Au8gkhl",
+    "WAITLIST_FROM_EMAIL": "ShipTarget <waitlist@graficos.net>",
+    "WAITLIST_REPLY_TO_EMAIL": "paul@graficos.net",
   },
 }

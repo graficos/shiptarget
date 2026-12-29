@@ -23,6 +23,7 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
 - `/privacy` Privacy notice.
 - `/terms` Terms of use.
 - `/waitlist` Waitlist signup.
+- `/waitlist/confirm`, `/waitlist/unsubscribe` Token action pages for double opt-in and unsubscribe emails (noindex, not in sitemaps).
 
 The site Worker redirects moved feature IDs with a `301` and sends `/app/fallbacks` to `/fallbacks`.
 Unknown paths return the generated 404 page with a 404 status.
@@ -142,12 +143,13 @@ preset.
   engine does not test or endorse packages. A feature without a reviewed fallback shows an explicit
   empty state.
 - The waitlist form performs accessible client validation, renders Cloudflare Turnstile using the
-  public site key from `GET /api/waitlist/config`, sends `POST /api/waitlist` and shows a thank you
-  note or an error message. The API Worker verifies the Turnstile token with siteverify before
-  storing each signup in the D1 table `waitlist_signups` with a unique email, company name and
-  consent time. It asks for a work email and company name because the hosted plan is aimed at
-  companies. The form links the `/privacy` notice, and unsubscribe or deletion requests go by email
-  to the address in `app/lib/site.ts` (manual for now).
+  public site key from `GET /api/waitlist/config`, sends `POST /api/waitlist` and tells the visitor
+  to check their inbox. The API Worker verifies the Turnstile token with siteverify, stores a pending
+  signup in `waitlist_signups` and sends a confirmation email through Resend. `/waitlist/confirm`
+  activates the signup; `/waitlist/unsubscribe` removes it and records a hashed suppression entry.
+  It asks for a work email and company name because the hosted plan is aimed at companies. The form
+  links the `/privacy` notice, and unconfirmed rows expire after 7 days while confirmed rows are
+  retained for 12 months after the last waitlist email.
 
 ## Data refresh
 

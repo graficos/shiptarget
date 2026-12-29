@@ -13,6 +13,7 @@ Edit `apps/worker/wrangler.jsonc`:
 - create the waitlist database with `pnpm exec wrangler d1 create shiptarget-waitlist` and set its ID in `d1_databases[0].database_id`;
 - set `vars.PUBLIC_SITE_URL` to the origin where feature pages live (links in feeds point there; the Worker serves `/features/<id>` on that origin);
 - set `vars.TURNSTILE_SITE_KEY` to the public Cloudflare Turnstile site key for the hostname, and run `pnpm exec wrangler secret put TURNSTILE_SECRET` from `apps/worker` with the matching secret key;
+- set `vars.WAITLIST_FROM_EMAIL` (a sender on a Resend-verified domain) and `vars.WAITLIST_REPLY_TO_EMAIL`, and run `pnpm exec wrangler secret put RESEND_API_KEY` from `apps/worker` with a Resend API key;
 - optionally set `vars.FEED_TITLE`.
 
 ## Publish a snapshot
@@ -58,7 +59,7 @@ curl https://<your-worker>/api/features/popover
 
 The Worker reads snapshots from R2 on demand, caches successful feeds at the edge keyed by canonical query + latest snapshot hash, and stores waitlist signups in D1 after Cloudflare Turnstile verification. `wrangler deploy --dry-run --outdir dist` is the build check and proves compile-only dependencies stay out of the bundle.
 
-The waitlist stays disabled when Turnstile is not configured: `GET /api/waitlist/config` returns `siteKey: null`, `POST /api/waitlist` returns `503`, and the form shows a temporary-unavailable message. Create a Turnstile widget for the site hostname in Cloudflare, put its site key in `apps/worker/wrangler.jsonc` and its secret in `TURNSTILE_SECRET`. Unsubscribe and data-rights requests are handled manually by email for now; change the controller/contact details in `apps/web/app/lib/site.ts` and `apps/web/app/pages/privacy.vue` when self-hosting the public site.
+The waitlist uses double opt-in: `POST /api/waitlist` stores a pending record and emails a confirmation link through Resend (`RESEND_API_KEY`); confirmation activates the entry, and unconfirmed records are deleted after 7 days. Every waitlist email includes an unsubscribe link that removes the entry and stores a hashed suppression record, and the Worker Cron Trigger (`23 4 * * *`) deletes expired pending rows and confirmed entries older than 12 months after the last waitlist email. Apply all migrations (`0001_waitlist.sql`, `0002_waitlist_compliance.sql`) with the command above. The waitlist stays disabled when storage, Turnstile or Resend is not configured: `GET /api/waitlist/config` returns `siteKey: null`, `POST /api/waitlist` returns `503`, and the form shows a temporary-unavailable message. Change the controller/contact details in `apps/web/app/lib/site.ts`, `apps/web/app/pages/privacy.vue` and `vars.WAITLIST_FROM_EMAIL` when self-hosting the public site.
 
 ## Scheduled sync in Cloudflare
 

@@ -23,7 +23,13 @@ import {
   type SourceInfo,
   type Watch,
 } from "@graficos/shiptarget-core";
+import {
+  buildWaitlistConfirmationEmail,
+  sendWaitlistEmail,
+  type WaitlistEmailConfig,
+} from "./email.ts";
 import type { WaitlistStore } from "./store.ts";
+import { hashEmail, randomToken, sha256Hex } from "./tokens.ts";
 
 export interface FeedCache {
   match(request: Request): Promise<Response | undefined>;
@@ -44,6 +50,7 @@ export interface HandlerOptions {
   cache?: FeedCache;
   waitlist?: WaitlistStore;
   turnstile?: TurnstileOptions;
+  waitlistEmail?: WaitlistEmailConfig;
 }
 
 const JSON_HEADERS = {
@@ -424,8 +431,28 @@ async function handleMeta(options: HandlerOptions): Promise<Response> {
 
 const WAITLIST_BODY_LIMIT = 4096;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WAITLIST_CONFIRM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const WAITLIST_TOKEN_MAX_LENGTH = 256;
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const TURNSTILE_ACTION = "waitlist";
+
+function methodNotAllowed(allow: string): Response {
+  return json(405, { error: "Method not allowed" }, { allow, "cache-control": "no-store" });
+}
+
+async function readJsonBody(
+  request: Request,
+): Promise<{ ok: true; value: unknown } | { ok: false; response: Response }> {
+  const text = await request.text();
+  if (text.length > WAITLIST_BODY_LIMIT) {
+    return { ok: false, response: errorResponse(413, "Waitlist request is too large", []) };
+  }
+  try {
+    return { ok: true, value: JSON.parse(text) };
+  } catch {
+    return { ok: false, response: errorResponse(400, "Invalid JSON body", []) };
+  }
+}
 
 interface TurnstileVerifyResult {
   success?: boolean;
@@ -465,20 +492,17 @@ async function verifyTurnstile(
 }
 
 async function handleWaitlist(request: Request, options: HandlerOptions): Promise<Response> {
-  if (!options.waitlist || !options.turnstile?.secret) {
+  const store = options.waitlist;
+  const emailConfig = options.waitlistEmail;
+  if (!store || !options.turnstile?.secret || !emailConfig?.apiKey || !emailConfig.from) {
     return errorResponse(503, "Waitlist signup is unavailable", []);
   }
-  const text = await request.text();
-  if (text.length > WAITLIST_BODY_LIMIT) {
-    return errorResponse(413, "Waitlist request is too large", []);
-  }
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return errorResponse(400, "Invalid JSON body", []);
-  }
-  const input = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return parsed.response;
+  const input =
+    typeof parsed.value === "object" && parsed.value !== null
+      ? (parsed.value as Record<string, unknown>)
+      : {};
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
   const company = typeof input.company === "string" ? input.company.trim() : "";
   const consent = input.consent === true;
@@ -503,43 +527,165 @@ async function handleWaitlist(request: Request, options: HandlerOptions): Promis
   if (!(await verifyTurnstile(turnstileToken, request, options))) {
     return errorResponse(403, "Verification failed", []);
   }
+  const now = new Date();
+  const nowIso = now.toISOString();
   try {
-    await options.waitlist.add({ email, company, consent });
+    const emailHash = await hashEmail(email);
+    if (await store.isSuppressed(emailHash)) {
+      return errorResponse(409, "This email address has unsubscribed", [
+        { field: "email", message: "This email address has unsubscribed from the waitlist." },
+      ]);
+    }
+    const existing = await store.find(email);
+    if (existing?.status === "confirmed") {
+      return json(201, { ok: true, pending: false }, { "cache-control": "no-store" });
+    }
+    const confirmToken = randomToken();
+    const unsubscribeToken = randomToken();
+    const confirmExpiresAt = new Date(now.getTime() + WAITLIST_CONFIRM_TTL_MS).toISOString();
+    await store.upsertPending({
+      email,
+      company,
+      consent,
+      confirmTokenHash: await sha256Hex(confirmToken),
+      unsubscribeTokenHash: await sha256Hex(unsubscribeToken),
+      confirmExpiresAt,
+      now: nowIso,
+    });
+    try {
+      await sendWaitlistEmail(
+        emailConfig,
+        buildWaitlistConfirmationEmail({
+          siteUrl: options.siteUrl,
+          to: email,
+          confirmToken,
+          unsubscribeToken,
+        }),
+      );
+    } catch (error) {
+      console.error(
+        "Waitlist confirmation email failed",
+        error instanceof Error ? error.message : String(error),
+      );
+      try {
+        await store.deletePending(email);
+      } catch {
+        // Best effort cleanup after a failed send.
+      }
+      return errorResponse(502, "Could not send the confirmation email", []);
+    }
+    return json(201, { ok: true, pending: true }, { "cache-control": "no-store" });
   } catch (error) {
     console.error("Waitlist signup failed", error instanceof Error ? error.message : String(error));
     return errorResponse(500, "Could not save your waitlist signup", []);
   }
-  return json(201, { ok: true }, { "cache-control": "no-store" });
+}
+
+function waitlistReady(options: HandlerOptions): boolean {
+  return Boolean(
+    options.waitlist &&
+    options.turnstile?.secret &&
+    options.turnstile.siteKey &&
+    options.waitlistEmail?.apiKey &&
+    options.waitlistEmail.from,
+  );
 }
 
 function handleWaitlistConfig(options: HandlerOptions): Response {
-  const siteKey =
-    options.turnstile?.secret && options.turnstile.siteKey ? options.turnstile.siteKey : null;
+  const siteKey = waitlistReady(options) ? (options.turnstile?.siteKey ?? null) : null;
   return json(200, { siteKey }, { "cache-control": "no-store" });
+}
+
+async function handleWaitlistConfirm(request: Request, options: HandlerOptions): Promise<Response> {
+  const store = options.waitlist;
+  if (!store) return errorResponse(503, "Waitlist signup is unavailable", []);
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return parsed.response;
+  const input =
+    typeof parsed.value === "object" && parsed.value !== null
+      ? (parsed.value as Record<string, unknown>)
+      : {};
+  const token = typeof input.token === "string" ? input.token : "";
+  if (token.length === 0 || token.length > WAITLIST_TOKEN_MAX_LENGTH) {
+    return errorResponse(400, "Invalid confirmation token", []);
+  }
+  try {
+    const confirmed = await store.confirm(await sha256Hex(token), new Date().toISOString());
+    if (!confirmed) return errorResponse(404, "Invalid or expired confirmation link", []);
+  } catch (error) {
+    console.error(
+      "Waitlist confirm failed",
+      error instanceof Error ? error.message : String(error),
+    );
+    return errorResponse(500, "Could not confirm the waitlist email", []);
+  }
+  return json(200, { ok: true }, { "cache-control": "no-store" });
+}
+
+async function handleWaitlistUnsubscribe(
+  request: Request,
+  url: URL,
+  options: HandlerOptions,
+): Promise<Response> {
+  const store = options.waitlist;
+  if (!store) return errorResponse(503, "Waitlist signup is unavailable", []);
+  let token = url.searchParams.get("token") ?? "";
+  if (token === "") {
+    const text = await request.text();
+    if (text.length > WAITLIST_BODY_LIMIT) {
+      return errorResponse(413, "Waitlist request is too large", []);
+    }
+    if (text !== "") {
+      const contentType = request.headers.get("content-type") ?? "";
+      if (contentType.includes("application/json")) {
+        try {
+          const input = JSON.parse(text) as unknown;
+          if (typeof input === "object" && input !== null) {
+            const value = (input as Record<string, unknown>).token;
+            if (typeof value === "string") token = value;
+          }
+        } catch {
+          return errorResponse(400, "Invalid JSON body", []);
+        }
+      } else {
+        token = new URLSearchParams(text).get("token") ?? "";
+      }
+    }
+  }
+  if (token.length === 0 || token.length > WAITLIST_TOKEN_MAX_LENGTH) {
+    return errorResponse(400, "Invalid unsubscribe token", []);
+  }
+  try {
+    const removed = await store.unsubscribe(await sha256Hex(token), new Date().toISOString());
+    if (!removed) return errorResponse(404, "Invalid or expired unsubscribe link", []);
+  } catch (error) {
+    console.error(
+      "Waitlist unsubscribe failed",
+      error instanceof Error ? error.message : String(error),
+    );
+    return errorResponse(500, "Could not unsubscribe from the waitlist", []);
+  }
+  return json(200, { ok: true }, { "cache-control": "no-store" });
 }
 
 /** Framework-free Worker handler. Tests and local runs inject a store, site URL and optional edge cache. */
 export async function handleRequest(request: Request, options: HandlerOptions): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/api/waitlist") {
-    if (request.method !== "POST") {
-      return json(
-        405,
-        { error: "Method not allowed" },
-        { allow: "POST", "cache-control": "no-store" },
-      );
-    }
+    if (request.method !== "POST") return methodNotAllowed("POST");
     return handleWaitlist(request, options);
   }
   if (url.pathname === "/api/waitlist/config") {
-    if (request.method !== "GET") {
-      return json(
-        405,
-        { error: "Method not allowed" },
-        { allow: "GET", "cache-control": "no-store" },
-      );
-    }
+    if (request.method !== "GET") return methodNotAllowed("GET");
     return handleWaitlistConfig(options);
+  }
+  if (url.pathname === "/api/waitlist/confirm") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    return handleWaitlistConfirm(request, options);
+  }
+  if (url.pathname === "/api/waitlist/unsubscribe") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    return handleWaitlistUnsubscribe(request, url, options);
   }
   if (request.method !== "GET") {
     return json(
