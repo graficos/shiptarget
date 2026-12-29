@@ -49,6 +49,7 @@ test("compiles a real snapshot from the pinned upstream data packages", () => {
   expect(snapshot.features.subgrid).toMatchObject({
     id: "subgrid",
     webFeaturesId: "subgrid",
+    mdnUrl: "https://developer.mozilla.org/docs/Web/CSS/Guides/Grid_layout/Subgrid",
     baseline: { status: "widely" },
     support: {
       chrome: "117",
@@ -60,6 +61,15 @@ test("compiles a real snapshot from the pinned upstream data packages", () => {
       safari_ios: "16",
     },
   });
+  expect(snapshot.features.dialog?.mdnUrl).toBe(
+    "https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/dialog",
+  );
+  expect(snapshot.features.popover?.mdnUrl).toBe(
+    "https://developer.mozilla.org/docs/Web/API/HTMLElement/popover",
+  );
+  for (const feature of Object.values(snapshot.features)) {
+    expect(feature.mdnUrl, feature.id).toMatch(/^https:\/\/developer\.mozilla\.org\//);
+  }
   expect(snapshot.aliases["display-grid-lanes"]).toEqual({
     kind: "moved",
     targets: ["grid-lanes"],

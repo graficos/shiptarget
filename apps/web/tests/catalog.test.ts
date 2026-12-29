@@ -20,6 +20,7 @@ test("the generated catalog resolves every feature into a known area", () => {
   expect(new Set(catalog.features.map((feature) => feature.id)).size).toBe(catalog.features.length);
   for (const feature of catalog.features) {
     expect(isTopic(feature.topic), feature.id).toBe(true);
+    expect(feature.mdnUrl, feature.id).toMatch(/^https:\/\/developer\.mozilla\.org\//);
   }
   for (const alias of Object.values(catalog.aliases)) {
     for (const target of alias.targets) expect(findFeature(catalog, target), target).toBeDefined();

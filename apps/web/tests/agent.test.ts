@@ -100,6 +100,7 @@ test("feature markdown includes support, fallback and note content", () => {
     id: "container-queries",
     name: "Container queries",
     description: "Query a component by its container size.",
+    mdnUrl: "https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@container",
     baseline: { status: "widely", lowDate: "2023-02-14", highDate: "2025-08-14" },
     support: { chrome: "105", safari: "16" },
     spec: ["https://drafts.csswg.org/css-contain-3/"],

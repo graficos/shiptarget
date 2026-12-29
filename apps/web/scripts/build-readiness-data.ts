@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileSnapshot } from "../../../packages/core/src/compile.ts";
+import { mdnSearchUrl } from "../app/lib/catalog.ts";
 import { evaluateFeature } from "../../../packages/core/src/evaluate.ts";
 import { resolveTargets } from "../../../packages/core/src/policy.ts";
 import type { Snapshot, Watch } from "../../../packages/core/src/types.ts";
@@ -109,6 +110,7 @@ const features = CURATED.map(([id, blurb]) => {
     id,
     name: feature.name,
     blurb,
+    mdnUrl: feature.mdnUrl ?? mdnSearchUrl(feature.name),
     baseline: {
       status: baseline.status,
       date: baseline.status === "widely" ? baseline.highDate : baseline.lowDate,

@@ -62,6 +62,8 @@ export interface FeatureRecord {
   webFeaturesId: string;
   name: string;
   description: string;
+  /** MDN Web Docs page for the feature, or an MDN search URL when no page is linked. */
+  mdnUrl?: string;
   spec: string[];
   baseline: FeatureBaseline;
   /** First fully-supporting version per Baseline core browser. Missing key = not supported. */

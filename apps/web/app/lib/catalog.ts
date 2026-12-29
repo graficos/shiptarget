@@ -10,6 +10,7 @@ export interface CatalogFeature {
   id: string;
   name: string;
   description: string;
+  mdnUrl: string;
   baseline: CatalogBaseline;
   support: Partial<Record<SupportBrowser, string>>;
   spec: string[];
@@ -146,6 +147,10 @@ export function findFeature(catalog: SiteCatalog, id: string): CatalogFeature | 
 
 export function featurePath(id: string): string {
   return `/features/${encodeURIComponent(id)}`;
+}
+
+export function mdnSearchUrl(name: string): string {
+  return `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(name)}`;
 }
 
 export function relatedFeatures(

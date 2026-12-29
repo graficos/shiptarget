@@ -29,6 +29,7 @@ export interface FeatureDef {
   id: string;
   name: string;
   blurb: string;
+  mdnUrl: string;
   baseline: {
     status: "widely" | "newly" | "limited";
     date?: string;
