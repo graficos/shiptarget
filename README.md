@@ -11,7 +11,9 @@ ShipTarget tells you when a web feature is safe to ship to your users. You choos
 
 The project name is a working title. The API is live at <https://shiptarget.graficos.net>. The web UI, CLI and Oxlint plugin are not built yet.
 
-> **Independence.** ShipTarget is an independent open-source project. It is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are trademarks of Google; other names belong to their owners.
+> **Independence.** ShipTarget is an independent open-source project. It is not affiliated with, sponsored by or endorsed by Google, Mozilla Foundation, Microsoft, Apple, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive. Baseline and the Baseline logos are trademarks of Google; other names and logos belong to their owners.
+>
+> **Browser logos.** Browser logos from [browser-logos](https://github.com/alrra/browser-logos) appear only to identify browsers in support tables. Chrome and Chrome Android are trademarks of Google LLC, Microsoft Edge is a trademark of Microsoft Corporation, Firefox and Firefox Android are trademarks of the Mozilla Foundation, and Safari and Safari iOS are trademarks of Apple Inc. Their use does not imply affiliation, sponsorship or endorsement. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full notice.
 
 ## Try it
 
