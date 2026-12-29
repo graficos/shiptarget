@@ -111,7 +111,7 @@ useHead(() => ({
           {{ filtered.length }} of {{ entries.length }} features
         </span>
       </div>
-      <div class="catalog-filters">
+      <div class="catalog-filters fallbacks-filters">
         <label>
           <span>Area</span>
           <select v-model="topic">

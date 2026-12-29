@@ -591,6 +591,10 @@
   background: var(--g-bg-inset);
 }
 
+.fallbacks-filters {
+  margin-top: 1rem;
+}
+
 .catalog-filters label {
   display: flex;
   flex-direction: column;
