@@ -1,5 +1,23 @@
 import { expect, test } from "vite-plus/test";
-import { submitWaitlist } from "../app/lib/waitlist.ts";
+import { fetchWaitlistConfig, submitWaitlist } from "../app/lib/waitlist.ts";
+
+test("fetchWaitlistConfig returns the public site key or null", async () => {
+  const okFetch = (async () =>
+    new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 })) as typeof fetch;
+  expect(await fetchWaitlistConfig(okFetch)).toBe("site-key");
+
+  const disabledFetch = (async () =>
+    new Response(JSON.stringify({ siteKey: null }), { status: 200 })) as typeof fetch;
+  expect(await fetchWaitlistConfig(disabledFetch)).toBeNull();
+
+  const errorFetch = (async () => new Response("{}", { status: 503 })) as typeof fetch;
+  expect(await fetchWaitlistConfig(errorFetch)).toBeNull();
+
+  const offlineFetch = (async () => {
+    throw new TypeError("network unavailable");
+  }) as typeof fetch;
+  expect(await fetchWaitlistConfig(offlineFetch)).toBeNull();
+});
 
 test("submitWaitlist posts the signup and reports success or failure", async () => {
   const calls: Array<{ input: RequestInfo | URL; init?: RequestInit }> = [];
@@ -8,7 +26,12 @@ test("submitWaitlist posts the signup and reports success or failure", async () 
     return new Response(JSON.stringify({ ok: true }), { status: 201 });
   }) as typeof fetch;
 
-  const signup = { email: "ada@example.com", company: "Example Co", consent: true };
+  const signup = {
+    email: "ada@example.com",
+    company: "Example Co",
+    consent: true,
+    turnstileToken: "token",
+  };
   expect(await submitWaitlist(signup, okFetch)).toBe(true);
   expect(calls).toHaveLength(1);
   expect(calls[0]?.input).toBe("/api/waitlist");

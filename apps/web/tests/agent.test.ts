@@ -46,6 +46,7 @@ test("only content and reference pages negotiate markdown", () => {
     "/app",
     "/waitlist",
     "/legal",
+    "/privacy",
     "/terms",
     "/llms.txt",
     "/docs/concepts.md",

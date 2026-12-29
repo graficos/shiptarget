@@ -29,5 +29,8 @@
   "vars": {
     "PUBLIC_SITE_URL": "https://shiptarget.graficos.net",
     "FEED_TITLE": "ShipTarget",
+    // Public Cloudflare Turnstile site key. Leave empty to keep the waitlist disabled.
+    // The matching secret is set with `wrangler secret put TURNSTILE_SECRET`.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHH1zSaM1Au8gkhl",
   },
 }

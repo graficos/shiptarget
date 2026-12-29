@@ -33,6 +33,7 @@ test("API reference lists every Worker endpoint and its status codes", () => {
     "GET /api/catalog",
     "GET /api/usage",
     "POST /api/waitlist",
+    "GET /api/waitlist/config",
   ]);
 
   const feed = api.operations.find((operation) => operation.id === "getFeed")!;
@@ -59,15 +60,19 @@ test("API reference lists every Worker endpoint and its status codes", () => {
     "email",
     "company",
     "consent",
+    "turnstileToken",
   ]);
   expect(waitlist.responses.map((response) => response.status)).toEqual([
     "201",
     "400",
+    "403",
     "405",
     "413",
     "500",
     "503",
   ]);
+  const waitlistConfig = api.operations.find((operation) => operation.id === "getWaitlistConfig")!;
+  expect(waitlistConfig.responses.map((response) => response.status)).toEqual(["200", "405"]);
 });
 
 test("OpenAPI references resolve and schema anchors are unique", () => {

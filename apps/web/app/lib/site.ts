@@ -1,3 +1,11 @@
+export const CONTACT_EMAIL = "paul@graficos.net";
+
+export function mailtoHref(subject?: string): string {
+  return subject
+    ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+    : `mailto:${CONTACT_EMAIL}`;
+}
+
 export const siteLinks = {
   github: "https://github.com/graficos/shiptarget",
   readme: "https://github.com/graficos/shiptarget#readme",

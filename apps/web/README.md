@@ -20,6 +20,7 @@ Inspector stays a client-side tool and the API Worker stays the runtime API.
   uses the same index.
 - `/app` Inspector preview and Notifications preview panel.
 - `/legal` Legal and data notes.
+- `/privacy` Privacy notice.
 - `/terms` Terms of use.
 - `/waitlist` Waitlist signup.
 
@@ -55,7 +56,7 @@ the area pages, the fallback reference and index pages. The homepage Markdown co
 against the static assets, adds the `Link`, `Vary` and content type headers, and returns a Markdown
 404 for agents. `app/lib/agent.ts` holds the shared path and negotiation rules and
 `AGENT_USER_AGENTS`; it is also passed to `nuxt-agent-discovery` so `robots.txt` matches the
-Worker. `/search`, `/app`, `/legal`, `/terms` and `/waitlist` stay HTML-only.
+Worker. `/search`, `/app`, `/legal`, `/privacy`, `/terms` and `/waitlist` stay HTML-only.
 
 ## Content model
 
@@ -139,10 +140,13 @@ preset.
   a hosted watch service and covers the same curated features, regions and devices as the panel.
 - Fallback guidance in Markdown was checked on 28 Dec 2026. The engine does not test or endorse
   packages. A feature without a reviewed fallback shows an explicit empty state.
-- The waitlist form performs accessible client validation, sends `POST /api/waitlist` and shows a
-  thank you note or an error message. The API Worker stores each signup in the D1 table
-  `waitlist_signups` with a unique email, company name and consent time. It asks for a work email
-  and company name because the hosted plan is aimed at companies.
+- The waitlist form performs accessible client validation, renders Cloudflare Turnstile using the
+  public site key from `GET /api/waitlist/config`, sends `POST /api/waitlist` and shows a thank you
+  note or an error message. The API Worker verifies the Turnstile token with siteverify before
+  storing each signup in the D1 table `waitlist_signups` with a unique email, company name and
+  consent time. It asks for a work email and company name because the hosted plan is aimed at
+  companies. The form links the `/privacy` notice, and unsubscribe or deletion requests go by email
+  to the address in `app/lib/site.ts` (manual for now).
 
 ## Data refresh
 

@@ -142,6 +142,7 @@ export default defineNuxtConfig({
         "/openapi.json",
         "/topics",
         "/legal",
+        "/privacy",
         "/terms",
         "/waitlist",
         "/app",
