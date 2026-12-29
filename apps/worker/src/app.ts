@@ -23,6 +23,7 @@ import {
   type SourceInfo,
   type Watch,
 } from "@graficos/shiptarget-core";
+import type { WaitlistStore } from "./store.ts";
 
 export interface FeedCache {
   match(request: Request): Promise<Response | undefined>;
@@ -34,6 +35,7 @@ export interface HandlerOptions {
   siteUrl: string;
   feedTitle?: string;
   cache?: FeedCache;
+  waitlist?: WaitlistStore;
 }
 
 const JSON_HEADERS = {
@@ -411,9 +413,61 @@ async function handleMeta(options: HandlerOptions): Promise<Response> {
   );
 }
 
+const WAITLIST_BODY_LIMIT = 4096;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function handleWaitlist(request: Request, options: HandlerOptions): Promise<Response> {
+  if (!options.waitlist) return errorResponse(503, "Waitlist signup is unavailable", []);
+  const text = await request.text();
+  if (text.length > WAITLIST_BODY_LIMIT) {
+    return errorResponse(413, "Waitlist request is too large", []);
+  }
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return errorResponse(400, "Invalid JSON body", []);
+  }
+  const input = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+  const company = typeof input.company === "string" ? input.company.trim() : "";
+  const consent = input.consent === true;
+  const errors: FieldError[] = [];
+  if (email === "") {
+    errors.push({ field: "email", message: "Enter your work email address." });
+  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+    errors.push({ field: "email", message: "Enter an email address like name@company.com." });
+  }
+  if (company === "") {
+    errors.push({ field: "company", message: "Enter your company name." });
+  } else if (company.length > 200) {
+    errors.push({ field: "company", message: "Company name must be 200 characters or fewer." });
+  }
+  if (!consent)
+    errors.push({ field: "consent", message: "Tick the box to agree to waitlist emails." });
+  if (errors.length > 0) return errorResponse(400, "Invalid waitlist signup", errors);
+  try {
+    await options.waitlist.add({ email, company, consent });
+  } catch (error) {
+    console.error("Waitlist signup failed", error instanceof Error ? error.message : String(error));
+    return errorResponse(500, "Could not save your waitlist signup", []);
+  }
+  return json(201, { ok: true }, { "cache-control": "no-store" });
+}
+
 /** Framework-free Worker handler. Tests and local runs inject a store, site URL and optional edge cache. */
 export async function handleRequest(request: Request, options: HandlerOptions): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname === "/api/waitlist") {
+    if (request.method !== "POST") {
+      return json(
+        405,
+        { error: "Method not allowed" },
+        { allow: "POST", "cache-control": "no-store" },
+      );
+    }
+    return handleWaitlist(request, options);
+  }
   if (request.method !== "GET") {
     return json(
       405,

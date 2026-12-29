@@ -46,7 +46,7 @@ A typo fails the build.
 ```bash
 pnpm --filter @graficos/shiptarget-web dev      # sync catalog, validate, start Nuxt
 pnpm --filter @graficos/shiptarget-web build    # catalog + validate + generate + search index + sitemaps
-pnpm --filter @graficos/shiptarget-web test     # evaluator, NLP, catalog, search fallback and redirect tests
+pnpm --filter @graficos/shiptarget-web test     # evaluator, NLP, waitlist, catalog, search fallback and redirect tests
 pnpm --filter @graficos/shiptarget-web check    # validation, Nuxt typecheck and Vite+ checks
 ```
 
@@ -94,8 +94,10 @@ pnpm deploy
   a hosted watch service.
 - Fallback guidance in Markdown was checked on 28 Dec 2026. The engine does not test or endorse
   packages. A feature without a reviewed fallback shows an explicit empty state.
-- The waitlist form performs accessible client validation and shows a preview result. It sends and
-  stores nothing until a privacy notice and double opt-in exist.
+- The waitlist form performs accessible client validation, sends `POST /api/waitlist` and shows a
+  thank you note or an error message. The API Worker stores each signup in the D1 table
+  `waitlist_signups` with a unique email, company name and consent time. It asks for a work email
+  and company name because the hosted plan is aimed at companies.
 
 ## Data refresh
 

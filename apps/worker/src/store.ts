@@ -17,6 +17,42 @@ export function refFromKey(key: string): SnapshotRef | null {
   return { key, contentHash: contentHash!, publishedAt, schemaVersion: Number(version) };
 }
 
+export interface WaitlistSignup {
+  email: string;
+  company: string;
+  consent: boolean;
+}
+
+export interface WaitlistStore {
+  add(signup: WaitlistSignup): Promise<void>;
+}
+
+export interface WaitlistStatement {
+  bind(...values: unknown[]): { run(): Promise<unknown> };
+}
+
+export interface WaitlistDatabase {
+  prepare(query: string): WaitlistStatement;
+}
+
+/** D1-backed waitlist signup store. Duplicate emails are accepted without overwriting the first signup. */
+export class D1WaitlistStore implements WaitlistStore {
+  readonly #db: WaitlistDatabase;
+
+  constructor(db: WaitlistDatabase) {
+    this.#db = db;
+  }
+
+  async add(signup: WaitlistSignup): Promise<void> {
+    await this.#db
+      .prepare(
+        "INSERT INTO waitlist_signups (email, company, consent) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING",
+      )
+      .bind(signup.email, signup.company, signup.consent ? 1 : 0)
+      .run();
+  }
+}
+
 function refOf(envelope: SnapshotEnvelope): SnapshotRef {
   const { key, contentHash, publishedAt, schemaVersion } = envelope;
   return { key, contentHash, publishedAt, schemaVersion };
