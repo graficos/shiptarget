@@ -33,7 +33,7 @@ The feed endpoint is [`/api/feed`](https://shiptarget.graficos.net/api/feed). Th
 | Parameter     | What it does                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | `q`           | Browserslist query. Defaults to `baseline widely available`.                                              |
-| `minCoverage` | Optional minimum native coverage percentage from 0 to 100.                                                |
+| `minCoverage` | Optional minimum global stats coverage percentage from 0 to 100.                                          |
 | `region`      | Region code such as `global`, `US`, `DE` or `JP`. Defaults to `global`.                                   |
 | `device`      | `all`, `mobile`, `desktop` or `tablet`. Defaults to `all`.                                                |
 | `features`    | Comma-separated feature IDs. Narrows the watch to those features. Moved and split IDs resolve.            |

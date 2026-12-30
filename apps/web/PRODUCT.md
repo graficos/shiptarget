@@ -12,20 +12,20 @@ Front-end developers deciding when a web feature is safe to ship, including chec
 
 ## Product Purpose
 
-ShipTarget answers one question for every web feature: does every browser in a chosen Browserslist target support it? It separates target coverage (share of users on browsers inside the target) from native coverage (share of users whose current browser supports one feature), lists blocking browsers and the version that would unblock each, and publishes feeds that tell users when the answer changes (ready and unblocked events). Success means a developer can get a friendly, immediate answer, trust the math behind it, and stay informed without a noisy release firehose.
+ShipTarget answers one question for every web feature: does every browser in a chosen Browserslist target support it? It separates target audience coverage (share of users on browsers inside the target) from global stats coverage (share of users whose current browser supports one feature), lists blocking browsers and the version that would unblock each, and publishes feeds that tell users when the answer changes (ready and unblocked events). Success means a developer can get a friendly, immediate answer, trust the math behind it, and stay informed without a noisy release firehose.
 
 ## Positioning
 
-An independent, open-source readiness answer engine built on standard Browserslist syntax plus optional native-coverage thresholds, with change feeds whose events stay stable across cadence. It is not affiliated with or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.
+An independent, open-source readiness answer engine built on standard Browserslist syntax plus optional global stats coverage thresholds, with change feeds whose events stay stable across cadence. It is not affiliated with or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.
 
 ## Operating Context
 
-Used during front-end development, release planning and CI workflows. Users write Browserslist queries such as `baseline widely available`, `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module`, optionally set minimum native coverage, region and device, and subscribe to RSS, Atom or JSON Feed 1.1 watches. Data comes from web-features, `@mdn/browser-compat-data`, caniuse-lite, RUM Archive (Cloudflare BEACON) and baseline-browser-mapping. The repo uses pnpm, TypeScript and Vite+. `apps/web` uses Nuxt with Nuxt Content and generates its content pages as static HTML.
+Used during front-end development, release planning and CI workflows. Users write Browserslist queries such as `baseline widely available`, `defaults`, `> 0.5%, not dead`, `last 2 versions` and `fully supports es6-module`, optionally set minimum global stats coverage, region and device, and subscribe to RSS, Atom or JSON Feed 1.1 watches. Data comes from web-features, `@mdn/browser-compat-data`, caniuse-lite, RUM Archive (Cloudflare BEACON) and baseline-browser-mapping. The repo uses pnpm, TypeScript and Vite+. `apps/web` uses Nuxt with Nuxt Content and generates its content pages as static HTML.
 
 ## Capabilities and Constraints
 
-- Coverage percentages, dates and statuses are estimates from the stated data sources, never measurements of a user's own visitors.
-- Target coverage and native coverage are distinct numbers and must not be conflated; `all` usage slices come from caniuse-lite and cannot be added to RUM device slices.
+- Coverage percentages, dates and statuses are estimates from aggregate global stats and the stated data sources. They do not measure a user's own visitors.
+- Target audience coverage and global stats coverage are distinct numbers and must not be conflated; `all` usage slices come from caniuse-lite and cannot be added to RUM device slices.
 - Full browser Browserslist query language is accepted; Node and other non-browser runtimes are rejected; Electron queries resolve to a Chrome version.
 - Browsers without compatibility data fail closed as unknown blockers (Opera, Opera Mobile, Samsung Internet and Android WebView use Blink engine versions; older or niche agents such as IE, Opera Mini, UC Browser, QQ Browser, Baidu and KaiOS fail closed).
 - Feed events are `ready` and `unblocked`; instant compares the latest two snapshots, weekly covers the trailing 7 days. Weekly feeds can be cached longer than instant feeds.
@@ -33,7 +33,7 @@ Used during front-end development, release planning and CI workflows. Users writ
 - Data licensing and attribution are product constraints: the adapted usage dataset is published at `/api/usage` under CC-BY-SA-4.0 with attribution to Statcounter Global Stats, caniuse.com, RUM Archive and Cloudflare RUM / Cloudflare BEACON; `/api/meta` lists source versions and licences; every snapshot records attribution and disclaimer text.
 - Live today: public site, feature reference for all 1,244 snapshot features, reviewed fallback guidance for 12 features, docs, API reference, search, Markdown/LLM routes, change feeds and the waitlist form. Beta: the Inspector covers all 1,244 features across three preset Baseline targets, four regions and `all`/`mobile`/`desktop` slices from a static 28 Dec 2026 snapshot; the Notifications panel uses local phrase rules and builds real feed URLs. Snapshots have not published a feature support change yet, so live feeds are empty.
 - Not built yet: release timeline, date-range diff, full Browserslist query debugger, complete feed builder and WebMCP tools; CLI; source scanning and Oxlint plugin; engine-tested fallback results and `ship-with-fallback` verdict; hosted accounts, billing, private feeds, email and webhook delivery, custom usage data.
-- Terminology: target coverage, native coverage, ready vs blocked, blocking browsers, unblocker, instant vs weekly cadence, watchlist, Baseline widely available / newly available / limited availability.
+- Terminology: target audience coverage, global stats coverage, ready vs blocked, blocking browsers, unblocker, instant vs weekly cadence, watchlist, Baseline widely available / newly available / limited availability.
 
 ## Brand Commitments
 

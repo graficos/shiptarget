@@ -140,11 +140,11 @@ const blockerBrowser = blocker
           </p>
           <dl class="example-numbers">
             <div>
-              <dt>Target coverage</dt>
+              <dt>Target audience coverage</dt>
               <dd>{{ formatPct(example.targetCoveragePct, 2) }}</dd>
             </div>
             <div>
-              <dt>Native coverage</dt>
+              <dt>Global stats coverage</dt>
               <dd>{{ formatPct(example.nativeCoveragePct, 2) }}</dd>
             </div>
             <div>
@@ -166,8 +166,8 @@ const blockerBrowser = blocker
             </div>
           </dl>
           <p class="example-note">
-            Results from the {{ snapshotDate }} snapshot. These numbers are estimates and do not
-            measure your own visitors.
+            Results from the {{ snapshotDate }} snapshot. These percentages are statistical
+            extrapolations from aggregate global stats and do not measure your own visitors.
           </p>
           <RouterLink class="text-link" to="/docs/how-the-math-works">
             What these numbers mean
@@ -315,8 +315,10 @@ const blockerBrowser = blocker
       <div class="container">
         <h2 id="data-title" class="section-heading">Where the numbers come from.</h2>
         <p>
-          Coverage numbers come from open datasets. Every snapshot records the version, licence and
-          attribution of each source. The numbers are estimates.
+          Coverage percentages come from aggregate global stats and open datasets. They are
+          statistical extrapolations from a larger sample. They are not personalised to your site
+          and do not measure your own visitors. Every snapshot records the version, licence and
+          attribution of each source.
         </p>
         <div
           class="docs-table-wrap"

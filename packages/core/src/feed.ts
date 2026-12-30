@@ -80,7 +80,7 @@ function blockerText(evaluation: FeatureEvaluation): string {
 }
 
 function coverageText(evaluation: FeatureEvaluation): string {
-  return `${evaluation.nativeCoveragePct}% native coverage in ${evaluation.region}/${evaluation.device}; ${evaluation.targetCoveragePct}% of the audience is inside the target set`;
+  return `${evaluation.nativeCoveragePct}% global stats coverage and ${evaluation.targetCoveragePct}% target audience coverage in ${evaluation.region}/${evaluation.device}`;
 }
 
 function readyEvent(

@@ -59,10 +59,10 @@ const JSON_HEADERS = {
 };
 
 const CANIUSE_DATA_DISCLAIMER =
-  "Browser share and version data are estimates, not measurements of your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
+  "Browser share and version data are statistical extrapolations from aggregate global stats. They do not measure your own visitors. Usage data comes from caniuse-lite, which credits Statcounter Global Stats and states that mobile version figures are extrapolated from other sources. The adapted usage dataset, attribution and change notes are published at /api/usage; source versions and licences are listed at /api/meta. Coverage percentages are statistical estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
 
 const HYBRID_DATA_DISCLAIMER =
-  "Browser share and version data are estimates, not measurements of your own visitors. Usage data combines caniuse-lite (caniuse.com, CC-BY-4.0; Statcounter Global Stats, CC-BY-SA-3.0) and RUM Archive (CC-BY-SA-4.0, data from Cloudflare RUM / Cloudflare BEACON) and is published as an adapted dataset under CC-BY-SA-4.0 at /api/usage, which lists the sources, changes and attribution. Device slices come from RUM Archive's sampled traffic and are not a global census. all slices come from caniuse-lite with a different sample; do not add them to device slices. Coverage percentages are estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
+  "Browser share and version data are statistical extrapolations from aggregate global stats. They do not measure your own visitors. Usage data combines caniuse-lite (caniuse.com, CC-BY-4.0; Statcounter Global Stats, CC-BY-SA-3.0) and RUM Archive (CC-BY-SA-4.0, data from Cloudflare RUM / Cloudflare BEACON) and is published as an adapted dataset under CC-BY-SA-4.0 at /api/usage, which lists the sources, changes and attribution. Device slices come from RUM Archive's sampled traffic and are not a global census. all slices come from caniuse-lite with a different sample; do not add them to device slices. Coverage percentages are statistical estimates and may be wrong or incomplete. Data is provided as-is, without warranty; see the licence links. ShipTarget is not affiliated with, sponsored by or endorsed by Google, W3C, the WebDX Community Group, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive.";
 
 const CANIUSE_LICENSE_NOTES =
   "The adapted usage dataset is published under CC-BY-SA-3.0 with attribution to Statcounter Global Stats and caniuse.com.";
@@ -141,7 +141,9 @@ function feedMeta(
   const site = options.siteUrl.replace(/\/+$/, "");
   const feedUrl = `${origin}/api/feed?${watchSearchParams(watch).toString()}`;
   const description = `Changes for q="${watch.q}" in ${watch.region}/${watch.device}${
-    watch.minCoverage === undefined ? "" : ` with at least ${watch.minCoverage}% native coverage`
+    watch.minCoverage === undefined
+      ? ""
+      : ` with at least ${watch.minCoverage}% global stats coverage`
   } (${watch.cadence} window).`;
   return {
     title: `${options.feedTitle ?? "ShipTarget"} — ${watch.q}`,

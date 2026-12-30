@@ -7,7 +7,7 @@ export default defineNitroPlugin((nitroApp) => {
     index.description =
       "Check a web feature against your Browserslist target. See which browsers block it, get notified when that changes, and find a fallback until then.";
     index.body.push(
-      "ShipTarget answers whether every browser in a target supports a web feature. It reports target coverage, native coverage, blocking browsers and the version that would unblock each one, and publishes change feeds when a feature becomes ready or a browser adds support.",
+      "ShipTarget answers whether every browser in a target supports a web feature. It reports target audience coverage, global stats coverage, blocking browsers and the version that would unblock each one, and publishes change feeds when a feature becomes ready or a browser adds support.",
       "",
       [
         "## Start here",

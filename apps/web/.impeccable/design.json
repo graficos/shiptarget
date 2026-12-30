@@ -321,7 +321,7 @@
       "Do keep the inspector to one tool per view and put Notifications in a side panel instead of beside it.",
       "Do use Fluent UI System Icons from unplugin-icons for tool actions and data state, with aria-hidden on decorative icons and aria-label or title on icon-only controls.",
       "Do pair status colours with shape, icon and text, and keep deep ink on pastel grounds.",
-      "Do show sample estimates with a nearby note and keep the two coverage numbers separate.",
+      "Do show aggregate global stats with a nearby note and keep the two coverage numbers separate.",
       "Do mark the current page and current tool with aria-current or aria-expanded plus a visual indicator beyond colour.",
       "Do respect prefers-reduced-motion and keep focus-visible rings on every interactive control."
     ],
@@ -332,7 +332,7 @@
       "Don't use Often Orange as a page wash.",
       "Don't use Montserrat italic for body copy, tables or code.",
       "Don't use em dashes, semicolons, decorative emojis or 'it is X, not Y' phrasing in UI copy.",
-      "Don't merge all and device slices or call estimates measurements of a visitor's own audience.",
+      "Don't merge all and device slices or call aggregate global stats measurements of a visitor's own audience.",
       "Don't present the static fallback list as engine-tested or as a complete polyfill catalogue."
     ]
   },

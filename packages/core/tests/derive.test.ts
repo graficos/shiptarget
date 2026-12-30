@@ -56,7 +56,9 @@ test("instant feed emits transitions from the latest snapshot only", async () =>
     title: '"Alpha" is now ready',
   });
   expect(ready!.id).toBe(`ready:alpha:${result.criteriaHash}:${t2.contentHash}`);
-  expect(ready!.summary).toContain("96% native coverage in global/all");
+  expect(ready!.summary).toContain(
+    "96% global stats coverage and 96% target audience coverage in global/all",
+  );
   expect(unblocked).toMatchObject({
     type: "unblocked",
     featureId: "alpha",

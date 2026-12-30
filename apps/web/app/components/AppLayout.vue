@@ -165,7 +165,10 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
 
       <footer class="app-statusbar">
         <div class="app-statusbar__info">
-          <span>Snapshot estimates. These numbers do not measure your visitors.</span>
+          <span
+            >Global stats from the latest snapshot. These numbers do not measure your
+            visitors.</span
+          >
           <RouterLink to="/docs/freshness">Freshness</RouterLink>
           <RouterLink to="/docs/data-sources">Data sources</RouterLink>
           <RouterLink to="/docs/independence">Independence</RouterLink>

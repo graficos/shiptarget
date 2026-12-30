@@ -346,7 +346,7 @@ useHead(() => ({
               published {{ formatDate(snapshot?.publishedAt) }}.
             </p>
             <p>
-              Coverage numbers are estimates.
+              Coverage percentages are statistical extrapolations from aggregate global stats.
               <RouterLink to="/docs/data-sources">Data sources</RouterLink> and
               <RouterLink to="/legal">legal notes</RouterLink>.
             </p>

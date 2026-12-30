@@ -219,8 +219,8 @@ const verdict = computed(() => {
       label: "Ship it!",
       sub:
         bar > 0
-          ? `Every browser in your target supports ${feature.name}. Native coverage is ${native}, which clears your ${bar}% bar.`
-          : `Every browser in your target supports ${feature.name}. Native coverage is ${native}.`,
+          ? `Every browser in your target supports ${feature.name}. Global stats coverage is ${native}, which clears your ${bar}% bar.`
+          : `Every browser in your target supports ${feature.name}. Global stats coverage is ${native}.`,
     };
   }
 
@@ -230,7 +230,7 @@ const verdict = computed(() => {
       label: "Use a fallback",
       sub:
         bar > 0 && !result.meetsCoverageBar
-          ? `${families} ${plural} a newer version first. Native coverage is also below your ${bar}% bar.`
+          ? `${families} ${plural} a newer version first. Global stats coverage is also below your ${bar}% bar.`
           : `${families} ${plural} a newer version first. A fallback covers the gap today.`,
     };
   }
@@ -238,7 +238,7 @@ const verdict = computed(() => {
   return {
     kind: "fallback" as const,
     label: "Below coverage bar",
-    sub: `${feature.name} works in every browser in your target. Native coverage is ${native}, below your ${bar}% bar.`,
+    sub: `${feature.name} works in every browser in your target. Global stats coverage is ${native}, below your ${bar}% bar.`,
   };
 });
 
@@ -340,7 +340,7 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
           min="0"
           max="100"
           step="5"
-          aria-label="Optional minimum native coverage bar. Zero turns it off."
+          aria-label="Optional minimum global stats coverage bar. Zero turns it off."
         />
       </label>
     </section>
@@ -439,31 +439,31 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
         <div class="result-metrics">
           <div class="result-metric">
             <div class="result-metric__head">
-              <span class="control-label">Target coverage</span>
+              <span class="control-label">Target audience coverage</span>
               <strong>{{ formatPct(evaluation.targetCoveragePct) }}</strong>
             </div>
             <div
               class="meter-track"
               role="img"
-              :aria-label="`Target coverage ${formatPct(evaluation.targetCoveragePct, 2)} percent`"
+              :aria-label="`Target audience coverage ${formatPct(evaluation.targetCoveragePct, 2)} percent`"
             >
               <span
                 class="meter-fill meter-fill--target"
                 :style="{ width: `${evaluation.targetCoveragePct}%` }"
               ></span>
             </div>
-            <p>of users are on browsers inside your target</p>
+            <p>of the audience is on browsers inside your target</p>
           </div>
 
           <div class="result-metric">
             <div class="result-metric__head">
-              <span class="control-label">Native coverage</span>
+              <span class="control-label">Global stats coverage</span>
               <strong>{{ formatPct(evaluation.nativeCoveragePct) }}</strong>
             </div>
             <div
               class="meter-track"
               role="img"
-              :aria-label="`Native coverage ${formatPct(evaluation.nativeCoveragePct, 2)} percent`"
+              :aria-label="`Global stats coverage ${formatPct(evaluation.nativeCoveragePct, 2)} percent`"
             >
               <span
                 class="meter-fill"
@@ -484,15 +484,15 @@ function blockerUnblocker(blocker: BlockingRuntime): string {
               ></span>
             </div>
             <p>
-              of users have a browser that supports {{ currentFeature.name
+              of the audience has a browser that supports {{ currentFeature.name
               }}<template v-if="barActive">. Coverage bar at {{ desk.minCoverage }}%</template>
             </p>
           </div>
         </div>
 
         <p class="result-sample">
-          Results from the {{ snapshotDate }} snapshot. These numbers are estimates and do not
-          measure your own visitors.
+          Results from the {{ snapshotDate }} snapshot. These percentages are statistical
+          extrapolations from aggregate global stats and do not measure your own visitors.
         </p>
 
         <section class="result-blockers" aria-labelledby="blockers-heading">

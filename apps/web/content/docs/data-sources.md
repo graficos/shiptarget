@@ -6,7 +6,8 @@ order: 50
 ---
 
 ShipTarget uses open datasets for feature support, browser releases and usage shares. Every
-snapshot records the source versions, licences and attribution. Coverage numbers are estimates.
+snapshot records the source versions, licences and attribution. Coverage percentages are
+statistical extrapolations from aggregate global stats and do not measure your own visitors.
 
 | Source                          | What it supplies                                                                     | Licence                                            |
 | ------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------- |

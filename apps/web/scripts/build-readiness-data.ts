@@ -57,7 +57,7 @@ const QUERIES = [
     id: "newly",
     q: "baseline newly available",
     short: "Newly available",
-    hint: "Only the newest core browser versions; a much smaller target coverage.",
+    hint: "Only the newest core browser versions. This gives a much smaller target audience coverage.",
   },
   {
     id: "2025",
