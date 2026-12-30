@@ -14,8 +14,8 @@ const parsed = parseWatchParams({ q: "baseline widely available", features: "sub
 
 Semantics:
 
-- `ready` means every runtime resolved from `q` supports the feature and, when `minCoverage` is set, native coverage in the region/device slice is at least that value.
-- Target coverage and native coverage are reported separately. Usage that cannot be attributed is never counted as supported.
+- `ready` means every runtime resolved from `q` supports the feature and, when `minCoverage` is set, global stats coverage in the region/device slice is at least that value.
+- Target audience coverage and global stats coverage are reported separately. Usage that cannot be attributed is never counted as supported.
 - Agents without compatibility data fail closed. `opera`, `op_mob`, `samsung` and `android` use Blink engine versions from snapshot metadata.
 - Feature IDs keep the upstream web-features ID; `moved`/`split` entries are stored as aliases and resolved in watchlists.
 - Feed events are anchored to the first snapshot where the transition is true. IDs contain the feature, criteria hash and snapshot hash, so instant and weekly feeds agree on existing events.

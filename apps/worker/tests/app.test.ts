@@ -290,7 +290,9 @@ test("meta exposes provenance, licences, resolver versions and slices", async ()
     attribution: "Fixture data",
   });
   expect(meta.attribution).toContain("Fixture data");
-  expect(meta.disclaimer).toContain("Browser share and version data are estimates");
+  expect(meta.disclaimer).toContain(
+    "Browser share and version data are statistical extrapolations",
+  );
   expect(meta.disclaimer).toContain("ShipTarget is not affiliated");
   expect(meta.regions).toEqual(["global"]);
   expect(meta.devices).toEqual(["all"]);

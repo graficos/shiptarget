@@ -7,7 +7,7 @@ import {
 } from "../src/index.ts";
 import { baselineFixture, fullSupport, makeFeature, makeSnapshot, makeWatch } from "./helpers.ts";
 
-test("reports target coverage, native coverage and blockers separately", () => {
+test("reports target audience coverage, global stats coverage and blockers separately", () => {
   const snapshot = makeSnapshot({
     features: [
       makeFeature("alpha", { support: fullSupport({ chrome: "100" }) }),

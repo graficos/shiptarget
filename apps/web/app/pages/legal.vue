@@ -39,7 +39,7 @@ const noticesUrl = `${siteLinks.github}/blob/main/THIRD_PARTY_NOTICES.md`;
     <div class="container legal-layout">
       <div class="docs-content">
         <section id="estimates" class="docs-section" aria-labelledby="estimates-title">
-          <h2 id="estimates-title">Estimates, not measurements</h2>
+          <h2 id="estimates-title">Global stats and statistical extrapolation</h2>
           <p>{{ disclaimerText }}</p>
         </section>
 

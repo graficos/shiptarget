@@ -174,7 +174,7 @@
       "id": "newly",
       "q": "baseline newly available",
       "short": "Newly available",
-      "hint": "Only the newest core browser versions; a much smaller target coverage.",
+      "hint": "Only the newest core browser versions. This gives a much smaller target audience coverage.",
       "targets": [
         { "agent": "and_chr", "version": "159" },
         { "agent": "and_ff", "version": "162" },

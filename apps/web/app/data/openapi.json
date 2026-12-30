@@ -59,7 +59,7 @@
             "name": "minCoverage",
             "in": "query",
             "required": false,
-            "description": "Optional minimum native coverage percentage from 0 to 100 in the selected region and device.",
+            "description": "Optional minimum global stats coverage percentage from 0 to 100 in the selected region and device.",
             "schema": {
               "type": "number",
               "minimum": 0,
@@ -1790,15 +1790,15 @@
           },
           "minCoverage": {
             "type": "number",
-            "description": "Native coverage bar when the watch sets one."
+            "description": "Global stats coverage bar when the watch sets one."
           },
           "targetCoveragePct": {
             "type": "number",
-            "description": "Target coverage percentage for the watch."
+            "description": "Target audience coverage percentage for the watch."
           },
           "nativeCoveragePct": {
             "type": "number",
-            "description": "Native coverage percentage for the watch."
+            "description": "Global stats coverage percentage for the watch."
           },
           "baseline": {
             "type": "string",
@@ -1871,7 +1871,7 @@
           },
           "summary": {
             "type": "string",
-            "description": "Event summary with coverage numbers."
+            "description": "Event summary with target audience and global stats coverage."
           },
           "date_published": {
             "type": "string",

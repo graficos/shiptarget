@@ -226,7 +226,7 @@ Base radius is `0.25rem` (`--g-radius`), with `3px` for inline code and chips an
 - **Notifications panel:** A side panel with a header and close button. It holds a mono "Notify me when" field, three sample chips, an applied-settings strip, watch settings (target, region, device, watched browser, cadence, format, coverage range), a device slice note and a night inset URL well with Copy, Open feed and Check response actions.
 - **Notification illustrations & travel motifs:** Dashed arrows, trajectory curves, nautical trade routes, and travel/expedition references (courier bags, postmarks, wax seals, compass bearings, transit tickets, weather charts). These motifs will be used to author future illustrations for feed builders, delivery states, threshold alerts, and empty states as notification capabilities expand.
 - **Icons:** Fluent UI System Icons via `unplugin-icons/vite` and `@iconify-json/fluent`. Decorative icons are hidden from assistive technology. Icon-only controls carry aria-label and title text.
-- **Home example card:** A white paper sheet with an "Example result" label, real feature result, ready verdict stamp, a definition list of target coverage, native coverage, blocker and unblocker, and a sample estimate note.
+- **Home example card:** A white paper sheet with an "Example result" label, real feature result, ready verdict stamp, a definition list of target audience coverage, global stats coverage, blocker and unblocker, and a sample aggregate stats note.
 - **Docs tables and definition rows:** `.docs-table` sits inside a focusable scroll region, uses `<caption>` and scoped headers, and renders mono data cells. Definition rows pair labels with mono values. Docs text is capped at 62-66ch.
 - **Forms:** Waitlist fields use visible labels, required markers, 48px minimum controls at 1rem or more, autocomplete hints, `aria-invalid` and conditional error messages linked by `aria-describedby`. Validation runs on blur and submit, errors clear on input, failed submit moves focus to the first invalid field and uses one polite live region. Status messages appear in a `role="status"` box.
 - **Footer:** Dark band on public pages with brand, three link columns, data source attribution, live API disclaimer and the full Independence statement.
@@ -240,7 +240,7 @@ Base radius is `0.25rem` (`--g-radius`), with `3px` for inline code and chips an
 - **Do** keep the inspector to one tool per view and put Notifications in a side panel instead of beside it.
 - **Do** use Fluent UI System Icons from unplugin-icons for tool actions and data state, with aria-hidden on decorative icons and aria-label or title on icon-only controls.
 - **Do** pair status colours with shape, icon and text, and keep deep ink on pastel grounds.
-- **Do** show sample estimates with a nearby note and keep the two coverage numbers separate.
+- **Do** show aggregate global stats with a nearby note and keep the two coverage numbers separate.
 - **Do** mark the current page and current tool with `aria-current` or `aria-expanded` plus a visual indicator beyond colour.
 - **Do** respect `prefers-reduced-motion` and keep focus-visible rings on every interactive control.
 
@@ -252,6 +252,6 @@ Base radius is `0.25rem` (`--g-radius`), with `3px` for inline code and chips an
 - **Don't** use Often Orange as a page wash.
 - **Don't** use Lexend for body copy, tables or code.
 - **Don't** use em dashes, semicolons, decorative emojis or "it is X, not Y" phrasing in UI copy.
-- **Don't** merge `all` and device slices or call estimates measurements of a visitor's own audience.
+- **Don't** merge `all` and device slices or call aggregate global stats measurements of a visitor's own audience.
 - **Don't** present the static fallback list as engine-tested or as a complete polyfill catalogue.
 - **Don't** collect waitlist emails, take payment or imply affiliation with Google, W3C, WebDX, Baseline, caniuse, Statcounter, Cloudflare, Akamai or RUM Archive before the privacy notice and opt-in flow are live.

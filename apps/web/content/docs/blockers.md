@@ -29,10 +29,11 @@ Safari and Safari iOS.
 
 ## Read a result
 
-The Beta [Inspector](/app) shows the verdict, coverage numbers, blocking browsers and unblockers
-for all 1,244 features against three preset targets, four regions and three devices from a static
-snapshot. A feature with no blockers is supported by every browser in the target. The optional
-coverage bar can still fail it if too few people in the audience run a browser that supports it.
+The Beta [Inspector](/app) shows the verdict, target audience coverage, global stats coverage,
+blocking browsers and unblockers for all 1,244 features against three preset targets, four regions
+and three devices from a static snapshot. A feature with no blockers is supported by every browser
+in the target. The optional coverage bar can still fail it if too few people in the audience run a
+browser that supports it.
 
 When a feature is blocked, the feature page lists browser support and any reviewed
 [fallback guidance](/fallbacks). Fallbacks cover a gap. They do not change the target.

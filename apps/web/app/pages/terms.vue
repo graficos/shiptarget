@@ -140,11 +140,11 @@ const noticesUrl = `${siteLinks.github}/blob/main/THIRD_PARTY_NOTICES.md`;
         >
           <h2 id="terms-availability-title">Availability and changes</h2>
           <p>
-            The hosted service, snapshots and feeds are provided as-is and as available. They are
-            estimates, not measurements, and may be wrong, incomplete or change without notice. We
-            do not guarantee uninterrupted availability, accuracy, timeliness or fitness for a
-            particular purpose. No service level is promised, and we may modify, suspend or
-            discontinue the hosted service at any time.
+            The hosted service, snapshots and feeds are provided as-is and as available. Their
+            figures are statistical extrapolations from aggregate global stats and may be wrong,
+            incomplete or change without notice. We do not guarantee uninterrupted availability,
+            accuracy, timeliness or fitness for a particular purpose. No service level is promised,
+            and we may modify, suspend or discontinue the hosted service at any time.
           </p>
           <p>
             We may update these terms by posting a new version on this page with a new last-updated

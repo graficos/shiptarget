@@ -264,7 +264,7 @@ async function checkLive(): Promise<void> {
             min="0"
             max="100"
             step="5"
-            aria-label="Optional minimum native coverage bar. Zero turns it off."
+            aria-label="Optional minimum global stats coverage bar. Zero turns it off."
           />
         </label>
       </div>
