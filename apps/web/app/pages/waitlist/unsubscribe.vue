@@ -8,5 +8,5 @@ useSeoMeta({
 </script>
 
 <template>
-  <WaitlistAction action="unsubscribe" />
+  <WaitlistAction />
 </template>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, reactive, ref } from "vue";
-import { CONTACT_EMAIL, mailtoHref, siteLinks } from "../lib/site.ts";
-import { absoluteUrl, webpageJsonLd } from "../lib/seo.ts";
-import { loadTurnstile } from "../lib/turnstile.ts";
-import { fetchWaitlistConfig, submitWaitlist } from "../lib/waitlist.ts";
+import { CONTACT_EMAIL, mailtoHref, siteLinks } from "../../lib/site.ts";
+import { absoluteUrl, webpageJsonLd } from "../../lib/seo.ts";
+import { loadTurnstile } from "../../lib/turnstile.ts";
+import { fetchWaitlistConfig, submitWaitlist } from "../../lib/waitlist.ts";
 
 const title = "Join the ShipTarget waitlist | ShipTarget";
 const description =
